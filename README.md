@@ -50,7 +50,7 @@ python carga/placsp.py 1044 fondo 2026-11-16
 
 ## Cómo puntúa
 
-Suma cinco factores: encaje con el offering (45), tamaño (15), territorio y cliente (15), competencia (15) y plazo (10). A partir de 68 encaja; de 48 a 67 conviene revisarla. Pesos, límites y líneas se cambian en Ajustes dentro de la página.
+Suma cinco factores: encaje con el offering (45), tamaño (15), territorio y cliente (15), competencia (15) y plazo (10). A partir de 68 encaja; de 48 a 67 conviene revisarla. Pesos, límites y líneas se cambian en Criterios dentro de la página.
 
 De los 52 contratos públicos de Irontec con ficha en Licit, 41 saldrían como «encaja», 7 como «revisar» y 4 como «descartada». El motor se ajustó con esos mismos contratos, así que con licitaciones nuevas acertará algo menos.
 
@@ -67,7 +67,7 @@ Está pensada para los comerciales de Irontec. Tiene nueve secciones:
 | Renovaciones | Contratos de otros proveedores que terminan pronto |
 | Competencia | Qué empresas ganan contratos parecidos, con qué baja y cuándo les vencen |
 | Alertas | Qué se avisa por correo y a quién |
-| Ajustes | Cómo puntúa el prefiltrado |
+| Criterios | Qué se busca en cada fuente, qué palabras y códigos cuentan, cómo se reparten los puntos y qué descarta. También se cambian los valores |
 | MCP | Cómo preguntar desde Claude, con ejemplos |
 
 Al pulsar «La estudio», la oportunidad queda asignada con un primer paso y una fecha a dos días, saltando fines de semana y festivos nacionales.

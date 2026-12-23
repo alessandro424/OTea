@@ -97,6 +97,10 @@ main{max-width:1480px;margin:auto;padding:24px}
 .bl>*{min-width:0}
 .dat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:18px}
 .dat dt{font-size:14px;color:var(--sec)}.dat dd{font-weight:600;overflow-wrap:anywhere}
+h4{font-size:16px;font-weight:600;margin:0 0 6px}.tq{font-size:21px;font-weight:400;letter-spacing:-.015em;margin:44px 0 12px}
+.lns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.lns>div{border-top:1px solid var(--lin);padding:12px 0 20px;display:grid;gap:8px;align-content:start}.lns dl{display:grid;gap:8px;font-size:15px}.lns dt{font-size:13px;color:var(--sec);font-weight:600}
+.fac{display:grid;gap:14px;margin-top:12px}.fac .pun{font-weight:600}.fac ul{list-style:none;padding:0;margin:4px 0 0;font-size:15px;display:grid;gap:3px}.fac li{display:grid;grid-template-columns:18px 1fr;gap:4px}.fac li i{font-style:normal;font-weight:700;color:var(--ver)}.fac li.no i{color:var(--mal)}
+@media(min-width:761px){td.mx{padding-right:28px}}.pt-l{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}.pt-l b{font-weight:600}
 .pun{display:grid;grid-template-columns:110px 1fr 56px;gap:6px 12px;align-items:center;font-size:14px}
 .pun i{display:block;height:8px;border-radius:4px;background:var(--gri);overflow:hidden}.pun i b{display:block;height:100%;background:var(--ver)}
 .pun span:nth-child(3n){text-align:right}
@@ -115,7 +119,7 @@ th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--lin);vertical-align
 .crit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
 .grupo{margin-top:32px}.grupo h3{padding-bottom:8px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--lk);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:1080px){.hoy,.mapa,.ejg{grid-template-columns:minmax(0,1fr)}.duo{display:block}.duo.con .izq{display:none}.duo:not(.con) .det{display:none}.det{position:static;max-height:none;border:0;padding:0}.filtros{grid-template-columns:1fr 1fr}.crit{grid-template-columns:1fr}}
+@media(max-width:1080px){.hoy,.mapa,.ejg{grid-template-columns:minmax(0,1fr)}.duo{display:block}.duo.con .izq{display:none}.duo:not(.con) .det{display:none}.det{position:static;max-height:none;border:0;padding:0}.filtros{grid-template-columns:1fr 1fr}.crit{grid-template-columns:1fr}}@media(max-width:760px){.lns{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1081px){.volver{display:none}}
 @media(max-width:760px){main{padding:16px}.barra,.vista{padding:0 16px}.barra{gap:0}.cab h1{padding:8px 0 0}nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.act{width:100%;margin:0;justify-content:space-between;flex-wrap:nowrap}.vista{grid-template-columns:minmax(0,1fr);gap:14px}.ola{padding:22px 0 44px}.ola::before{background:linear-gradient(var(--bg) 8%,transparent 70%),linear-gradient(100deg,#19d3c5,#5a8cff 40%,#ff6f91 75%,#ffb27a)}.vista b{font-size:64px;float:left;margin-right:16px}.vista p{margin-top:0;font-size:18px}.nube{padding:12px}.nube canvas{height:130px}.con-det .ola{display:none}nav a{white-space:nowrap}
  .fila{grid-template-columns:48px minmax(0,1fr);padding:14px 0}.fila .d{grid-column:2;text-align:left;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -128,7 +132,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </head>
 <body>
 <header class="cab" id="cab"><div class="barra"><h1><a href="#hoy"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00b8b0"/><stop offset=".55" stop-color="#0b5fff"/><stop offset="1" stop-color="#ff7d5c"/></linearGradient></defs><g fill="none" stroke="url(#lg)" stroke-width="8" stroke-linecap="round"><path d="M57.5 25A27 27 0 1 1 39 5.9"/><path d="M44.8 34A13.2 13.2 0 1 1 30 19.2"/></g><circle cx="49" cy="15" r="7" fill="#ff7d5c"/></svg><span>i<b>licitación</b> go</span></a></h1>
-<nav aria-label="Secciones"><a href="#hoy" data-v="hoy">Hoy</a><a href="#radar" data-v="radar">Oportunidades</a><a href="#mapa" data-v="mapa">Mapa</a><a href="#seguimiento" data-v="seguimiento">Cartera</a><a href="#vencimientos" data-v="vencimientos">Renovaciones</a><a href="#competencia" data-v="competencia">Competencia</a><a href="#alertas" data-v="alertas">Alertas</a><a href="#criterios" data-v="criterios">Ajustes</a><a href="#mcp" data-v="mcp">MCP</a></nav>
+<nav aria-label="Secciones"><a href="#hoy" data-v="hoy">Hoy</a><a href="#radar" data-v="radar">Oportunidades</a><a href="#mapa" data-v="mapa">Mapa</a><a href="#seguimiento" data-v="seguimiento">Cartera</a><a href="#vencimientos" data-v="vencimientos">Renovaciones</a><a href="#competencia" data-v="competencia">Competencia</a><a href="#alertas" data-v="alertas">Alertas</a><a href="#criterios" data-v="criterios">Criterios</a><a href="#mcp" data-v="mcp">MCP</a></nav>
 <div class="act"><p id="act-t" role="status"></p><button class="b" id="act-b" hidden>Actualizar ahora</button></div></div>
 <form class="busca" id="busca" role="search" hidden><div class="cj"><label>Busca por palabras clave<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="telefonía, centralita, SOC"></label><button class="b p" id="q-b">Buscar</button></div><div class="cl" id="claves" role="group" aria-label="Palabras clave guardadas"></div></form>
 <div class="ola" id="vista" hidden><div class="vista"><div><b id="nv-n">0</b><p id="nv-t"></p></div><div class="nube"><canvas id="nube" role="img" aria-label="Nube de puntos: cada punto es una licitación, más arriba cuanto mejor encaja y más a la izquierda cuanto antes cierra. La lista de abajo contiene las mismas."></canvas><div class="eje"><span>Último día para ofertar</span><span>Quedan 30 días</span><span>60 o más</span></div></div></div></div></header>
@@ -229,8 +233,30 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </section>
 
 <section id="v-criterios" hidden>
- <h2>Ajustes de la puntuación</h2>
- <p class="sec" style="margin:6px 0 28px;max-width:80ch">Cada licitación recibe de 0 a 100 puntos. Si cambias un valor, todo se vuelve a puntuar y queda guardado para quien use esta página.</p>
+ <h2>Cómo se buscan y se califican</h2>
+ <p class="sec" style="margin:6px 0 24px;max-width:80ch">Cada carga descarga anuncios de cuatro fuentes, une los repetidos y da a cada licitación de 0 a 100 puntos según lo que vende Irontec.</p>
+ <div class="ga" id="k-n" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+
+ <h3 class="tq">1. Dónde se buscan</h3>
+ <table class="stack"><thead><tr><th style="width:18%">Fuente</th><th>Qué entra</th><th style="width:34%">Qué hay hoy</th></tr></thead><tbody id="k-src"></tbody></table>
+ <p class="sec peq" style="margin-top:12px;max-width:90ch">El buscador de Oportunidades filtra lo ya cargado: no lanza una búsqueda nueva en las fuentes. Para traer anuncios nuevos está «Actualizar ahora».</p>
+
+ <h3 class="tq">2. Qué palabras y códigos cuentan</h3>
+ <p class="sec" style="max-width:84ch;margin-bottom:12px">Se leen el título, la descripción, los lotes y el código CPV. También valen las variantes y muchos términos en catalán. Desmarca una línea para dejar de puntuarla.</p>
+ <div id="c-lin" class="lns"></div>
+
+ <h3 class="tq">Prueba un título</h3>
+ <div class="dos" style="max-width:900px;align-items:start"><label>Título de una licitación<input id="k-t" autocomplete="off" placeholder="Servicio de centralita virtual y telefonía IP"></label><div id="k-r" role="status" style="padding-top:22px"></div></div>
+
+ <h3 class="tq">3. Cómo se reparten los puntos</h3>
+ <table class="stack"><thead><tr><th style="width:16%">Factor</th><th class="n" style="width:9%;padding-right:28px">Máximo</th><th>Cuántos puntos da</th></tr></thead><tbody id="k-f"></tbody></table>
+
+ <h3 class="tq">4. Qué la frena</h3>
+ <div class="crit" style="gap:28px 48px"><div style="display:grid;gap:20px"><div><h4>Se descarta</h4><ul class="li" id="k-ko"></ul></div><div><h4>Se queda como mucho en «Revisar»</h4><ul class="li" id="k-am"></ul></div><div><h4>Pierde parte del encaje</h4><ul class="li" id="k-ba"></ul></div></div>
+ <div><h4>Por qué se han descartado las de hoy</h4><ul class="tar" id="k-hoy" style="margin-top:8px"></ul></div></div>
+
+ <h3 class="tq">5. Cambiar los valores</h3>
+ <p class="sec" style="margin-bottom:16px;max-width:80ch">Si cambias un valor, todo se vuelve a puntuar y queda guardado para quien use esta página.</p>
  <div class="crit"><form id="crit" style="display:grid;gap:16px">
   <div class="dos">
    <label>Importe mínimo, en euros<input id="c-min" type="number" min="0"></label>
@@ -240,15 +266,13 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
    <label>«Encaja» a partir de<input id="c-verde" type="number" min="0" max="100"></label>
    <label>«Revisar» a partir de<input id="c-ambar" type="number" min="0" max="100"></label></div>
   <label class="ck"><input type="checkbox" id="c-norte">Dar prioridad al norte (Galicia, Asturias, Cantabria, País Vasco, Navarra y La Rioja)</label>
-  <h3>Peso de cada factor</h3>
+  <h4>Peso de cada factor</h4>
   <div class="dos"><label>Encaje con el offering<input id="p-encaje" type="number" min="0" max="100"></label><label>Tamaño<input id="p-tamano" type="number" min="0" max="100"></label><label>Territorio y cliente<input id="p-territorio" type="number" min="0" max="100"></label><label>Competencia<input id="p-competencia" type="number" min="0" max="100"></label><label>Plazo<input id="p-plazo" type="number" min="0" max="100"></label></div>
   <div class="bot"><button type="button" class="b" id="c-reset">Volver a los valores iniciales</button></div><p class="sec peq" id="c-est" role="status"></p>
  </form>
- <div style="display:grid;gap:14px"><h3>Líneas de Irontec que se buscan</h3><div id="c-lin"></div>
-  <h3 style="margin-top:12px">Certificaciones que se cruzan con el pliego</h3>
+ <div style="display:grid;gap:12px"><h4>Certificaciones que se cruzan con el pliego</h4>
   <ul class="li"><li>ENS categoría Alta, ISO 27001 e ISO 20000-1: figuran en la web de Irontec. Confirma vigencia y alcance antes de ofertar.</li><li>ISO 9001, ISO 14001 y clasificación empresarial: no figuran en la web, por confirmar.</li></ul>
-  <h3 style="margin-top:12px">Cómo se ha ajustado</h3><p id="c-cal" class="sec"></p>
-  <h3 style="margin-top:12px">De dónde salen los datos</h3><ul class="li" id="c-src"></ul></div></div>
+  <h4 style="margin-top:12px">Qué tal acierta</h4><p id="c-cal" class="sec"></p></div></div>
 </section>
 </main>
 <script src="motor.js"></script>
@@ -327,7 +351,7 @@ function pintaLista() {
   $("cuenta").textContent = V.length + (V.length === 1 ? " licitación" : " licitaciones");
   const W = [...new Set(grupos().flat())];
   $("lista").innerHTML = V.slice(0, tope).map(([l, r]) => { const s = segui[clave(l)], fuera = W.length && !W.some(w => en(sinT(l.t + " " + l.o), w));
-    return `<li><a class="fila" href="#radar/${esc(l.id)}" ${abierto === l.id ? 'aria-current="true"' : ""}><span class="pt ${r.ver}" title="${NV[r.ver]}">${r.pt}</span><span><strong>${marca(l.t, W)}</strong><span class="meta" style="display:block">${marca(l.o || "", W)}${l.ccaa ? " · " + esc(l.ccaa) : ""}</span><span class="meta" style="display:block">${etF(l, r)} ${esc(M.LINEAS[r.linea].n)}${fuera ? " · Coincide en la descripción, los lotes o el código" : ""}${r.ver === "gris" && r.ko[0] ? " · " + esc(r.ko[0]) : ""}${s && s.estado ? ` <span class="et on">${esc(s.estado)}</span>` : ""}${l.alta && l.alta === meta.fecha ? ` <span class="et">Nueva</span>` : ""}</span></span><span class="d"><b>${l.imp == null ? "Sin importe" : esc(eur(l.imp))}</b><span class="${r.dias != null && r.dias < 7 && l.est !== "Anuncio previo" ? "mal" : "sec"}">${plazo(l, r)}</span><span class="sec" style="display:block">${hasta(l, r)}</span></span></a></li>`; }).join("") || `<li class="vac">${tab && F.length ? `Nada en «${NV[tab]}» con estos filtros. Hay ${F.length} en otras pestañas.` : "Ninguna licitación cumple estos filtros. Prueba con otra palabra." + (["f-lin", "f-ccaa", "f-imp", "f-mom"].some(i => $(i).value) ? ` <button class="lnk" data-limpia="1">Quitar los filtros</button>` : "")}</li>`;
+    return `<li><a class="fila" href="#radar/${esc(l.id)}" ${abierto === l.id ? 'aria-current="true"' : ""}><span class="pt ${r.ver}" title="${NV[r.ver]}">${r.pt}</span><span><strong>${marca(l.t, W)}</strong><span class="meta" style="display:block">${marca(l.o || "", W)}${l.ccaa ? " · " + esc(l.ccaa) : ""}</span><span class="meta" style="display:block">${etF(l, r)} ${esc(M.LINEAS[r.linea].n)}${r.ver !== "gris" && r.w.length ? ": " + esc(r.w.filter(x => x.length < 45).slice(0, 3).join(", ") || r.w[0]) : ""}${fuera ? " · Coincide en la descripción, los lotes o el código" : ""}${r.ver === "gris" && r.ko[0] ? " · " + esc(r.ko[0]) : ""}${s && s.estado ? ` <span class="et on">${esc(s.estado)}</span>` : ""}${l.alta && l.alta === meta.fecha ? ` <span class="et">Nueva</span>` : ""}</span></span><span class="d"><b>${l.imp == null ? "Sin importe" : esc(eur(l.imp))}</b><span class="${r.dias != null && r.dias < 7 && l.est !== "Anuncio previo" ? "mal" : "sec"}">${plazo(l, r)}</span><span class="sec" style="display:block">${hasta(l, r)}</span></span></a></li>`; }).join("") || `<li class="vac">${tab && F.length ? `Nada en «${NV[tab]}» con estos filtros. Hay ${F.length} en otras pestañas.` : "Ninguna licitación cumple estos filtros. Prueba con otra palabra." + (["f-lin", "f-ccaa", "f-imp", "f-mom"].some(i => $(i).value) ? ` <button class="lnk" data-limpia="1">Quitar los filtros</button>` : "")}</li>`;
   $("mas").hidden = V.length <= tope; VL = V; pintaBusq();
 }
 
@@ -487,8 +511,8 @@ function pintaDet() {
   <div class="bot" style="margin-top:18px;gap:4px 20px">${docs.map(([t, u]) => `<a href="${url(u)}" target="_blank" rel="noopener" style="padding:8px 0;font-weight:600">${t}</a>`).join("") || `<span class="sec">La fuente no da enlace directo. Busca el expediente en el perfil de contratante.</span>`}</div>
   <p class="meta">Fuente: ${esc([l.src, ...(l.otras || [])].join(", "))}${l.pub ? ". Publicada el " + fch(l.pub) : ""}${l.src === "Licit" && licitViejo() ? ". Comprueba su estado en PLACSP: Licit no se actualiza desde el " + fch(meta.licit) : ""}</p>
   <section class="bl" id="seg-f"><h3>Decisión</h3><div id="seg-c"></div><div id="seg-mas"></div></section>
+  <section class="bl"><h3>Por qué tiene ${r.pt} puntos</h3>${r.tope ? `<p class="mal" style="margin-top:6px">Suma ${r.suma} puntos, pero se queda en ${r.pt}: ${esc(r.tope)}.</p>` : ""}<div class="fac">${Object.keys(nom).map(k => `<div><div class="pun"><span>${nom[k]}</span><i><b style="width:${P[k] ? Math.round(r.s[k] / P[k] * 100) : 0}%"></b></i><span>${Math.round(r.s[k])} de ${P[k]}</span></div><ul>${(r.por[k].length ? r.por[k] : [[0, { encaje: "No aparece ninguna palabra ni código de las líneas de Irontec", territorio: "Fuera del norte y de Madrid, y aún no es cliente", competencia: "Sin datos de competencia: puntuación media" }[k] || "Sin datos"]]).map(([ok, x]) => `<li class="${ok ? "" : "no"}"><i aria-hidden="true">${ok ? "+" : "–"}</i><span>${esc(x)}</span></li>`).join("")}</ul></div>`).join("")}</div>${lista("Requisitos detectados", r.req)}<p><a href="#criterios">Ver todos los criterios</a></p></section>
   ${precioH(l, it)}
-  <section class="bl"><h3>Por qué tiene ${r.pt} puntos</h3><div class="pun">${Object.keys(nom).map(k => `<span>${nom[k]}</span><i><b style="width:${P[k] ? Math.round(r.s[k] / P[k] * 100) : 0}%"></b></i><span>${Math.round(r.s[k])} de ${P[k]}</span>`).join("")}</div>${lista("A favor", r.pros)}${lista("En contra", r.contras)}${lista("Requisitos detectados", r.req)}</section>
   ${l.crit && l.crit.length ? `<section class="bl"><h3>Criterios de adjudicación</h3><ul class="li">${l.crit.slice(0, 12).map(c => `<li>${esc(c[0])}${c[1] ? ": " + M.num(c[1]) : ""}</li>`).join("")}</ul></section>` : ""}
   ${comp}
   ${parecidasH(l)}
@@ -594,7 +618,8 @@ function pintaVenc() {
 const NUM = ["min", "ute", "max", "dias", "verde", "ambar"], PES = Object.keys(M.DEF.pesos);
 function pintaCrit() { const c = Object.assign({}, M.DEF, cfg), p = Object.assign({}, M.DEF.pesos, cfg.pesos), li = Object.assign({}, M.DEF.lineas, cfg.lineas), pon = (e, v) => { if (document.activeElement !== e) e.value = v; };
   NUM.forEach(k => pon($("c-" + k), c[k])); PES.forEach(k => pon($("p-" + k), p[k])); $("c-norte").checked = c.norte;
-  if (!$("c-lin").firstChild) $("c-lin").innerHTML = Object.entries(M.LINEAS).map(([k, L]) => `<label class="ck" style="align-items:flex-start;padding:8px 0"><input type="checkbox" id="l-${k}"><span><strong>${esc(L.n)}</strong><span class="meta" style="display:block;margin:0">${esc(L.d)}</span></span></label>`).join("");
+  if (!$("c-lin").firstChild) $("c-lin").innerHTML = Object.entries(M.LINEAS).map(([k, L]) => { const W = M.PALABRAS[k], j = x => esc(x.flat().join(", ")); return `<div><label class="ck" style="align-items:flex-start"><input type="checkbox" id="l-${k}"><span><strong>${esc(L.n)}</strong> <span class="et" id="n-${k}"></span><span class="meta" style="display:block;margin:0;font-weight:400">${esc(L.d)}</span></span></label><dl><div><dt>Cuentan mucho</dt><dd>${j(W.f)}</dd></div><div><dt>Cuentan algo</dt><dd>${j(W.m)}</dd></div><div><dt>Códigos CPV principales</dt><dd>${Object.entries(W.c).map(([c, n]) => `${c} (${esc(n)})`).join(", ")}</dd></div></dl></div>`; }).join("");
+  pintaExp();
   for (const k in M.LINEAS) $("l-" + k).checked = li[k] !== 0; document.querySelectorAll("#crit input,#c-lin input").forEach(e => { e.disabled = !dbOK; }); $("c-reset").disabled = !dbOK; if (!dbOK) $("c-est").textContent = dbMsg; }
 let tc = 0;
 function leeCrit() { const n = (e, d) => { const v = parseFloat(e.value); return isFinite(v) && v >= 0 ? v : d; }, c = {};
@@ -602,7 +627,29 @@ function leeCrit() { const n = (e, d) => { const v = parseFloat(e.value); return
   if (!Object.values(c.pesos).some(Boolean) || !Object.values(c.lineas).some(Boolean)) { $("c-est").textContent = "Deja al menos un peso y una línea activos."; return; }
   cfg = c; repunta(); const v = [...R.values()].filter(r => r.ver === "verde").length; $("c-est").textContent = `Ahora encajan ${v} licitaciones. Guardando…`;
   clearTimeout(tc); tc = setTimeout(() => { cola._c = (cola._c || Promise.resolve()).then(() => db.doc("config/criterios").set(cfg)).then(() => { $("c-est").textContent = `Guardado. Encajan ${v} licitaciones.`; }).catch(() => { $("c-est").textContent = "No se ha podido guardar. Tu acceso quizá no permite cambiar los criterios."; }); }, 700); }
-function repunta() { puntuaTodo(); pintaClaves(); pintaLista(); if (vista() === "mapa") pintaMapa(); }
+// Explica las reglas con los valores que están guardados ahora mismo.
+const FUEN = [["TED", "Contratos de compradores españoles con el plazo abierto y un código CPV de informática (72, 48), telecomunicaciones (642, 324, 325), vídeo y seguridad (3223, 3232, 3235, 3512), equipos y su mantenimiento (302, 503, 5061), instalación (513, 516), o consultoría, formación e I+D (7131, 7135, 794, 7951, 7999, 804, 805, 73)."],
+  ["Licit", "Licitaciones en plazo publicadas en los últimos 115 días y anuncios previos de los últimos 240, por códigos CPV parecidos. Además, busca estas palabras: telefonía, ciberseguridad, software, plataforma digital, videovigilancia, contact center, virtualización, inteligencia artificial, página web, aplicación móvil y cloud."],
+  ["Contratación pública de Euskadi", "Todas las licitaciones abiertas, de cualquier tema e importe. Solo se quitan los contratos menores."],
+  ["PLACSP", "Los anuncios del Estado y de las plataformas autonómicas. Entran si coincide el código CPV o si el título tiene palabras como telefonía, centralita, ciberseguridad, nube, servidor, software, portal, sede electrónica, inteligencia artificial, datos, videovigilancia, wifi, informática o digital."]];
+function pintaExp() { const c = Object.assign({}, M.DEF, cfg), P = Object.assign({}, M.DEF.pesos, cfg.pesos), T = [...R.values()], n = { verde: 0, ambar: 0, gris: 0 }, e = n => eur(n), li = x => x.map(t => `<li>${t}</li>`).join(""); T.forEach(r => n[r.ver]++);
+  $("k-n").innerHTML = [["verde", "Encajan", `${c.verde} puntos o más`], ["ambar", "Revisar", `de ${c.ambar} a ${c.verde - 1}`], ["gris", "Descartadas", `menos de ${c.ambar}`]].map(([k, t, x]) => `<div><b>${n[k].toLocaleString("es-ES")}</b><span>${t}: ${x}</span></div>`).join("");
+  $("k-src").innerHTML = FUEN.map(([f, q]) => { const m = (meta.fuentes || []).find(x => x[0] === f); return `<tr><td><strong style="font-weight:600">${esc(f)}</strong></td><td>${esc(q)}</td><td class="sec">${esc(m ? m[1] : "Sin datos")}</td></tr>`; }).join("");
+  for (const k in M.LINEAS) { const x = T.filter(r => r.ver === "verde" && r.linea === k).length; $("n-" + k).textContent = x + (x === 1 ? " encaja" : " encajan"); }
+  const p = (f, v) => mil1(P[f] * v), fila = (f, t, X, nota) => `<tr><td><strong style="font-weight:600">${t}</strong></td><td class="n mx" data-e="Máximo">${mil1(P[f])}</td><td><ul class="pt-l">${X.map(([a, v]) => `<li>${a}: <b>${typeof v === "number" ? p(f, v) : v}</b></li>`).join("")}</ul>${nota ? `<div class="meta">${nota}</div>` : ""}</td></tr>`, sg = (f, v) => (v > 0 ? "+" : "−") + p(f, Math.abs(v)), tr = Math.max(30000, c.min);
+  $("k-f").innerHTML = fila("encaje", "Encaje con el offering", [["Palabra que cuenta mucho en el título", .8], ["La misma en la descripción o los lotes", .42], ["Palabra que cuenta algo, en el título", .4], ["Solo por código CPV", "hasta " + p("encaje", .5)]], `Cada coincidencia más suma un poco, y el CPV añade hasta ${p("encaje", .3)}. Nunca pasa del máximo.`)
+    + fila("tamano", "Tamaño, sin IVA", [[`De ${e(tr)} a ${e(c.ute)}`, 1], ...(c.min < 30000 ? [[`De ${e(c.min)} a ${e(30000)}`, .7]] : []), [`De ${e(c.ute)} a ${e(c.max)}`, .55], ["Sin importe publicado", .5], [`Más de ${e(c.max)}`, .15], [`Menos de ${e(c.min)}`, .1]])
+    + fila("territorio", "Territorio y cliente", [["Ya es cliente", 1], ["Norte", .8], ["Madrid", .65], ["Resto", c.norte ? .45 : .7]], "Norte: Galicia, Asturias, Cantabria, País Vasco, Navarra y La Rioja.")
+    + fila("competencia", "Competencia", [["De partida", .6], ["Abierto simplificado", .8], ["Basado en acuerdo marco", .1], ["Negociado sin publicidad", .05], ["Tres ofertas de media o menos", sg("competencia", .2)], ["Siete o más", sg("competencia", -.25)], ["El precio pesa 45 puntos o menos", sg("competencia", .15)], ["El precio pesa 70 o más", sg("competencia", -.2)]], "Las ofertas de media salen de contratos parecidos adjudicados desde 2024.")
+    + fila("plazo", "Plazo", [...(c.dias < 15 ? [["Quedan 15 días o más", 1], [`De ${c.dias} a 14 días`, .65]] : [[`Quedan ${c.dias} días o más`, 1]]), [`Menos de ${c.dias} días`, .15], ["Anuncio previo reciente", 1], ["Anuncio previo antiguo o con fecha pasada", "de " + p("plazo", .2) + " a " + p("plazo", .4)], ["Sin fecha", .5]]);
+  $("k-ko").innerHTML = li(["Encaje con el offering por debajo del 40 %.", "Plazo de ofertas cerrado.", "Negociado sin publicidad, salvo que ya sea cliente o cite IVOZ, Proxmox o Asterisk.", "Contrato basado en un acuerdo marco, salvo que ya sea cliente."]);
+  $("k-am").innerHTML = li(["Encaje entre el 40 y el 59 %.", `Importe de más de ${e(c.max)} sin lotes, o de más de ${e(c.max * 3)} aunque los tenga.`, "Anuncio previo de hace más de 120 días o con la fecha ya pasada."]);
+  $("k-ba").innerHTML = li([`Producto de otro fabricante: ${esc(M.MARCAS.join(", "))}. No resta si se trata de migrarlo o sustituirlo.`, "El objeto principal es otro servicio: obras, limpieza, material sanitario, vigilantes, formación, publicidad, impresoras…", "Compra o renovación de licencias.", "Suministro de equipos con poco servicio.", "Líneas móviles o conectividad de operadora.", "Atención telefónica con agentes: Irontec aporta la plataforma, no el personal."]);
+  const g = {}; T.filter(r => r.ver === "gris").forEach(r => { const x = r.ko[0] || "", k = /^El objeto principal/.test(x) ? "El objeto principal es otro servicio" : /^Producto de/.test(x) ? "Producto de otro fabricante" : /^Encaje bajo/.test(x) ? "No coincide con lo que vende Irontec" : /^Incluye líneas/.test(x) ? "Líneas móviles o conectividad de operadora" : /^Servicio con agentes/.test(x) ? "Atención telefónica con agentes" : x; g[k] = (g[k] || 0) + 1; });
+  $("k-hoy").innerHTML = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><span>${esc(k)}</span><span>${v}</span></li>`).join(""); pruebaT(); }
+function pruebaT() { const t = $("k-t").value.trim(), o = $("k-r"); if (t.length < 4) { o.innerHTML = `<p class="sec">Escribe un título y verás con qué línea coincide y por qué.</p>`; return; }
+  const r = M.puntuar({ t }, cfg, {}), x = Math.round(r.en * 100); o.innerHTML = `<p><strong>${r.w.length ? `Encaje del ${x} % con ${esc(M.LINEAS[r.linea].n)}` : "No coincide con ninguna línea"}</strong>. ${r.en >= .6 ? "Puede llegar a «Encajan»." : r.en >= .4 ? "Se queda como mucho en «Revisar»." : "Saldría descartada, salvo que coincidan la descripción o el CPV."}</p>${r.por.encaje.length ? `<ul class="li" style="margin-top:6px">${r.por.encaje.map(y => `<li>${esc(y[1])}</li>`).join("")}</ul>` : ""}`; }
+function repunta() { puntuaTodo(); if (!$("v-criterios").hidden && $("c-lin").firstChild) pintaExp(); pintaClaves(); pintaLista(); if (vista() === "mapa") pintaMapa(); }
 
 /* ---------- rutas ---------- */
 function ruta() { const [v0, id] = decodeURIComponent(location.hash.slice(1)).split("/"), v = ["hoy", "radar", "mapa", "seguimiento", "vencimientos", "competencia", "alertas", "criterios", "mcp"].includes(v0) ? v0 : "hoy";
@@ -640,6 +687,7 @@ addEventListener("pagehide", () => Object.values(pend).forEach(f => f()));
 $("seg").addEventListener("change", e => { const i = e.target.dataset.seg; if (i) { guarda(i, { estado: e.target.value }); pintaSegui(); } });
 $("v-t").addEventListener("click", e => { const b = e.target.closest("[data-vig]"); if (!b) return; const x = venc.mer.concat(venc.mio).find(y => y.id === b.dataset.vig); guarda("V" + x.id, { estado: "Vigilar" }, { t: x.t, o: x.o, imp: x.imp || null, lim: x.fin, url: x.url || null, tipo: "venc", accion: "Contactar antes de que salga la renovación", notas: "Adjudicatario actual: " + x.adj }); pintaVenc(); });
 $("crit").addEventListener("submit", e => e.preventDefault()); $("crit").addEventListener("change", leeCrit); $("c-lin").addEventListener("change", leeCrit);
+$("k-t").addEventListener("input", pruebaT);
 $("c-reset").addEventListener("click", () => { cfg = {}; repunta(); pintaCrit(); db.doc("config/criterios").delete().then(() => { $("c-est").textContent = "Valores iniciales recuperados."; }).catch(() => { $("c-est").textContent = "No se ha podido guardar."; }); });
 $("manual").addEventListener("submit", async e => { e.preventDefault(); const v = i => $("m-" + i).value.trim(), cp = (v("cpv").match(/\d{8}/g) || []), u = v("url");
   const d = { t: v("t"), o: v("o"), imp: v("imp") ? +v("imp") : null, lim: v("lim") || null, cpv: cp, ccaa: v("ccaa") || null, url: /^https:\/\//.test(u) ? u : null, desc: v("desc").slice(0, 20000), est: "Abierta", src: "Manual", pub: new Date().toISOString().slice(0, 10) };
@@ -675,7 +723,7 @@ addEventListener("hashchange", ruta);
   for (const i of ["f-ccaa", "v-ccaa", "m-ccaa", "a-ccaa"]) ca.forEach(x => $(i).add(new Option(x, x))); for (const i of ["f-lin", "v-lin", "mp-lin"]) for (const k in M.LINEAS) $(i).add(new Option(M.LINEAS[k].n, k));
   const ed = -M.dias(meta.fecha, new Date());
   $("aviso").textContent = `${base.length.toLocaleString("es-ES", { useGrouping: "always" })} licitaciones abiertas o anunciadas${meta.nuevas ? ", " + meta.nuevas + " nuevas en la última carga" : ""}.${ed > 1 ? " Los datos tienen " + ed + " días: puede haber licitaciones que no están." : ""}${licitViejo() ? " Licit no se actualiza desde el " + fch(meta.licit) + "; lo posterior viene de TED, Euskadi y PLACSP." : ""}`; pintaAct();
-  $("c-cal").textContent = meta.calibra; $("c-src").innerHTML = meta.fuentes.map(f => `<li><strong>${esc(f[0])}</strong>: ${esc(f[1])}</li>`).join("");
+  $("c-cal").textContent = meta.calibra;
   puntuaTodo(); pintaClaves(); ruta();
   claude_db(); claude_s(); claude_d();
 })();

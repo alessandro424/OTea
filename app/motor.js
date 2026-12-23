@@ -27,6 +27,27 @@
       m: [/control(es)? de acces/, /sistemas? de seguridad/, /alarma/, /termogr[aá]f/],
       c: { "32323": 1, "32235": 1, "3512": .9, "35125": 1, "3232": .4, "50610": .7, "5061": .7, "35121": .7, "79711": .6, "51310": .3 } }
   };
+  // Las mismas reglas de arriba escritas para leerlas en la página. Hay una lista por regla y en el mismo orden: una prueba comprueba que cada palabra la cumple.
+  const PALABRAS = {
+    com: { f: [["IVOZ"], ["telefonía IP", "telefonía fija", "telefonía corporativa"], ["centralita"], ["VoIP", "voz IP", "SIP", "SBC"], ["contact center", "call center", "centro de llamadas"], ["comunicaciones unificadas"], ["atención telefónica", "omnicanal"], ["Asterisk"], ["megafonía IP", "interfonía"], ["servicio 010", "servicio 012"]],
+      m: [["telefonía"], ["telecomunicaciones"], ["wifi", "inalámbrico"], ["electrónica de red", "red corporativa", "LAN"], ["servicios de voz", "voz y datos"], ["comunicaciones de…"]],
+      c: { "3255": "equipo telefónico", "6421": "servicios telefónicos y de datos", "79512": "centro de llamadas", "79511": "operador telefónico", "5033": "mantenimiento de telecomunicaciones", "72315": "gestión de red de datos" } },
+    cloud: { f: [["Proxmox", "Ceph"], ["virtualización"], ["hiperconvergencia"], ["Kubernetes", "OpenShift"], ["CPD", "centro de proceso de datos"], ["nube privada", "nube híbrida", "nube pública"], ["open source", "software libre", "código abierto"], ["Nextcloud", "Zimbra", "Linux"], ["administración de sistemas"]],
+      m: [["cloud", "nube"], ["backup", "copias de seguridad"], ["servidores", "almacenamiento"], ["infraestructura tecnológica", "infraestructura informática"], ["sistemas informáticos", "soporte a usuarios", "service desk"], ["hosting", "alojamiento"], ["recuperación ante desastres", "continuidad"], ["servicios TIC", "servicios informáticos"], ["monitorización"]],
+      c: { "7225": "sistemas y apoyo", "7261": "apoyo informático", "4882": "servidores", "4871": "copias de seguridad", "724": "servicios de internet", "725": "servicios informáticos" } },
+    ciber: { f: [["ciberseguridad"], ["Esquema Nacional de Seguridad", "ENS", "NIS2", "ISO 27001"], ["SOC", "SIEM", "XDR", "EDR"], ["pentest", "test de intrusión", "hacking ético"], ["ciberataque", "ciberamenaza", "ciberincidente"], ["seguridad de la información", "seguridad informática", "seguridad gestionada"], ["plan de resiliencia"], ["firewall", "cortafuegos", "antivirus"]],
+      m: [["protección de datos", "RGPD", "DPD"], ["WAF", "endpoint"], ["gestión de identidades", "zero trust", "MFA"], ["vulnerabilidades"]],
+      c: { "48732": "seguridad de datos", "4873": "software de seguridad", "72212732": "desarrollo de software de seguridad", "79417": "consultoría en seguridad" } },
+    soft: { f: [["desarrollo de aplicaciones", "desarrollo de plataforma"], ["desarrollo web", "desarrollo de software"], ["aplicación web", "aplicación móvil", "app"], ["portal web", "página web", "sitio web"], ["mantenimiento evolutivo", "mantenimiento correctivo"], ["sede electrónica", "administración electrónica", "gestión de expedientes"], ["plataforma digital", "canal digital"], ["SuiteCRM", "Solr", "Moodle", "Drupal", "Liferay", "WordPress", "API"], ["migración de plataforma", "migración de aplicaciones"]],
+      m: [["software"], ["plataforma"], ["transformación digital", "digitalización", "modernización"], ["sistema de gestión", "sistema de información"], ["solución tecnológica", "solución digital"], ["facturación electrónica", "CRM"], ["asistencia técnica informática"], ["oficina técnica digital"]],
+      c: { "7221": "programación de software", "7223": "software a medida", "7226": "servicios de software", "7224": "análisis de sistemas", "7241": "servicios de proveedor web", "7242": "desarrollo de internet" } },
+    data: { f: [["inteligencia artificial", "IA", "LLM"], ["chatbot", "voicebot", "asistente virtual"], ["gobierno del dato", "data lake", "oficina del dato"], ["big data", "analítica avanzada", "machine learning"], ["datos abiertos", "open data"], ["cuadro de mando", "business intelligence", "Power BI"]],
+      m: [["plataforma de datos", "análisis de datos"], ["analítica"], ["automatización inteligente", "RPA"], ["IoT", "ciudad inteligente", "gemelo digital"]],
+      c: { "7231": "tratamiento de datos", "7232": "bases de datos", "7233": "clasificación de datos", "4861": "software de bases de datos" } },
+    seg: { f: [["videovigilancia"], ["CCTV", "circuito cerrado"], ["cámaras IP"], ["sistema de intrusión", "protección perimetral"], ["analítica de vídeo", "visión artificial"], ["lectura de matrículas"]],
+      m: [["control de accesos"], ["sistema de seguridad"], ["alarma"], ["termográfica"]],
+      c: { "3512": "vigilancia y seguridad", "35125": "sistema de vigilancia", "32235": "circuito cerrado", "32323": "equipos de vídeo", "5061": "mantenimiento de equipos de seguridad", "79711": "supervisión de alarmas" } }
+  };
   // Fabricante o producto cerrado ajeno al catálogo: casi siempre va dirigido a su canal.
   const AJENO = [[/\boracle\b/, "Oracle"], [/microsoft|office ?365|\bm365\b|\bazure\b/, "Microsoft"], [/\bsap\b/, "SAP"], [/\badobe\b/, "Adobe"], [/\bautocad\b|autodesk/, "Autodesk"], [/\besri\b|arcgis/, "Esri"], [/salesforce/, "Salesforce"], [/servicenow/, "ServiceNow"], [/\bcisco\b|webex/, "Cisco"], [/\bavaya\b/, "Avaya"], [/\bmitel\b|unify\b/, "Mitel"], [/alcatel/, "Alcatel"], [/fortinet|fortigate/, "Fortinet"], [/palo alto/, "Palo Alto"], [/\bibm\b/, "IBM"], [/citrix/, "Citrix"], [/\bsplunk\b/, "Splunk"], [/veeam/, "Veeam"], [/red ?hat/, "Red Hat"], [/\bversia\b/, "Versia"], [/absysnet/, "AbsysNet"], [/\bgenesys\b/, "Genesys"], [/\baranda\b/, "Aranda"], [/gestiona\b.*espublico|esp[uú]blico/, "esPublico"], [/\btetra\b/, "TETRA"], [/matlab/, "MATLAB"], [/bloomberg/, "Bloomberg"], [/vmware|broadcom/, "VMware"], [/\bnutanix\b/, "Nutanix"], [/\bhuawei\b/, "Huawei"], [/\belastic\b/, "Elastic"], [/\bliferay\b.*licenc|licenc.*\bliferay\b/, "Liferay"], [/\bsas\b/, "SAS"]];
   const FUERA = [/inhalaci|sanitari[ao]s? de|monitores? de paciente|medicament|f[aá]rmac|\(doe\)|\bdoe\b|quir[uú]rg|pr[oó]tesis|reactivo|hospitalari[oa]s? de|cl[ií]nicos? de laboratorio|ec[oó]grafo|radiolog|resonancia|radioterapia/, /residencial de[l]?(\s| la )?menor|plaza residencial|socorrismo|comedor|catering|limpieza|jardiner|residuos|transporte (escolar|de viajeros|sanitario)|autob[uú]s|veh[ií]culo|cami[oó]n/, /asfaltad|carretera|saneamiento|abastecimiento|edar\b|alumbrado|climatizaci|ascensor|fotovolt|instalaci[oó]n el[eé]ctrica|(?<![a-zà-ú])obras? de|(?<![a-zà-ú])reforma|rehabilitaci[oó]n|direcci[oó]n facultativa|redacci[oó]n (del? )?proyecto|incendios?\b/, /servicio de vigilancia(?!.*(video|ciber))|vigilantes? de seguridad|vigilancia (en|de) (estaciones|edificios)|vigilancia y seguridad|seguridad y vigilancia/, /patrocinio|imprenta|impresi[oó]n (de|y)|vestuario|uniform|mobiliario|papeler|suscripci[oó]n (anual )?a (la )?(revista|base de datos)|revistas|seguros? de|p[oó]liza|traducci[oó]n|agencia de viajes|organizaci[oó]n (de|del) (evento|c)|campa[nñ]a de (comunicaci|publici|sensib)|publicidad|medios de comunicaci|producci[oó]n audiovisual/, /multifuncion|fotocopiador|impresoras?|t[oó]ner|consumibles/, /satel[ií]te|sat[eè]l·lit|a[eé]rea? no tripul|\bdron|buque|naval|armament|misil|municion/, /cartograf|topogr[aá]f|geot[eé]cnic|arqueol[oó]g/, /(?<![a-zà-ú])formaci[oó]n (en|de|para)|(?<![a-zà-ú])cursos? de|impartici[oó]n|acci[oó]n formativa|actividad formativa/];
@@ -40,12 +61,15 @@
   const dias = (s, hoy) => { const f = fecha(s); if (!f) return null; const h = new Date(hoy); h.setHours(0, 0, 0, 0); return Math.round((f - h) / DIA); };
   const eur = n => n == null ? "sin importe publicado" : Math.round(n).toLocaleString("es-ES", { useGrouping: "always" }) + " €";
 
+  // Completa la última palabra de la coincidencia, para que se lea «aplicaciones» y no «aplicaci».
+  const entera = (t, m) => (m[0] + t.slice(m.index + m[0].length).match(/^[a-zà-ÿ0-9·]*/)[0]).trim();
+
   function encaje(l) {
     const t = low(l.t), extra = low([(l.lotes || []).join(" "), l.desc].join(" ")).slice(0, 1800), out = {};
     for (const k in LINEAS) {
       const L = LINEAS[k]; let v = 0; const w = [];
-      for (const r of L.f) { const m = t.match(r); if (m) { v += v ? .15 : .8; w.push(m[0].trim()); } else { const e = extra.match(r); if (e) { v += v ? .06 : .42; w.push(e[0].trim()); } } }
-      for (const r of L.m) { const m = t.match(r); if (m) { v += v ? .1 : .4; w.push(m[0].trim()); } }
+      for (const r of L.f) { const m = t.match(r); if (m) { v += v ? .15 : .8; w.push(entera(t, m)); } else { const e = extra.match(r); if (e) { v += v ? .06 : .42; w.push(entera(extra, e)); } } }
+      for (const r of L.m) { const m = t.match(r); if (m) { v += v ? .1 : .4; w.push(entera(t, m)); } }
       let c = 0, cc = null; (l.cpv || []).forEach((p, i) => { for (const q in L.c) if (p.startsWith(q) && L.c[q] * (i ? .7 : 1) > c) { c = L.c[q] * (i ? .7 : 1); cc = p; } });
       v += c * (v ? .3 : .5);
       out[k] = { v: Math.min(1, v), w: [...new Set(w)].slice(0, 4), cpv: cc, c };
@@ -55,9 +79,10 @@
   function puntuar(l, cfg, ctx) {
     cfg = Object.assign({}, DEF, cfg); const P = cfg.pesos, hoy = (ctx && ctx.hoy) || new Date(), t = low(l.t);
     const e = encaje(l), ord = Object.keys(e).filter(k => cfg.lineas[k] !== 0).sort((a, b) => e[b].v - e[a].v), k = ord[0], top = e[k] || { v: 0, w: [] };
-    const pros = [], contras = [], ko = [], req = []; let dudosa = false;
+    const pros = [], contras = [], ko = [], req = [], por = {}; let dudosa = false, na = 0, nb = 0;
+    const corta = f => { por[f] = [...pros.slice(na).map(x => [1, x]), ...contras.slice(nb).map(x => [0, x])]; na = pros.length; nb = contras.length; };
     let en = top.v;
-    const perim = /firewall|cortafuegos|antivirus|\bedr\b/.test(t); if (perim && k === "seg") en *= .3;
+    const perim = /firewall|cortafuegos|antivirus|\bedr\b/.test(t); if (perim && k === "seg") { en *= .3; contras.push("Es seguridad informática, no videovigilancia"); }
     const movil = /m[oó]vil(es)?\b|m[oò]bil\b|acceso a internet|telecomunicaciones|banda ancha|\bmpls\b/.test(t) && k === "com" && !/ivoz|centralita|telefon[ií]a ip|contact center|call center/.test(t);
     if (movil) { en *= .6; contras.push("Incluye líneas, móvil o conectividad de operadora: mejor como socio de una operadora"); }
     const agentes = k === "com" && /(servicio|prestaci[oó]n)[^.]{0,40}(atenci[oó]n (telef[oó]nica|ciudadana|al)|gesti[oó]n telef[oó]nica|\b01[02]\b|recogida de informaci)/.test(t) && !/plataforma|sistema|soluci[oó]n|mantenimiento/.test(t);
@@ -69,7 +94,7 @@
     if (LIC.test(t) && !propio && !aj) { en *= .55; contras.push("Compra o renovación de licencias"); }
     if (HARD.test(t) && l.tipo === "Suministros" && !["seg", "com"].includes(k) && !propio) { en *= .7; contras.push("Suministro de equipos, con poco servicio"); }
     if (top.w.length) pros.push("Coincide con " + LINEAS[k].n + ": " + top.w.join(", ")); else if (top.cpv) pros.push("Solo coincide por CPV " + top.cpv + ". Confirma el objeto en el pliego");
-    const s = { encaje: en * P.encaje };
+    const s = { encaje: en * P.encaje }; corta("encaje");
     const i = l.imp, an = l.dur && l.dur[1] === "ANN" ? l.dur[0] : l.dur && l.dur[1] === "MON" ? l.dur[0] / 12 : 1;
     let z = .5;
     if (i == null) contras.push("Importe no publicado: hay que buscarlo en el pliego");
@@ -77,11 +102,11 @@
     else if (i <= cfg.ute) { z = i < 30000 ? .7 : 1; pros.push(eur(i) + ", dentro del rango de contratos ganados"); }
     else if (i <= cfg.max) { z = .55; contras.push(eur(i) + ": por encima de lo ganado hasta ahora en un solo contrato. Valora UTE" + ((l.lotes || []).length > 1 ? " o ir a un lote" : "")); }
     else { z = .15; contras.push(eur(i) + ": tamaño para UTE o subcontratación"); }
-    s.tamano = z * P.tamano;
+    s.tamano = z * P.tamano; corta("tamano");
     const cli = ctx && ctx.cliente && ctx.cliente(l), nor = NORTE.includes(l.ccaa);
     let te = cfg.norte ? .45 : .7; if (nor) te = .8; else if (l.ccaa === "Madrid") te = .65; if (cli) te = 1;
     if (cli) pros.push("Ya es cliente: " + cli.n + (cli.n > 1 ? " contratos ganados" : " contrato ganado")); else if (nor) pros.push("Zona norte (" + l.ccaa + ")"); else if (l.ccaa === "Madrid") pros.push("Madrid, cubierto por la delegación");
-    s.territorio = te * P.territorio;
+    s.territorio = te * P.territorio; corta("territorio");
     let c = .6; const pr = low(l.proc);
     if (/sin publicidad/.test(pr)) { c = .05; contras.push("Negociado sin publicidad: suele estar reservado a un proveedor"); if (!cli && !propio) ko.push("Negociado sin publicidad"); }
     else if (/simplificado/.test(pr)) { c = .8; pros.push("Procedimiento simplificado: menos carga documental"); }
@@ -90,14 +115,14 @@
     if (it && it.lic != null) { if (it.lic <= 3) { c += .2; pros.push("Poca competencia: " + num(it.lic) + " ofertas de media en contratos parecidos"); } else if (it.lic >= 7) { c -= .25; contras.push("Mucha competencia: " + num(it.lic) + " ofertas de media en contratos parecidos"); } }
     const precio = (l.crit || []).filter(x => /precio|econ[oó]mic|price|preu|cost/i.test(x[0] || "")).reduce((a, x) => a + (x[1] || 0), 0);
     if (precio >= 70 && precio <= 100) { c -= .2; contras.push("El precio pesa " + num(precio) + " puntos: poco margen para la memoria técnica"); } else if (precio > 0 && precio <= 45) { c += .15; pros.push("El precio pesa solo " + num(precio) + " puntos"); }
-    s.competencia = Math.max(0, Math.min(1, c)) * P.competencia;
+    s.competencia = Math.max(0, Math.min(1, c)) * P.competencia; corta("competencia");
     const d = l.est === "Anuncio previo" ? null : dias(l.lim, hoy); let pl = .5;
     if (l.est === "Anuncio previo") { const m = l.pub ? -dias(l.pub, hoy) : 0, v = l.lim && dias(l.lim, hoy) < 0; dudosa = v || m > 120; if (v) { pl = .2; contras.push("Anuncio previo con fecha ya pasada (" + l.lim.split("-").reverse().join("/") + "): comprueba en PLACSP si sigue viva"); } else if (m > 120) { pl = .4; contras.push("Anuncio previo de hace " + Math.round(m / 30) + " meses: comprueba si ya salió la licitación"); } else { pl = 1; pros.push("Anuncio previo: aún se puede pedir reunión antes del pliego"); } }
     else if (d == null) contras.push("Sin fecha límite en la fuente");
     else if (d < 0) { pl = 0; ko.push("Plazo cerrado"); }
     else if (d < cfg.dias) { pl = .15; contras.push(d === 0 ? "Cierra hoy" : "Quedan " + d + (d === 1 ? " día" : " días")); }
     else { pl = d < 15 ? .65 : 1; pros.push("Quedan " + d + " días para presentar"); }
-    s.plazo = pl * P.plazo;
+    s.plazo = pl * P.plazo; corta("plazo");
     const sol = low([(l.solv || []).join(" "), extraTxt(l)].join(" "));
     if (/esquema nacional de seguridad|\bens\b/.test(sol)) req.push("Pide ENS: Irontec declara categoría Alta");
     if (/27001/.test(sol)) req.push("Pide ISO 27001: Irontec la declara");
@@ -107,14 +132,15 @@
     if (l.clasif && l.clasif.length) req.push("Pide clasificación empresarial " + l.clasif.join(", ") + ": confirmar");
     const tot = Object.values(P).reduce((a, b) => a + b, 0);
     let pt = Math.round(Object.values(s).reduce((a, b) => a + b, 0) / tot * 100);
-    if (i != null && (i > cfg.max * 3 || (i > cfg.max && (l.lotes || []).length < 2))) pt = Math.min(pt, cfg.verde - 1);
-    if (dudosa) pt = Math.min(pt, cfg.verde - 1);
-    if (en < .4) { pt = Math.min(pt, cfg.ambar - 1); if (!ko.length) ko.push(contras.length && en < top.v ? contras[0] : "Encaje bajo con el offering"); }
-    else if (en < .6) pt = Math.min(pt, cfg.verde - 1);
-    if (ko.length) pt = Math.min(pt, cfg.ambar - 1);
+    const suma = pt; let tope = ""; const corte = (m, t) => { if (pt > m) { pt = m; tope = t; } };
+    if (i != null && (i > cfg.max * 3 || (i > cfg.max && (l.lotes || []).length < 2))) corte(cfg.verde - 1, "el importe es demasiado grande para ir en solitario");
+    if (dudosa) corte(cfg.verde - 1, "el anuncio previo puede estar caducado");
+    if (en < .4) { if (!ko.length) ko.push(contras.length && en < top.v ? contras[0] : "Encaje bajo con el offering"); corte(cfg.ambar - 1, "el encaje con el offering no llega al 40 %"); }
+    else if (en < .6) corte(cfg.verde - 1, "el encaje con el offering no llega al 60 %");
+    if (ko.length) corte(cfg.ambar - 1, ko[0][0].toLowerCase() + ko[0].slice(1));
     const ver = pt >= cfg.verde ? "verde" : pt >= cfg.ambar ? "ambar" : "gris";
     if (ver === "gris" && !ko.length) ko.push("Puntuación por debajo del corte");
-    return { pt, ver, linea: k, lineas: ord.filter(x => e[x].v >= .4 && e[x].v >= top.v - .35).slice(0, 3), s, pros, contras, ko, req, dias: d, precio: precio || null };
+    return { pt, ver, en, suma, tope, por, w: top.w, linea: k, lineas: ord.filter(x => e[x].v >= .4 && e[x].v >= top.v - .35).slice(0, 3), s, pros, contras, ko, req, dias: d, precio: precio || null };
   }
   const extraTxt = l => (l.crit || []).map(x => x[0]).join(" ") + " " + (l.desc || "");
   const num = n => (Math.round(n * 10) / 10).toLocaleString("es-ES");
@@ -134,6 +160,6 @@
     const riesgo = P > l.imp ? "supera" : baja > 25 || (b != null && P < ref * .9) ? "baja" : null;
     return { baja_habitual: b, orientativo: ref, precio: P, baja, peso, puntos: peso && ref ? peso * Math.min(1, ref / P) : null, riesgo };
   }
-  g.MOTOR = { empresas, nomE, precio, LINEAS, DEF, puntuar, encaje, dias, fecha, eur, num, low, NORTE };
+  g.MOTOR = { PALABRAS, MARCAS: AJENO.map(x => x[1]), empresas, nomE, precio, LINEAS, DEF, puntuar, encaje, dias, fecha, eur, num, low, NORTE };
   if (typeof module !== "undefined") module.exports = g.MOTOR;
 })(typeof window !== "undefined" ? window : globalThis);
