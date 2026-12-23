@@ -1,6 +1,6 @@
-<img src="marca/logo.svg" width="72" alt="Radar Licitación Go">
+<img src="marca/logo.svg" width="72" alt="iLicitación Go">
 
-# Radar Licitación Go
+# iLicitación Go
 
 Radar de licitaciones públicas para Irontec. Reúne anuncios de cuatro fuentes, los puntúa de 0 a 100 contra el offering de Irontec y los deja listos para que quien vende decida go o no-go.
 
@@ -12,7 +12,7 @@ flowchart LR
     L[Licit] & T[TED] & E[Euskadi] & P[PLACSP]
   end
   Fuentes --> C[carga/actualiza.py] --> J[(app/*.json)]
-  J --> W[Página Radar Licitación Go]
+  J --> W[Página iLicitación Go]
   J --> A[alertas/] --> M[Correo]
   J --> S[mcp/servidor.js] --> Q[Preguntas a Claude]
   W -- «Actualizar ahora» --> R[Tarea de peticiones] --> C
@@ -109,7 +109,7 @@ python alertas/enviar.py datos/correo.json
 ## Preguntar con el MCP
 
 ```
-claude mcp add --scope user radar-licitacion-go -- node RUTA/radar-licitacion-go/mcp/servidor.js
+claude mcp add --scope user ilicitacion-go -- node RUTA/otea/mcp/servidor.js
 ```
 
 | Herramienta | Para qué |
