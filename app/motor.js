@@ -118,6 +118,22 @@
   }
   const extraTxt = l => (l.crit || []).map(x => x[0]).join(" ") + " " + (l.desc || "");
   const num = n => (Math.round(n * 10) / 10).toLocaleString("es-ES");
-  g.MOTOR = { LINEAS, DEF, puntuar, encaje, dias, fecha, eur, num, low, NORTE };
+  // Agrupa por empresa los contratos adjudicados que aparecen en los datos y son del ámbito de Irontec.
+  const nomE = s => low(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,]/g, "").replace(/[^a-z0-9ñ]+/g, " ").replace(/\b(s ?l ?u?|s ?a ?u?|s ?l ?l|s ?m ?e|sociedad (limitada|anonima)( unipersonal)?|unipersonal)\b/g, " ").replace(/\s+/g, " ").trim();
+  function empresas(comp, venc, org) {
+    const E = {}, afin = {}; const mete = (n, c) => { const k = nomE(n); if (!k) return; const e = E[k] ??= { k, n, c: [], v: {} }, i = c.u || c.t + c.f; if (e.v[i]) { Object.assign(e.v[i], { fin: e.v[i].fin || c.fin, ccaa: e.v[i].ccaa || c.ccaa }); return; } e.v[i] = c; e.c.push(c); };
+    for (const x of venc) if (!x.mio && x.adj) mete(x.adj, { t: x.t, o: x.o, ccaa: x.ccaa, imp: x.imp > 100 ? x.imp : null, f: x.ini, fin: x.fin, of: x.lic, u: x.url });
+    for (const c of comp) for (const p of c.prev || []) { if (!p[1] || /irontec/i.test(p[1])) continue; const a = afin[p[0]] ??= Object.values(encaje({ t: p[0] })).some(e => e.v >= .5) ? 1 : 2; if (a === 1) mete(p[1], { t: p[0], ...org(c.id), imp: p[2] > 100 ? p[2] : null, pre: p[3] > 100 ? p[3] : null, f: p[4], of: p[5], u: p[6] }); }
+    const med = a => { a.sort((x, y) => x - y); return a.length < 3 ? null : a[Math.floor(a.length / 2)]; };
+    return Object.values(E).map(({ v, ...e }) => ({ ...e, total: e.c.reduce((a, c) => a + (c.imp || 0), 0), org: new Set(e.c.map(c => c.o)).size, baja: med(e.c.filter(c => c.imp && c.pre && c.imp <= c.pre && c.imp > c.pre * .2).map(c => (1 - c.imp / c.pre) * 100)) })).sort((a, b) => b.c.length - a.c.length || b.total - a.total);
+  }
+  // Precio orientativo a partir de la baja habitual. La fórmula y el umbral que valen son los del pliego.
+  function precio(l, it, mio) {
+    if (!l.imp) return null; const b = it && it.baja != null ? it.baja : null, ref = b == null ? null : Math.round(l.imp * (1 - b / 100)), P = mio || ref || l.imp, baja = (1 - P / l.imp) * 100;
+    const eco = (l.crit || []).filter(c => /econ[oó]mic|precio|\bprezi|oferta econ/i.test(c[0]) && c[1] > 0 && c[1] <= 100), peso = eco.length ? Math.max(...eco.map(c => c[1])) : null;
+    const riesgo = P > l.imp ? "supera" : baja > 25 || (b != null && P < ref * .9) ? "baja" : null;
+    return { baja_habitual: b, orientativo: ref, precio: P, baja, peso, puntos: peso && ref ? peso * Math.min(1, ref / P) : null, riesgo };
+  }
+  g.MOTOR = { empresas, nomE, precio, LINEAS, DEF, puntuar, encaje, dias, fecha, eur, num, low, NORTE };
   if (typeof module !== "undefined") module.exports = g.MOTOR;
 })(typeof window !== "undefined" ? window : globalThis);

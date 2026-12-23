@@ -1,6 +1,6 @@
-<img src="marca/logo.svg" width="72" alt="Otea">
+<img src="marca/logo.svg" width="72" alt="Radar Licitación Go">
 
-# Otea
+# Radar Licitación Go
 
 Radar de licitaciones públicas para Irontec. Reúne anuncios de cuatro fuentes, los puntúa de 0 a 100 contra el offering de Irontec y los deja listos para que quien vende decida go o no-go.
 
@@ -12,7 +12,7 @@ flowchart LR
     L[Licit] & T[TED] & E[Euskadi] & P[PLACSP]
   end
   Fuentes --> C[carga/actualiza.py] --> J[(app/*.json)]
-  J --> W[Página Otea]
+  J --> W[Página Radar Licitación Go]
   J --> A[alertas/] --> M[Correo]
   J --> S[mcp/servidor.js] --> Q[Preguntas a Claude]
   W -- «Actualizar ahora» --> R[Tarea de peticiones] --> C
@@ -56,22 +56,32 @@ De los 52 contratos públicos de Irontec con ficha en Licit, 41 saldrían como �
 
 ## Página
 
-Está pensada para los comerciales de Irontec. Tiene ocho secciones:
+Está pensada para los comerciales de Irontec. Tiene nueve secciones:
 
 | Sección | Para qué |
 | --- | --- |
 | Hoy | Oportunidades sin decidir, próximas acciones de cada comercial y contratos que se renuevan pronto |
 | Oportunidades | Buscar, filtrar y ver la ficha completa de cada licitación |
 | Mapa | Oportunidades, licitaciones o renovaciones por comunidad autónoma |
-| Cartera | Lo que está en estudio, en Go u ofertado, por comercial |
+| Cartera | Lo que está en estudio, en Go u ofertado, por comercial. Incluye calendario y resultado de lo ganado y perdido |
 | Renovaciones | Contratos de otros proveedores que terminan pronto |
+| Competencia | Qué empresas ganan contratos parecidos, con qué baja y cuándo les vencen |
 | Alertas | Qué se avisa por correo y a quién |
 | Ajustes | Cómo puntúa el prefiltrado |
 | MCP | Cómo preguntar desde Claude, con ejemplos |
 
 Al pulsar «La estudio», la oportunidad queda asignada con un primer paso y una fecha a dos días, saltando fines de semana y festivos nacionales.
 
-Es un artifact de Claude: `app/index.html`, `app/motor.js` y los cuatro JSON. Usa las capacidades `db` (seguimiento, criterios, alertas y peticiones) y `sample` (botones de Claude). Fuera de Claude se puede abrir con cualquier servidor estático, pero sin guardar nada.
+Funciones para trabajar cada oferta:
+
+- Precio orientativo según la baja habitual de contratos parecidos, con aviso si la baja es muy alta. Es una estimación: mandan la fórmula y el umbral del pliego.
+- Lista de nueve pasos para preparar la oferta.
+- Aviso si cambia el plazo o el presupuesto de algo que se sigue, en la página y en el correo.
+- Motivo, ganador y precio al cerrar, para ver por qué se gana y se pierde.
+- Búsquedas guardadas del equipo, licitaciones parecidas y resumen para copiar.
+- Exportación a CSV para Excel y fechas en `.ics` para el calendario.
+
+Es un artifact de Claude: `app/index.html`, `app/motor.js`, `app/mapa.js` y los cuatro JSON. Usa las capacidades `db` (seguimiento, criterios, alertas, búsquedas y peticiones), `sample` (botones de Claude) y `downloads` (exportaciones). Fuera de Claude se puede abrir con cualquier servidor estático, pero sin guardar nada.
 
 La página no puede llamar a otras webs. Por eso «Actualizar ahora» deja una petición en `solicitudes/actualizar`, y una tarea programada la atiende:
 
@@ -86,7 +96,7 @@ La página no puede llamar a otras webs. Por eso «Actualizar ahora» deja una p
 Los ajustes (destinatarios, frecuencia, puntuación, líneas, comunidad y margen de cierre) se cambian en Alertas dentro de la página. Para enviar:
 
 1. Crea `datos/envio.json` con las direcciones autorizadas: `{"autorizados": ["persona@empresa.com"]}`. Quien edita la página no puede enviar a una dirección que no esté aquí.
-2. Define `OTEA_SMTP_HOST`, `OTEA_SMTP_PORT`, `OTEA_SMTP_USER`, `OTEA_SMTP_CLAVE` y, si quieres, `OTEA_SMTP_DE` y `OTEA_URL` como variables de entorno.
+2. Define `RADAR_SMTP_HOST`, `RADAR_SMTP_PORT`, `RADAR_SMTP_USER`, `RADAR_SMTP_CLAVE` y, si quieres, `RADAR_SMTP_DE` y `RADAR_URL` como variables de entorno.
 3. Prepara y envía:
 
 ```
@@ -99,7 +109,7 @@ python alertas/enviar.py datos/correo.json
 ## Preguntar con el MCP
 
 ```
-claude mcp add --scope user otea -- node RUTA/otea/mcp/servidor.js
+claude mcp add --scope user radar-licitacion-go -- node RUTA/radar-licitacion-go/mcp/servidor.js
 ```
 
 | Herramienta | Para qué |
@@ -108,6 +118,8 @@ claude mcp add --scope user otea -- node RUTA/otea/mcp/servidor.js
 | `buscar_licitaciones` | Buscar por texto, línea, comunidad, importe o plazo |
 | `ver_licitacion` | Ficha, criterios, pliegos y competencia |
 | `contratos_que_vencen` | Contratos de otros proveedores que terminan pronto |
+| `empresa_competidora` | Contratos, baja habitual y vencimientos de una empresa |
+| `precio_orientativo` | Precio de referencia de una licitación |
 | `puntuar` | Puntuar una licitación que no está cargada |
 | `consultar_licit` | Consultar en directo el histórico de Licit |
 

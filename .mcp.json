@@ -1,1 +1,1 @@
-{ "mcpServers": { "otea": { "command": "node", "args": ["mcp/servidor.js"] } } }
+{ "mcpServers": { "radar-licitacion-go": { "command": "node", "args": ["mcp/servidor.js"] } } }
