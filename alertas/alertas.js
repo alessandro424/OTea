@@ -7,7 +7,7 @@ const J = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } cat
 const DEF = { activa: false, correos: "", frecuencia: "diaria", minimo: 68, ccaa: "", lineas: {}, cierre: 7, previos: true };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const f = s => s ? s.slice(0, 10).split("-").reverse().join("/") : "sin fecha";
-const URL_PAGINA = process.env.PUJANZA_URL || "";
+const URL_PAGINA = process.env.OTEA_URL || "";
 
 function prepara({ alertas, criterios, seguimiento } = {}, { hoy, lics, enviadas }) {
   const a = { ...DEF, ...alertas }, no = motivo => ({ enviar: false, motivo });
@@ -35,9 +35,9 @@ function prepara({ alertas, criterios, seguimiento } = {}, { hoy, lics, enviadas
   const N = nuevas.slice(0, 25).map(({ l, r }) => [l.t, l.url || l.ted, `${r.pt} puntos · ${M.LINEAS[r.linea].n} · ${l.o} · ${M.eur(l.imp)} · ${l.est === "Anuncio previo" ? "anuncio previo" : "cierra el " + f(l.lim)}`]);
   const C = cierran.map(({ s, d }) => [s.t, s.url, `${queda(d)[0].toUpperCase() + queda(d).slice(1)}, ${f(s.lim)} · ${s.estado} · ${s.responsable || "sin responsable"}${s.accion ? " · " + s.accion : ""}`]);
   const sec = (t, X) => X.length ? `<h2 style="font-size:18px;margin:28px 0 4px">${t}</h2><table role="presentation" width="100%" style="border-collapse:collapse">${X.map(x => bl(...x)).join("")}</table>` : "";
-  const html = `<div style="font:16px/1.5 Arial,sans-serif;color:#10233f;max-width:640px"><div style="padding:18px 20px;border-bottom:3px solid #0b5fff;font-weight:700;font-size:22px">pujanza</div><div style="padding:0 20px 24px">${sec("Cierran pronto y las estás siguiendo", C)}${sec("Nuevas que encajan", N)}${n > 25 ? `<p>Y ${n - 25} más en Pujanza.</p>` : ""}${en(URL_PAGINA) ? `<p style="margin-top:24px"><a href="${esc(URL_PAGINA)}" style="color:#0b5fff;font-weight:600">Abrir Pujanza</a></p>` : ""}<p style="color:#4d5f78;font-size:13px;margin-top:24px">Recibes este correo por los ajustes de Alertas de Pujanza. Se cambian o se apagan allí.</p></div></div>`;
+  const html = `<div style="font:16px/1.5 Arial,sans-serif;color:#10233f;max-width:640px"><div style="padding:18px 20px;border-bottom:3px solid #0b5fff;font-weight:700;font-size:22px">otea</div><div style="padding:0 20px 24px">${sec("Cierran pronto y las estás siguiendo", C)}${sec("Nuevas que encajan", N)}${n > 25 ? `<p>Y ${n - 25} más en Otea.</p>` : ""}${en(URL_PAGINA) ? `<p style="margin-top:24px"><a href="${esc(URL_PAGINA)}" style="color:#0b5fff;font-weight:600">Abrir Otea</a></p>` : ""}<p style="color:#4d5f78;font-size:13px;margin-top:24px">Recibes este correo por los ajustes de Alertas de Otea. Se cambian o se apagan allí.</p></div></div>`;
   const tx = (t, X) => X.length ? t + "\n\n" + X.map(([a, u, m]) => `- ${a}\n  ${m}${en(u) ? "\n  " + u : ""}`).join("\n") + "\n\n" : "";
-  return { enviar: true, para, asunto: "Pujanza: " + asunto, html, texto: tx("Cierran pronto y las estás siguiendo", C) + tx("Nuevas que encajan", N) + (URL_PAGINA ? "Abrir Pujanza: " + URL_PAGINA : ""), ids: { lics: nuevas.map(x => x.l.id), cierres: cierran.map(x => x.i + x.s.lim + (x.d <= 2 ? "!" : "")) } };
+  return { enviar: true, para, asunto: "Otea: " + asunto, html, texto: tx("Cierran pronto y las estás siguiendo", C) + tx("Nuevas que encajan", N) + (URL_PAGINA ? "Abrir Otea: " + URL_PAGINA : ""), ids: { lics: nuevas.map(x => x.l.id), cierres: cierran.map(x => x.i + x.s.lim + (x.d <= 2 ? "!" : "")) } };
 }
 module.exports = { prepara, DEF };
 if (require.main === module) {

@@ -1,6 +1,6 @@
-<img src="marca/logo.svg" width="72" alt="Pujanza">
+<img src="marca/logo.svg" width="72" alt="Otea">
 
-# Pujanza
+# Otea
 
 Radar de licitaciones públicas para Irontec. Reúne anuncios de cuatro fuentes, los puntúa de 0 a 100 contra el offering de Irontec y los deja listos para que quien vende decida go o no-go.
 
@@ -12,7 +12,7 @@ flowchart LR
     L[Licit] & T[TED] & E[Euskadi] & P[PLACSP]
   end
   Fuentes --> C[carga/actualiza.py] --> J[(app/*.json)]
-  J --> W[Página Pujanza]
+  J --> W[Página Otea]
   J --> A[alertas/] --> M[Correo]
   J --> S[mcp/servidor.js] --> Q[Preguntas a Claude]
   W -- «Actualizar ahora» --> R[Tarea de peticiones] --> C
@@ -56,16 +56,18 @@ De los 52 contratos públicos de Irontec con ficha en Licit, 41 saldrían como �
 
 ## Página
 
-Está pensada para los comerciales de Irontec. Tiene seis secciones:
+Está pensada para los comerciales de Irontec. Tiene ocho secciones:
 
 | Sección | Para qué |
 | --- | --- |
 | Hoy | Oportunidades sin decidir, próximas acciones de cada comercial y contratos que se renuevan pronto |
 | Oportunidades | Buscar, filtrar y ver la ficha completa de cada licitación |
+| Mapa | Oportunidades, licitaciones o renovaciones por comunidad autónoma |
 | Cartera | Lo que está en estudio, en Go u ofertado, por comercial |
 | Renovaciones | Contratos de otros proveedores que terminan pronto |
 | Alertas | Qué se avisa por correo y a quién |
 | Ajustes | Cómo puntúa el prefiltrado |
+| MCP | Cómo preguntar desde Claude, con ejemplos |
 
 Al pulsar «La estudio», la oportunidad queda asignada con un primer paso y una fecha a dos días, saltando fines de semana y festivos nacionales.
 
@@ -84,7 +86,7 @@ La página no puede llamar a otras webs. Por eso «Actualizar ahora» deja una p
 Los ajustes (destinatarios, frecuencia, puntuación, líneas, comunidad y margen de cierre) se cambian en Alertas dentro de la página. Para enviar:
 
 1. Crea `datos/envio.json` con las direcciones autorizadas: `{"autorizados": ["persona@empresa.com"]}`. Quien edita la página no puede enviar a una dirección que no esté aquí.
-2. Define `PUJANZA_SMTP_HOST`, `PUJANZA_SMTP_PORT`, `PUJANZA_SMTP_USER`, `PUJANZA_SMTP_CLAVE` y, si quieres, `PUJANZA_SMTP_DE` y `PUJANZA_URL` como variables de entorno.
+2. Define `OTEA_SMTP_HOST`, `OTEA_SMTP_PORT`, `OTEA_SMTP_USER`, `OTEA_SMTP_CLAVE` y, si quieres, `OTEA_SMTP_DE` y `OTEA_URL` como variables de entorno.
 3. Prepara y envía:
 
 ```
@@ -97,7 +99,7 @@ python alertas/enviar.py datos/correo.json
 ## Preguntar con el MCP
 
 ```
-claude mcp add --scope user pujanza -- node RUTA/pujanza/mcp/servidor.js
+claude mcp add --scope user otea -- node RUTA/otea/mcp/servidor.js
 ```
 
 | Herramienta | Para qué |
@@ -117,6 +119,16 @@ El servidor es de solo lectura y corre en local. No ve el seguimiento ni las not
 node --test "pruebas/*.js"
 python pruebas/test_enviar.py
 ```
+
+Ejemplos de preguntas:
+
+- ¿Qué licitaciones de telefonía o centralita admiten ofertas ahora mismo?
+- ¿Qué contratos de ciberseguridad de otros proveedores terminan en los próximos 6 meses?
+- ¿Quién ha ganado contratos de centralita en ayuntamientos desde 2024?
+
+## Créditos
+
+Límites de las comunidades del mapa: Instituto Geográfico Nacional, CC BY 4.0, simplificados.
 
 ## Límites conocidos
 

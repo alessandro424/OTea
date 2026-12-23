@@ -1,1 +1,1 @@
-{ "mcpServers": { "pujanza": { "command": "node", "args": ["mcp/servidor.js"] } } }
+{ "mcpServers": { "otea": { "command": "node", "args": ["mcp/servidor.js"] } } }

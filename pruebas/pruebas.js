@@ -12,4 +12,4 @@ test("escapa el HTML de los anuncios", () => { const r = prepara(on(), ctx([L("a
 test("el MCP responde y busca", { skip: !fs.existsSync(path.join(__dirname, "../app/meta.json")) }, () => {
   const e = [{ id: 1, method: "initialize", params: {} }, { id: 2, method: "tools/list" }, { id: 3, method: "tools/call", params: { name: "buscar_licitaciones", arguments: { limite: 3 } } }, { id: 4, method: "tools/call", params: { name: "constructor" } }].map(x => JSON.stringify({ jsonrpc: "2.0", ...x })).join("\n") + "\n";
   const o = spawnSync(process.execPath, [path.join(__dirname, "../mcp/servidor.js")], { input: e, encoding: "utf8" }).stdout.trim().split("\n").map(x => JSON.parse(x)), g = i => o.find(x => x.id === i);
-  A.equal(g(1).result.serverInfo.name, "pujanza"); A.equal(g(2).result.tools.length, 6); A.ok(JSON.parse(g(3).result.content[0].text).licitaciones.length <= 3); A.equal(g(4).error.code, -32602); });
+  A.equal(g(1).result.serverInfo.name, "otea"); A.equal(g(2).result.tools.length, 6); A.ok(JSON.parse(g(3).result.content[0].text).licitaciones.length <= 3); A.equal(g(4).error.code, -32602); });
