@@ -8,4 +8,19 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
     const s = fs.readFileSync(path.join(web, "dist", p), "utf8");
     A.ok(!/irontec|ironsys|ivgrowth|\{\{(nombre|logo|precio)/i.test(s), p);
   }
+  const mapa = fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8"), urls = [...mapa.matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]);
+  A.ok(urls.length > 10);
+  for (const u of urls) {
+    const s = fs.readFileSync(path.join(web, "dist", u, "index.html"), "utf8");
+    A.ok(!/noindex/.test(s) && /rel="canonical"/.test(s) && (s.match(/<h1/g) || []).length === 1, u);
+    // Ningún enlace interno puede llevar a una página que no existe.
+    for (const [, h] of s.matchAll(/href="(\/[^"#?]*)/g)) A.ok(fs.existsSync(path.join(web, "dist", h.endsWith("/") ? h + "index.html" : h)), u + " → " + h);
+  }
+});
+
+test("las respuestas del registro cambian la puntuación", { skip: !fs.existsSync(path.join(__dirname, "../app/licitaciones.json")) }, () => {
+  const M = require("../app/motor.js"), hoy = new Date("2026-12-23T12:00:00"), D = JSON.parse(fs.readFileSync(path.join(__dirname, "../app/licitaciones.json"), "utf8"));
+  const total = c => D.reduce((n, l) => n + M.puntuar(l, c, { hoy }).pt, 0), base = total({});
+  A.equal(total({ propias: [], zonas: [], certs: undefined, factura: 0, nueva: false, sola: false }), base, "sin respuestas nada cambia");
+  for (const c of [{ propias: ["mantenimiento"] }, { zonas: ["Galicia"] }, { factura: 300000 }, { nueva: true }]) A.notEqual(total(c), base, JSON.stringify(c));
 });

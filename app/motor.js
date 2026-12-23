@@ -81,7 +81,11 @@
     const e = encaje(l), ord = Object.keys(e).filter(k => cfg.lineas[k] !== 0).sort((a, b) => e[b].v - e[a].v), k = ord[0], top = e[k] || { v: 0, w: [] };
     const pros = [], contras = [], ko = [], req = [], por = {}; let dudosa = false, na = 0, nb = 0;
     const corta = f => { por[f] = [...pros.slice(na).map(x => [1, x]), ...contras.slice(nb).map(x => [0, x])]; na = pros.length; nb = contras.length; };
-    let en = top.v;
+    // Palabras propias de la empresa: cuentan como una línea más.
+    const pal = (cfg.propias || []).filter(x => x && x.length > 2), sin = x => low(x).normalize("NFD").replace(/[\u0300-\u036f]/g, ""), tS = sin(l.t), xS = pal.length ? sin([(l.lotes || []).join(" "), l.desc].join(" ")) : "", ini = (h, x) => new RegExp("(^|[^a-z0-9ñ])" + sin(x).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(h);
+    const mias = pal.filter(x => ini(tS, x)), masMias = mias.length ? [] : pal.filter(x => ini(xS, x));
+    let en = Math.min(1, Math.max(top.v, mias.length ? .8 : masMias.length ? .45 : 0) + (mias.length && top.v >= .4 ? .1 : 0));
+    if (mias.length || masMias.length) pros.push("Aparece lo que buscas: " + (mias.length ? mias : masMias).slice(0, 4).join(", "));
     const perim = /firewall|cortafuegos|antivirus|\bedr\b/.test(t); if (perim && k === "seg") { en *= .3; contras.push("Es seguridad informática, no videovigilancia"); }
     const movil = /m[oó]vil(es)?\b|m[oò]bil\b|acceso a internet|telecomunicaciones|banda ancha|\bmpls\b/.test(t) && k === "com" && !/ivoz|centralita|telefon[ií]a ip|contact center|call center/.test(t);
     if (movil) { en *= .6; contras.push("Incluye líneas, móvil o conectividad de operadora: mejor como socio de una operadora"); }
@@ -102,15 +106,19 @@
     else if (i <= cfg.ute) { z = i < 30000 ? .7 : 1; pros.push(eur(i) + ", dentro del rango de contratos ganados"); }
     else if (i <= cfg.max) { z = .55; contras.push(eur(i) + ": por encima de lo ganado hasta ahora en un solo contrato. Valora UTE" + ((l.lotes || []).length > 1 ? " o ir a un lote" : "")); }
     else { z = .15; contras.push(eur(i) + ": tamaño para UTE o subcontratación"); }
+    // Solvencia económica por defecto (art. 87.3 LCSP): vez y media el valor anual. Por debajo de 60.000 € puede no pedirse.
+    if (cfg.factura && i >= 60000) { const pide = 1.5 * i / Math.max(1, an); if (pide > cfg.factura) { z *= .5; contras.push("Podrían pedir una facturación anual de " + eur(pide) + ", más que la tuya. Míralo en el pliego o valora una UTE"); } }
     s.tamano = z * P.tamano; corta("tamano");
     const cli = ctx && ctx.cliente && ctx.cliente(l), nor = NORTE.includes(l.ccaa);
     let te = cfg.norte ? .45 : .7; if (nor) te = .8; else if (l.ccaa === "Madrid") te = .65; if (cli) te = 1;
     if (cli) pros.push("Ya es cliente: " + cli.n + (cli.n > 1 ? " contratos ganados" : " contrato ganado")); else if (nor) pros.push("Zona norte (" + l.ccaa + ")"); else if (l.ccaa === "Madrid") pros.push("Madrid, cubierto por la delegación");
+    if (cfg.zonas && cfg.zonas.length && !cli) { const mia = cfg.zonas.includes(l.ccaa); te = mia ? 1 : l.ccaa && l.ccaa !== "Estatal" ? .25 : .7; if (nor || l.ccaa === "Madrid") pros.pop(); if (mia) pros.push("En tu zona (" + l.ccaa + ")"); else if (l.ccaa && l.ccaa !== "Estatal") contras.push("Fuera de tu zona (" + l.ccaa + ")"); }
     s.territorio = te * P.territorio; corta("territorio");
     let c = .6; const pr = low(l.proc);
     if (/sin publicidad/.test(pr)) { c = .05; contras.push("Negociado sin publicidad: suele estar reservado a un proveedor"); if (!cli && !propio) ko.push("Negociado sin publicidad"); }
     else if (/simplificado/.test(pr)) { c = .8; pros.push("Procedimiento simplificado: menos carga documental"); }
     else if (/derivado|basado/.test(pr)) { c = .1; contras.push("Contrato basado: solo para empresas ya homologadas en el acuerdo marco"); if (!cli) ko.push("Requiere estar en el acuerdo marco"); }
+    if (cfg.nueva && i != null && i < 60000 && /simplificado/.test(pr)) { c += .15; pros.push("Buen primer contrato: simplificado y de menos de 60.000 €"); }
     const it = ctx && ctx.intel && ctx.intel(l);
     if (it && it.lic != null) { if (it.lic <= 3) { c += .2; pros.push("Poca competencia: " + num(it.lic) + " ofertas de media en contratos parecidos"); } else if (it.lic >= 7) { c -= .25; contras.push("Mucha competencia: " + num(it.lic) + " ofertas de media en contratos parecidos"); } }
     const precio = (l.crit || []).filter(x => /precio|econ[oó]mic|price|preu|cost/i.test(x[0] || "")).reduce((a, x) => a + (x[1] || 0), 0);
@@ -129,6 +137,7 @@
     if (/20000/.test(sol)) req.push("Pide ISO 20000-1: Irontec la declara");
     if (/iso ?9001/.test(sol)) req.push("Pide ISO 9001: no aparece en la web de Irontec, confirmar");
     if (/iso ?14001/.test(sol)) req.push("Pide ISO 14001: no aparece en la web de Irontec, confirmar");
+    if (cfg.certs) for (const [r, n] of [[/esquema nacional de seguridad|\bens\b/, "ENS"], [/27001/, "ISO 27001"], [/20000/, "ISO 20000-1"], [/iso ?9001/, "ISO 9001"], [/iso ?14001/, "ISO 14001"]]) if (r.test(sol)) { const j = req.findIndex(x => x.startsWith("Pide " + n + ":")); if (j >= 0) req[j] = cfg.certs.includes(n) ? "Pide " + n + ": la tienes" : "Pide " + n + ": no la has marcado en tu perfil"; }
     if (l.clasif && l.clasif.length) req.push("Pide clasificación empresarial " + l.clasif.join(", ") + ": confirmar");
     const tot = Object.values(P).reduce((a, b) => a + b, 0);
     let pt = Math.round(Object.values(s).reduce((a, b) => a + b, 0) / tot * 100);

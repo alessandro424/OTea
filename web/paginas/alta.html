@@ -1,19 +1,7 @@
-<!-- Tu empresa en {{nombre}} | Cuenta qué vende tu empresa. -->
-<header><div class="an">{{logo}}</div></header>
-<main class="fr an2" id="m" hidden><h1>¿Qué vende tu empresa?</h1><p class="sec">Con esto puntuamos las licitaciones. Podrás cambiarlo cuando quieras.</p>
-<form id="f"><div class="dos"><label>Nombre de la empresa<input id="n" required minlength="2" maxlength="120" autocomplete="organization"></label><label>Web, si quieres<input id="w" maxlength="200" inputmode="url" autocomplete="url" placeholder="empresa.com"></label></div>
-<fieldset><legend>Líneas que ofreces</legend><div class="dos" id="l" style="gap:0 24px"></div></fieldset>
-<div class="dos"><label>Contrato mínimo que te interesa<select id="i"><option value="12000">12.000 €</option><option value="30000">30.000 €</option><option value="60000">60.000 €</option><option value="100000">100.000 €</option></select></label><label>Máximo que puedes hacer en solitario<select id="u"><option value="200000">200.000 €</option><option value="600000" selected>600.000 €</option><option value="1500000">1.500.000 €</option><option value="3000000">3.000.000 €</option></select></label></div>
-<label class="ck"><input type="checkbox" id="o"><span>Dar prioridad al norte: Galicia, Asturias, Cantabria, País Vasco, Navarra y La Rioja</span></label>
-<button class="b p" id="b">Empezar los 5 días gratis</button><p id="e" role="alert" class="mal"></p></form></main>
-<main class="fr" id="u2" hidden><h1>Te han invitado a un equipo</h1><p class="sec">Verás la misma cartera y los mismos criterios que tus compañeros.</p><form id="f2"><button class="b p">Unirme al equipo</button><p id="e2" role="alert" class="mal"></p></form><button class="lnk" id="no">Prefiero crear mi propia empresa</button></main>
+<!-- Tu empresa en {{nombre}} | Unas preguntas para encontrar los contratos que encajan con tu empresa. -->
+<header class="alh"><div class="an">{{logo}}<nav><span class="sec peq" id="pn"></span></nav></div><div class="bar" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="8" id="ba"><i></i></div></header>
+<main class="alta" id="m" hidden><form id="f" novalidate></form><aside aria-label="Resumen de tu empresa"><h2 id="rn">Tu empresa</h2><dl id="rs"></dl></aside></main>
+<main class="fr" id="u2" hidden><h1>Te han invitado a un equipo</h1><p class="sec">Verás la misma cartera y los mismos criterios que el resto del equipo.</p><form id="f2"><button class="b p">Unirme al equipo</button><p id="e2" role="alert" class="mal"></p></form><button class="lnk" id="no">Prefiero crear mi propia empresa</button></main>
+<main class="fr an2" id="ok" hidden><h1 id="oh" tabindex="-1"></h1><p class="sec" id="op"></p><ol class="ops" id="ol"></ol><a class="b p" id="oa" href="/app/">Entrar en {{nombre}}</a></main>
 <p class="fr mal" id="x" role="alert" hidden>No se ha podido cargar. Vuelve a intentarlo en unos minutos.</p>
-<script src="/supabase.js"></script><script src="/config.js"></script><script src="/nube.js"></script><script src="/motor.js"></script>
-<script>{const N=window.NUBE,$=i=>document.getElementById(i),L=window.MOTOR.LINEAS;let c;try{c=localStorage.getItem("invitacion")}catch{}
-$("l").innerHTML=Object.entries(L).map(([k,x])=>`<label class="ck"><input type="checkbox" value="${k}"><span><strong style="font-weight:600">${x.n}</strong><br><span class="sec peq">${x.d}</span></span></label>`).join("");
-const olvida=()=>{try{localStorage.removeItem("invitacion")}catch{}};
-(async()=>{try{if(!N.sb||!await N.sesion())return N.va("/acceso/");if(await N.empresa()){olvida();return N.va("/app/")}$(c?"u2":"m").hidden=false}catch{$("x").hidden=false}})();
-$("no").onclick=()=>{olvida();$("u2").hidden=true;$("m").hidden=false};
-$("f2").onsubmit=async v=>{v.preventDefault();const{error}=await N.sb.rpc("unirse",{p_codigo:c});if(error){$("e2").textContent=/equipo está completo/.test(error.message)?"El equipo ya tiene 10 personas.":"La invitación no es válida. Pide un enlace nuevo.";return}olvida();N.va("/app/")};
-$("f").onsubmit=async v=>{v.preventDefault();const S=[...document.querySelectorAll("#l input:checked")].map(x=>x.value);if(!S.length){$("e").textContent="Elige al menos una línea.";return}$("b").disabled=true;$("e").textContent="";const ute=+$("u").value;
-const{error}=await N.sb.rpc("crear_empresa",{p_nombre:$("n").value,p_web:$("w").value,p_criterios:{lineas:Object.fromEntries(Object.keys(L).map(k=>[k,S.includes(k)?1:0])),min:+$("i").value,ute,max:Math.max(3000000,ute*3),norte:$("o").checked}});if(error){$("b").disabled=false;$("e").textContent="No se ha podido guardar. Vuelve a intentarlo.";return}N.va("/app/")}}</script>
+<script src="/supabase.js"></script><script src="/config.js"></script><script src="/nube.js"></script><script src="/motor.js"></script><script src="/perfil.js"></script><script src="/alta.js"></script>

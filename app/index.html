@@ -615,6 +615,8 @@ function pintaVenc() {
 }
 
 /* ---------- criterios ---------- */
+// Datos de la empresa que se rellenan en otro sitio: cambiar o reiniciar los valores no los borra.
+const perfil = () => Object.fromEntries(["propias", "zonas", "certs", "factura", "nueva", "sola"].filter(k => cfg[k] != null).map(k => [k, cfg[k]]));
 const NUM = ["min", "ute", "max", "dias", "verde", "ambar"], PES = Object.keys(M.DEF.pesos);
 function pintaCrit() { const c = Object.assign({}, M.DEF, cfg), p = Object.assign({}, M.DEF.pesos, cfg.pesos), li = Object.assign({}, M.DEF.lineas, cfg.lineas), pon = (e, v) => { if (document.activeElement !== e) e.value = v; };
   NUM.forEach(k => pon($("c-" + k), c[k])); PES.forEach(k => pon($("p-" + k), p[k])); $("c-norte").checked = c.norte;
@@ -622,7 +624,7 @@ function pintaCrit() { const c = Object.assign({}, M.DEF, cfg), p = Object.assig
   pintaExp();
   for (const k in M.LINEAS) $("l-" + k).checked = li[k] !== 0; document.querySelectorAll("#crit input,#c-lin input").forEach(e => { e.disabled = !dbOK; }); $("c-reset").disabled = !dbOK; if (!dbOK) $("c-est").textContent = dbMsg; }
 let tc = 0;
-function leeCrit() { const n = (e, d) => { const v = parseFloat(e.value); return isFinite(v) && v >= 0 ? v : d; }, c = {};
+function leeCrit() { const n = (e, d) => { const v = parseFloat(e.value); return isFinite(v) && v >= 0 ? v : d; }, c = perfil();
   NUM.forEach(k => c[k] = n($("c-" + k), M.DEF[k])); c.norte = $("c-norte").checked; c.pesos = {}; PES.forEach(k => c.pesos[k] = n($("p-" + k), M.DEF.pesos[k])); c.lineas = {}; for (const k in M.LINEAS) c.lineas[k] = $("l-" + k).checked ? 1 : 0;
   if (!Object.values(c.pesos).some(Boolean) || !Object.values(c.lineas).some(Boolean)) { $("c-est").textContent = "Deja al menos un peso y una línea activos."; return; }
   cfg = c; repunta(); const v = [...R.values()].filter(r => r.ver === "verde").length; $("c-est").textContent = `Ahora encajan ${v} licitaciones. Guardando…`;
@@ -639,7 +641,7 @@ function pintaExp() { const c = Object.assign({}, M.DEF, cfg), P = Object.assign
   const p = (f, v) => mil1(P[f] * v), fila = (f, t, X, nota) => `<tr><td><strong style="font-weight:600">${t}</strong></td><td class="n mx" data-e="Máximo">${mil1(P[f])}</td><td><ul class="pt-l">${X.map(([a, v]) => `<li>${a}: <b>${typeof v === "number" ? p(f, v) : v}</b></li>`).join("")}</ul>${nota ? `<div class="meta">${nota}</div>` : ""}</td></tr>`, sg = (f, v) => (v > 0 ? "+" : "−") + p(f, Math.abs(v)), tr = Math.max(30000, c.min);
   $("k-f").innerHTML = fila("encaje", "Encaje con el offering", [["Palabra que cuenta mucho en el título", .8], ["La misma en la descripción o los lotes", .42], ["Palabra que cuenta algo, en el título", .4], ["Solo por código CPV", "hasta " + p("encaje", .5)]], `Cada coincidencia más suma un poco, y el CPV añade hasta ${p("encaje", .3)}. Nunca pasa del máximo.`)
     + fila("tamano", "Tamaño, sin IVA", [[`De ${e(tr)} a ${e(c.ute)}`, 1], ...(c.min < 30000 ? [[`De ${e(c.min)} a ${e(30000)}`, .7]] : []), [`De ${e(c.ute)} a ${e(c.max)}`, .55], ["Sin importe publicado", .5], [`Más de ${e(c.max)}`, .15], [`Menos de ${e(c.min)}`, .1]])
-    + fila("territorio", "Territorio y cliente", [["Ya es cliente", 1], ["Norte", .8], ["Madrid", .65], ["Resto", c.norte ? .45 : .7]], "Norte: Galicia, Asturias, Cantabria, País Vasco, Navarra y La Rioja.")
+    + ((c.zonas || []).length ? fila("territorio", "Territorio y cliente", [["Tus comunidades", 1], ["Ámbito estatal o sin lugar", .7], ["Fuera de tu zona", .25]], "Tus comunidades: " + esc(c.zonas.join(", ")) + ".") : fila("territorio", "Territorio y cliente", [["Ya es cliente", 1], ["Norte", .8], ["Madrid", .65], ["Resto", c.norte ? .45 : .7]], "Norte: Galicia, Asturias, Cantabria, País Vasco, Navarra y La Rioja."))
     + fila("competencia", "Competencia", [["De partida", .6], ["Abierto simplificado", .8], ["Basado en acuerdo marco", .1], ["Negociado sin publicidad", .05], ["Tres ofertas de media o menos", sg("competencia", .2)], ["Siete o más", sg("competencia", -.25)], ["El precio pesa 45 puntos o menos", sg("competencia", .15)], ["El precio pesa 70 o más", sg("competencia", -.2)]], "Las ofertas de media salen de contratos parecidos adjudicados desde 2024.")
     + fila("plazo", "Plazo", [...(c.dias < 15 ? [["Quedan 15 días o más", 1], [`De ${c.dias} a 14 días`, .65]] : [[`Quedan ${c.dias} días o más`, 1]]), [`Menos de ${c.dias} días`, .15], ["Anuncio previo reciente", 1], ["Anuncio previo antiguo o con fecha pasada", "de " + p("plazo", .2) + " a " + p("plazo", .4)], ["Sin fecha", .5]]);
   $("k-ko").innerHTML = li(["Encaje con el offering por debajo del 40 %.", "Plazo de ofertas cerrado.", "Negociado sin publicidad, salvo que ya sea cliente o cite IVOZ, Proxmox o Asterisk.", "Contrato basado en un acuerdo marco, salvo que ya sea cliente."]);
@@ -688,7 +690,7 @@ $("seg").addEventListener("change", e => { const i = e.target.dataset.seg; if (i
 $("v-t").addEventListener("click", e => { const b = e.target.closest("[data-vig]"); if (!b) return; const x = venc.mer.concat(venc.mio).find(y => y.id === b.dataset.vig); guarda("V" + x.id, { estado: "Vigilar" }, { t: x.t, o: x.o, imp: x.imp || null, lim: x.fin, url: x.url || null, tipo: "venc", accion: "Contactar antes de que salga la renovación", notas: "Adjudicatario actual: " + x.adj }); pintaVenc(); });
 $("crit").addEventListener("submit", e => e.preventDefault()); $("crit").addEventListener("change", leeCrit); $("c-lin").addEventListener("change", leeCrit);
 $("k-t").addEventListener("input", pruebaT);
-$("c-reset").addEventListener("click", () => { cfg = {}; repunta(); pintaCrit(); db.doc("config/criterios").delete().then(() => { $("c-est").textContent = "Valores iniciales recuperados."; }).catch(() => { $("c-est").textContent = "No se ha podido guardar."; }); });
+$("c-reset").addEventListener("click", () => { cfg = perfil(); repunta(); pintaCrit(); (Object.keys(cfg).length ? db.doc("config/criterios").set(cfg) : db.doc("config/criterios").delete()).then(() => { $("c-est").textContent = "Valores iniciales recuperados."; }).catch(() => { $("c-est").textContent = "No se ha podido guardar."; }); });
 $("manual").addEventListener("submit", async e => { e.preventDefault(); const v = i => $("m-" + i).value.trim(), cp = (v("cpv").match(/\d{8}/g) || []), u = v("url");
   const d = { t: v("t"), o: v("o"), imp: v("imp") ? +v("imp") : null, lim: v("lim") || null, cpv: cp, ccaa: v("ccaa") || null, url: /^https:\/\//.test(u) ? u : null, desc: v("desc").slice(0, 20000), est: "Abierta", src: "Manual", pub: new Date().toISOString().slice(0, 10) };
   try { const r = db.collection("manuales").doc(); await r.set(d); e.target.reset(); $("m-err").textContent = ""; if (!manuales.some(x => x.id === r.id)) manuales.push({ ...d, id: r.id }); puntuaTodo(); location.hash = "radar/" + r.id; } catch { $("m-err").textContent = "No se ha podido guardar. Vuelve a intentarlo."; } });
