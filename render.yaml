@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: buenpliego
+    runtime: static
+    buildCommand: cd web && npm ci && npm run build
+    staticPublishPath: web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+    headers:
+      - { path: /*, name: Content-Security-Policy, value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://inqhkjplqgwwbrfipcqv.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" }
+      - { path: /*, name: X-Content-Type-Options, value: nosniff }
+      - { path: /*, name: Referrer-Policy, value: strict-origin-when-cross-origin }

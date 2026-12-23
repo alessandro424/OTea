@@ -25,6 +25,8 @@ flowchart LR
 | `alertas/` | `alertas.js` prepara el correo; `enviar.py` lo envía |
 | `mcp/` | Servidor MCP para preguntar en lenguaje natural |
 | `semilla/` | Contratos públicos de Irontec y datos de calibración |
+| `web/` | Versión pública con registro y suscripción: portada, acceso, cuenta y la aplicación en `/app/` |
+| `supabase/` | Base de datos, permisos y funciones de pago de la versión pública |
 | `pruebas/` | Pruebas automáticas |
 | `datos/` | Estado local. No se sube al repositorio |
 
@@ -124,6 +126,20 @@ claude mcp add --scope user ilicitacion-go -- node RUTA/otea/mcp/servidor.js
 | `consultar_licit` | Consultar en directo el histórico de Licit |
 
 El servidor es de solo lectura y corre en local. No ve el seguimiento ni las notas, que están en la página.
+
+## Versión pública (nombre provisional: Buenpliego)
+
+Web estática en Render, con Supabase para cuentas y datos y Stripe para la suscripción. `web/construye.js` genera la web a partir de `app/` y se detiene si queda algún nombre propio o una clave.
+
+```
+cd web && npm ci && npm run build
+```
+
+- **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
+- **Supabase**: ejecuta `supabase/migrations/`, sube los cuatro archivos que genera `node web/datos.js` al almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
+- **Secretos de las funciones**, solo en Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITIO` y, si se activa Stripe Tax, `STRIPE_IMPUESTOS=1`.
+- **Stripe**: un precio mensual con la clave de búsqueda `equipo_mensual` y un webhook con los eventos `customer.subscription.*`.
+- **Prueba gratuita**: 5 días desde que se crea la empresa, sin tarjeta. La controla la base de datos.
 
 ## Pruebas
 
