@@ -127,7 +127,7 @@ claude mcp add --scope user ilicitacion-go -- node RUTA/otea/mcp/servidor.js
 
 El servidor es de solo lectura y corre en local. No ve el seguimiento ni las notas, que están en la página.
 
-## Versión pública (nombre provisional: Buenpliego)
+## Versión pública: LiciRadar
 
 Web estática en Render, con Supabase para cuentas y datos y Stripe para la suscripción. `web/construye.js` genera la web a partir de `app/` y se detiene si queda algún nombre propio o una clave.
 

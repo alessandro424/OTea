@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: buenpliego
+    name: liciradar
     runtime: static
     buildCommand: cd web && npm ci && npm run build
     staticPublishPath: web/dist
