@@ -1,0 +1,1 @@
+{ "mcpServers": { "pujanza": { "command": "node", "args": ["mcp/servidor.js"] } } }

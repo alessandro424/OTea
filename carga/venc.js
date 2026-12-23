@@ -1,0 +1,10 @@
+const fs=require('fs'),M=require('../app/motor.js');const J=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+const HOY=process.env.RADAR_HOY,FIN=(+HOY.slice(0,4)+1)+'-12-31';
+const add=(f,n,u)=>{const d=M.fecha(f);if(u==='ANN')d.setMonth(d.getMonth()+Math.round(n*12));else if(u==='MON')d.setMonth(d.getMonth()+Math.round(n));else d.setDate(d.getDate()+n);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const CC=JSON.parse(fs.readFileSync('ccaa.json','utf8'));
+const mk=(x,mio)=>{const b=x.fecha_formalizacion||x.fecha_adjudicacion||x.fecha_publicacion;const l={t:x.titulo.replace(/\s+/g,' ').trim(),o:x.organo,nif:x.organo_nif,imp:x.presupuesto_sin_iva,cpv:[x.cpv_principal].filter(Boolean),tipo:x.tipo_contrato,ccaa:CC[x.id]||null,est:'Anuncio previo',proc:null};
+ const r=M.puntuar(l,null,{hoy:M.fecha(HOY)});return{id:x.id,t:l.t,o:l.o,nif:l.nif,ccaa:l.ccaa,imp:x.importe_adjudicacion||x.presupuesto_sin_iva,adj:x.adjudicatario,ini:b.slice(0,10),base:x.fecha_formalizacion?'formalización':x.fecha_adjudicacion?'adjudicación':'publicación',dur:x.duracion?[x.duracion,x.duracion_unidad]:null,fin:x.duracion&&['ANN','MON','DAY'].includes(x.duracion_unidad)?add(b,x.duracion,x.duracion_unidad):null,lic:x.num_licitadores,url:x.url_place,k:r.linea,en:M.encaje(l)[r.linea].v,ver:r.ver,mio:mio?1:undefined,est:x.estado}};
+const ir=J('irontec_det.json').filter(x=>x.nifIr!=='B55189880'),ids=new Set(ir.map(x=>x.id));
+const A=ir.map(x=>mk(x,1)),B=J('mercado.json').filter(x=>!ids.has(x.id)&&x.adjudicatario).map(x=>mk(x)).filter(x=>x.fin&&x.fin>=HOY&&x.fin<=FIN&&x.ver!=='gris'&&x.en>=.6);
+B.sort((a,b)=>a.fin.localeCompare(b.fin));fs.writeFileSync('venc.json',JSON.stringify({mio:A,mer:B}));
+console.log('mercado que vence',B.length,'propios',A.length,'propios con fin futuro',A.filter(x=>x.fin>=HOY).length);

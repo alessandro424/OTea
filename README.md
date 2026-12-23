@@ -1,0 +1,126 @@
+<img src="marca/logo.svg" width="72" alt="Pujanza">
+
+# Pujanza
+
+Radar de licitaciones públicas para Irontec. Reúne anuncios de cuatro fuentes, los puntúa de 0 a 100 contra el offering de Irontec y los deja listos para que quien vende decida go o no-go.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  subgraph Fuentes
+    L[Licit] & T[TED] & E[Euskadi] & P[PLACSP]
+  end
+  Fuentes --> C[carga/actualiza.py] --> J[(app/*.json)]
+  J --> W[Página Pujanza]
+  J --> A[alertas/] --> M[Correo]
+  J --> S[mcp/servidor.js] --> Q[Preguntas a Claude]
+  W -- «Actualizar ahora» --> R[Tarea de peticiones] --> C
+```
+
+| Carpeta | Qué hace |
+| --- | --- |
+| `app/` | La página y `motor.js`, el motor de puntuación. Lo comparten la página, la carga, las alertas y el MCP |
+| `carga/` | Descarga, unifica, quita duplicados, busca competencia y calcula vencimientos |
+| `alertas/` | `alertas.js` prepara el correo; `enviar.py` lo envía |
+| `mcp/` | Servidor MCP para preguntar en lenguaje natural |
+| `semilla/` | Contratos públicos de Irontec y datos de calibración |
+| `pruebas/` | Pruebas automáticas |
+| `datos/` | Estado local. No se sube al repositorio |
+
+Requisitos: Python 3.10 o posterior, Node 20 o posterior y `curl`. No hay dependencias que instalar.
+
+## Actualizar los datos
+
+```
+python carga/actualiza.py
+```
+
+- La primera vez tarda bastante, porque descarga el histórico de mercado y los anuncios recientes de PLACSP. Después solo pide lo nuevo.
+- Si una fuente no responde, se conservan sus datos anteriores y la página lo dice.
+- Si el resultado tiene menos de la mitad de licitaciones que la carga anterior, no se sustituye nada.
+- La última línea es un resumen en JSON. El código de salida es 0 si los datos se pueden subir.
+
+Para recuperar anuncios antiguos de PLACSP, que se puede cortar y reanudar:
+
+```
+python carga/placsp.py 643 fondo 2026-11-16
+python carga/placsp.py 1044 fondo 2026-11-16
+```
+
+## Cómo puntúa
+
+Suma cinco factores: encaje con el offering (45), tamaño (15), territorio y cliente (15), competencia (15) y plazo (10). A partir de 68 encaja; de 48 a 67 conviene revisarla. Pesos, límites y líneas se cambian en Ajustes dentro de la página.
+
+De los 52 contratos públicos de Irontec con ficha en Licit, 41 saldrían como «encaja», 7 como «revisar» y 4 como «descartada». El motor se ajustó con esos mismos contratos, así que con licitaciones nuevas acertará algo menos.
+
+## Página
+
+Está pensada para los comerciales de Irontec. Tiene seis secciones:
+
+| Sección | Para qué |
+| --- | --- |
+| Hoy | Oportunidades sin decidir, próximas acciones de cada comercial y contratos que se renuevan pronto |
+| Oportunidades | Buscar, filtrar y ver la ficha completa de cada licitación |
+| Cartera | Lo que está en estudio, en Go u ofertado, por comercial |
+| Renovaciones | Contratos de otros proveedores que terminan pronto |
+| Alertas | Qué se avisa por correo y a quién |
+| Ajustes | Cómo puntúa el prefiltrado |
+
+Al pulsar «La estudio», la oportunidad queda asignada con un primer paso y una fecha a dos días, saltando fines de semana y festivos nacionales.
+
+Es un artifact de Claude: `app/index.html`, `app/motor.js` y los cuatro JSON. Usa las capacidades `db` (seguimiento, criterios, alertas y peticiones) y `sample` (botones de Claude). Fuera de Claude se puede abrir con cualquier servidor estático, pero sin guardar nada.
+
+La página no puede llamar a otras webs. Por eso «Actualizar ahora» deja una petición en `solicitudes/actualizar`, y una tarea programada la atiende:
+
+| `estado` | Significado |
+| --- | --- |
+| `pedida` | Alguien ha pulsado el botón |
+| `en curso` | La tarea está cargando datos |
+| `hecha` / `error` | Resultado de la última carga |
+
+## Alertas por correo
+
+Los ajustes (destinatarios, frecuencia, puntuación, líneas, comunidad y margen de cierre) se cambian en Alertas dentro de la página. Para enviar:
+
+1. Crea `datos/envio.json` con las direcciones autorizadas: `{"autorizados": ["persona@empresa.com"]}`. Quien edita la página no puede enviar a una dirección que no esté aquí.
+2. Define `PUJANZA_SMTP_HOST`, `PUJANZA_SMTP_PORT`, `PUJANZA_SMTP_USER`, `PUJANZA_SMTP_CLAVE` y, si quieres, `PUJANZA_SMTP_DE` y `PUJANZA_URL` como variables de entorno.
+3. Prepara y envía:
+
+```
+node alertas/alertas.js ajustes.json datos/correo.json
+python alertas/enviar.py datos/correo.json
+```
+
+`ajustes.json` es una copia de lo que guarda la página: `{ "alertas": …, "criterios": …, "seguimiento": { id: … } }`. Cada licitación se avisa una sola vez.
+
+## Preguntar con el MCP
+
+```
+claude mcp add --scope user pujanza -- node RUTA/pujanza/mcp/servidor.js
+```
+
+| Herramienta | Para qué |
+| --- | --- |
+| `resumen` | Fecha de los datos y las mejores oportunidades |
+| `buscar_licitaciones` | Buscar por texto, línea, comunidad, importe o plazo |
+| `ver_licitacion` | Ficha, criterios, pliegos y competencia |
+| `contratos_que_vencen` | Contratos de otros proveedores que terminan pronto |
+| `puntuar` | Puntuar una licitación que no está cargada |
+| `consultar_licit` | Consultar en directo el histórico de Licit |
+
+El servidor es de solo lectura y corre en local. No ve el seguimiento ni las notas, que están en la página.
+
+## Pruebas
+
+```
+node --test "pruebas/*.js"
+python pruebas/test_enviar.py
+```
+
+## Límites conocidos
+
+- Licit depende de su propia sincronización; la página muestra la fecha de la última.
+- La versión actual de la API de Euskadi se retira el 1 de abril de 2027. Habrá que adaptar `carga/eus.py`.
+- Las fechas de vencimiento son estimaciones y no incluyen prórrogas.
+- La vigencia de las certificaciones de Irontec hay que confirmarla antes de ofertar.

@@ -1,0 +1,5 @@
+datos/
+app/*.json
+__pycache__/
+.env
+.claude/
