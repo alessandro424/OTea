@@ -3,7 +3,7 @@ const fs = require("fs"), path = require("path"), D = path.join(__dirname, "dist
 const C = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
 const lee = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const pon = (f, s) => { const p = path.join(D, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
-const cambia = (s, L, f) => { for (const [a, b] of L) { if (!s.includes(a)) throw new Error(f + ": ya no aparece «" + a.slice(0, 80) + "»"); s = s.split(a).join(b); } return s; };
+const cambia = (s, L, f) => { for (const [a, b] of L) { const re = a instanceof RegExp; if (re ? !a.test(s) : !s.includes(a)) throw new Error(f + ": ya no aparece «" + String(a).slice(0, 80) + "»"); s = re ? s.replace(a, typeof b === "function" ? b : () => b) : s.split(a).join(b); } return s; };
 
 const motor = () => lee(path.join(__dirname, "sectores.js")).replace(/^/, () => cambia(lee(path.join(A, "motor.js")), [
   ["// Cada línea sale del offering publicado por Irontec y de sus contratos públicos ganados.", "// Líneas de una empresa tecnológica que vende a la Administración."],
@@ -21,13 +21,51 @@ const motor = () => lee(path.join(__dirname, "sectores.js")).replace(/^/, () => 
 
 const cab = C.marca[0] + "<b>" + C.marca[1] + "</b>";
 const app = () => { let s = lee(path.join(A, "index.html"));
-  s = s.replace(/<meta name="claude:search"[^>]*>\n/, '<meta name="robots" content="noindex">\n').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, '<link rel="stylesheet" href="/letra.css"><link rel="icon" href="/marca.svg">');
+  s = s.replace(/<meta name="claude:search"[^>]*>\n/, '<meta name="robots" content="noindex">\n').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, '<link rel="stylesheet" href="/letra.css"><link rel="icon" href="/marca.svg">').replace("</style>\n", () => "</style>\n<link rel=\"stylesheet\" href=\"/app/pipeline.css\">\n");
   s = s.replace(/<a href="#alertas"[^>]*>Alertas<\/a>/, "").replace(/<a href="#mcp"[^>]*>MCP<\/a>/, "").replace(/<section id="v-mcp" hidden>[\s\S]*?<\/section>\n\n(?=<section id="v-criterios")/, '<section id="v-mcp" hidden></section>\n\n').replace(/const PERFIL = `[^`]*`;/, 'const PERFIL = "";').replace(/const TAREAS = \{\n[\s\S]*?\n(?=function rico)/, "const TAREAS = {};\n").replace("D.scrollTop = 0; pintaSeg(true); pintaIA();", "D.scrollTop = 0; pintaSeg(true); pintaIA(); window.PLIEGO(l, { esc, eur, cfg });");
   s = s.replace(/const FUEN = \[[\s\S]*?\]\];\n/, () => "const FUEN = " + JSON.stringify([
     ["PLACSP", "Los anuncios de todos los sectores publicados en la Plataforma de Contratación del Sector Público, que reúne al Estado, ayuntamientos y plataformas autonómicas. No entran los contratos menores."],
     ["TED", "Todos los contratos de compradores españoles con el plazo abierto en el diario oficial europeo."],
     ["Contratación pública de Euskadi", "Todas las licitaciones abiertas, de cualquier tema e importe. Solo se quitan los contratos menores."],
     ["Licit", "Un complemento para tecnología: anuncios en plazo y adjudicaciones anteriores."]]) + ";\n");
+  // Pipeline (web/pipeline.js): etapas propias, tablero, ficha por oportunidad y documentos.
+  s = cambia(s, [
+    ['const ESTADOS = ["Vigilar", "En estudio", "Go", "Oferta presentada", "Ganada", "Perdida", "No-go"];', "const ESTADOS = window.PIPE.ETAPAS;"],
+    [/^function decide\(l, estado\).*$/m, "function decide(l, estado) { guarda(clave(l), { estado }, foto(l)); }"],
+    ["function guarda(id, parche, foto) {\n", "function guarda(id, parche, foto) {\n  parche = window.PIPE.parche(segui[id], parche, foto);\n"],
+    ['url: l.url || l.ted || null, tipo: "lic" });', 'url: l.url || l.ted || null, tipo: "lic", id: l.id, ccaa: l.ccaa || null, exp: l.exp || null, pcap: l.pcap || null, ppt: l.ppt || null });'],
+    ["const hechos = s => PASOS.filter((_, i) => s.pasos && s.pasos[i]).length,", "const hechos = s => (s.tareas || []).filter(t => t.h).length,"],
+    ["${hechos(s) ? `<div class=\"sec peq\">Oferta: ${hechos(s)} de ${PASOS.length} pasos</div>` : \"\"}", "${(s.tareas || []).length ? `<div class=\"sec peq\">${hechos(s)} de ${s.tareas.length} tareas</div>` : \"\"}"],
+    ['hechos(s) + " de " + PASOS.length', 'hechos(s) + " de " + (s.tareas || []).length'], ['"Pasos hechos"', '"Tareas hechas"'],
+    [/  C\.innerHTML = m === "p" \? `[^\n]*\n/, "  C.innerHTML = m === \"p\" && (s.tareas || []).length ? `<div class=\"bar\"><i style=\"width:${hechos(s) / s.tareas.length * 100}%\"></i></div><p class=\"sec peq\" style=\"margin-top:6px\">${hechos(s)} de ${s.tareas.length} tareas hechas</p>`\n"],
+    ['<section class="bl" id="seg-f"><h3>Decisión</h3>', '<section class="bl" id="seg-f"><h3>Tu pipeline</h3>'],
+    ['if (nuevo || !C.firstChild || C.dataset.ok !== String(dbOK)) { C.dataset.ok = String(dbOK);', 'const ea = s.estado || "", fo = document.activeElement?.id; if (nuevo || !C.firstChild || C.dataset.ok !== String(dbOK) || C.dataset.e !== ea) { nuevo = true; C.dataset.ok = String(dbOK); C.dataset.e = ea;'],
+    [/    C\.innerHTML = dbOK \? `<div class="bot" role="group" aria-label="Decisión">[\s\S]*?id="s-est" role="status"><\/p>` : /, () => "    C.innerHTML = dbOK ? (!ea ? `<p class=\"sec\">Si te interesa, solicítala: entra en tu pipeline, en la etapa Nuevo. No se envía nada al organismo.</p><div class=\"bot\" style=\"margin-top:12px\"><button class=\"b p\" data-estado=\"Nuevo\">Solicitar</button><button class=\"b\" data-estado=\"Descartada\">No nos interesa</button></div>` : `<div class=\"dos\"><label>Etapa<select id=\"s-estado\">${ESTADOS.map(e => `<option>${e}</option>`).join(\"\")}<option value=\"\">Quitar del pipeline</option></select></label><label>Responsable<input id=\"s-responsable\" list=\"h-gente\" autocomplete=\"off\"></label></div>${s.accion && window.PIPE.VIVAS.includes(ea) ? `<p style=\"margin-top:12px\">Ahora toca: <strong style=\"font-weight:600\">${esc(s.accion)}</strong>${s.fecha ? \", \" + fch(s.fecha) : \"\"}</p>` : \"\"}<div class=\"bot\" style=\"margin-top:12px\"><a class=\"b p\" style=\"text-decoration:none\" href=\"${esc(window.PIPE.enlace(clave(l)))}\">Abrir su ficha: tareas, requisitos y equipo</a></div>`) + `<p class=\"sec peq\" id=\"s-est\" role=\"status\"></p>` : "],
+    ['  if (!dbOK) return;\n  C.querySelectorAll("[data-estado]")', '  if (!dbOK) return; if (fo === "s-estado" && $("s-estado")) $("s-estado").focus();\n  C.querySelectorAll("[data-estado]")'],
+    ['<button class="b p" data-dec="En estudio" data-id="${esc(l.id)}">La estudio</button>', '<button class="b p" data-dec="Nuevo" data-id="${esc(l.id)}">Solicitar</button>'],
+    ['(b.dataset.dec === "No-go" ? "Descartada: " : "En estudio: ")', '(b.dataset.dec === "No-go" ? "Descartada: " : "En tu pipeline, etapa Nuevo: ")'],
+    ["  A.sort((a, b) => a.d - b.d); const cu", "  A.push(...window.PIPE.avisos(mio)); A.sort((a, b) => a.d - b.d); const cu"],
+    ['${idx[i] ? `<a href="#radar/${esc(idx[i].id)}">${esc(s.t)}</a>` : esc(s.t)}${yo && s.responsable', '${i ? `<a href="${esc(window.PIPE.enlace(i))}">${esc(s.t)}</a>` : esc(s.t)}${yo && s.responsable'],
+    ['if (s.fecha) E.push({ i, s, f: s.fecha, t: s.accion || "Próxima acción", c: "" });', 'const TP = (s.tareas || []).filter(t => !t.h && t.f); if (TP.length) TP.forEach(t => E.push({ i, s, f: t.f, t: t.t, c: "", k: t.k })); else if (s.fecha) E.push({ i, s, f: s.fecha, t: s.accion || "Próxima acción", c: "" });'],
+    ['"-fin" : "-accion")', '"-fin" : "-accion" + (e.k || ""))'],
+    ['<${idx[e.i] ? `a href="#radar/${esc(idx[e.i].id)}"` : "span"} class="ev ${e.c}"', '<a href="${esc(window.PIPE.enlace(e.i))}" class="ev ${e.c}"'], ['</${idx[e.i] ? "a" : "span"}>', "</a>"],
+    ['let cv = "lista",', 'let cv = "tab",'], ['if (cv === "res") pintaRes(); }', 'if (cv === "res") { pintaRes(); $("res").insertAdjacentHTML("beforeend", window.PIPE.equipo()); } window.PIPE.pinta(); }'],
+    ['if (v === "seguimiento") pintaSegui(); if (v === "vencimientos") pintaVenc(); if (v === "criterios") pintaCrit(); if (v === "alertas") pintaAler(); }', 'if (v === "seguimiento") { window.PIPE.abre(id); pintaSegui(); } if (v === "vencimientos") pintaVenc(); if (v === "criterios") pintaCrit(); if (v === "alertas") pintaAler(); }'],
+    ['`<tr><td>${l ? `<a href="#radar/${esc(l.id)}">${esc(s.t)}</a>` : url(s.url) ? `<a href="${url(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}<div', '`<tr><td><a href="${esc(window.PIPE.enlace(i))}">${esc(s.t)}</a><div'],
+    ['`${E.length} en seguimiento. ${viv.length} en Go u oferta presentada, por ${eur(imp)}.`', '`${E.filter(([, s]) => window.PIPE.VIVAS.includes(s.estado)).length} en marcha. ${viv.length ? `${viv.length} con oferta en preparación o presentada, por ${eur(imp)}.` : ""}`'],
+    ["Aún no sigues ninguna licitación. Abre una en Oportunidades y marca En estudio, Go o No-go: aparecerá aquí con su responsable y su próxima acción.", "Tu pipeline está vacío. Abre una licitación en Oportunidades y pulsa «Solicitar»."],
+    ['["Go", "Oferta presentada", "En estudio", "Vigilar", "Ganada", "Perdida", "No-go"].map(e', "ESTADOS.map(e"],
+    ['<div id="seg"></div>', '<div id="tablero"></div><div id="biblio" hidden></div><div id="seg" hidden></div>'], ['<div id="res" hidden></div></section>', '<div id="res" hidden></div><div id="pf" hidden></div></section>'],
+    ['<button class="b" data-cv="lista">Lista</button>', '<button class="b" data-cv="tab">Tablero</button><button class="b" data-cv="lista">Lista</button>'], ['<button class="b" data-cv="res">Ganadas y perdidas</button>', '<button class="b" data-cv="res">Resultados</button><button class="b" data-cv="doc">Documentos</button>'],
+    ['<h2>Cartera</h2>', "<h2>Pipeline</h2>"], ['<label>Comercial<select id="sg-quien">', '<label>Responsable<select id="sg-quien">'], ['<label>Comercial<input id="h-yo"', '<label>Tu nombre<input id="h-yo"'],
+    ['<a href="#mapa" data-v="mapa">Mapa</a><a href="#seguimiento" data-v="seguimiento">Cartera</a>', '<a href="#seguimiento" data-v="seguimiento">Pipeline</a><a href="#mapa" data-v="mapa">Mapa</a>'],
+    ["Vista de la cartera", "Vista del pipeline"], [">Ver cartera<", ">Ver pipeline<"], ["de tu cartera", "de tu pipeline"], ["en la cartera", "en el pipeline"], ["siguen en Cartera", "siguen en Pipeline"], ['"Estado en cartera"', '"Etapa"'], ['() => ["cartera", [["Estado"', '() => ["pipeline", [["Etapa"'],
+    ["anota en su ficha el motivo, el ganador y el precio", "anota en su ficha del pipeline el motivo, el ganador y el precio"], ["decidir go o no-go", "decidir si os presentáis"], ['<label>Estado<select data-seg', '<label>Estado<select data-seg'],
+    ['data-vig="${esc(x.id)}">Vigilar</button>', 'data-vig="${esc(x.id)}">Solicitar</button>'],
+    ['  claude_db(); claude_s(); claude_d();\n', '  window.PIPE.monta({ esc, eur, fch, M, MOTIVOS, guarda, alDia, segui: () => segui, idx: () => idx, yo: () => yo, db: () => db, ok: () => dbOK, req: l => R.get(l)?.req || [], baja: (n, d) => baja(n, d), cv: x => { if (x) { cv = x; if (location.hash === "#seguimiento") vistaCartera(); } return cv; } });\n  claude_db(); claude_s(); claude_d();\n'],
+    ['  db.doc("config/busquedas").onSnapshot(', '  window.PIPE.conecta(db);\n  db.doc("config/busquedas").onSnapshot(']
+  ].filter(([a]) => a !== '<label>Estado<select data-seg'), "pipeline");
+  s = s.replaceAll('"Oferta presentada"', '"Presentada"').replaceAll('"Vigilar"', '"Nuevo"').replaceAll('"Go"', '"Preparando oferta"').replaceAll('"No-go"', '"Descartada"');
   return cambia(s, [
     ["el offering", "lo que ofreces"], ["<label>Línea<select", "<label>Actividad<select"], ["con qué línea coincide", "con qué actividad coincide"], ["No coincide con ninguna línea", "No coincide con ninguna actividad"], ["un peso y una línea activos", "un peso y una actividad activos"],
     ['Desmarca una línea para dejar de puntuarla.', 'Desmarca una actividad para dejar de puntuarla, o <a href="/alta/?editar=1">añade otras en tu perfil</a>.'],
@@ -47,8 +85,8 @@ const app = () => { let s = lee(path.join(A, "index.html"));
     ['<label class="ck"><input type="checkbox" id="c-norte">', '<label class="ck" hidden style="display:none"><input type="checkbox" id="c-norte">'],
     ["Pide permiso de colaborador a quien te compartió la página.", "Revisa en Mi cuenta si la suscripción sigue activa."],
     ["fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); })", "window.NUBE.datos(f)"],
-    ['<script src="motor.js"></script>', '<script src="/supabase.js"></script><script src="/config.js"></script><script src="/nube.js"></script><script src="/app/puente.js"></script><script src="/app/pliego.js"></script><script src="/motor.js"></script>'], ['<section class="bl" id="seg-f">', '<section class="bl" id="pl-s" hidden></section>\n  <section class="bl" id="seg-f">'], ['<script src="mapa.js"></script>', '<script src="/app/mapa.js"></script>'],
-    ['  $("c-cal").textContent = meta.calibra;', '  $("c-cal").textContent = "Todavía no hay resultados tuyos con los que medirlo. Marca lo que ganas y pierdes en Cartera.";']
+    ['<script src="motor.js"></script>', '<script src="/supabase.js"></script><script src="/config.js"></script><script src="/nube.js"></script><script src="/app/pipeline.js"></script><script src="/app/puente.js"></script><script src="/app/pliego.js"></script><script src="/motor.js"></script>'], ['<div id="seg-mas"></div></section>', '<div id="seg-mas"></div></section>\n  <section class="bl" id="pl-s" hidden></section>'], ['<script src="mapa.js"></script>', '<script src="/app/mapa.js"></script>'],
+    ['  $("c-cal").textContent = meta.calibra;', '  $("c-cal").textContent = "Todavía no hay resultados tuyos con los que medirlo. Marca lo que ganas y pierdes en Pipeline.";']
   ], "index.html"); };
 
 // Guías y noticias: cada archivo empieza con <!-- Título | Descripción | Fecha | Fuente=enlace ; … -->
@@ -76,7 +114,7 @@ for (const k in TIPOS) { const T = TIPOS[k]; pon(k + "/index.html", pag({ ruta: 
 const HOY = ARTS.guias.concat(ARTS.noticias).map(a => a.f).sort().at(-1), URLS = [["", HOY], ["guias/", HOY], ["noticias/", ARTS.noticias[0].f], ...ARTS.guias.concat(ARTS.noticias).map(a => [`${a.k}/${a.slug}/`, a.f])];
 pon("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${URLS.map(([u, f]) => `<url><loc>${C.sitio}/${u}</loc><lastmod>${f}</lastmod></url>`).join("")}</urlset>\n`);
 pon("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${C.sitio}/sitemap.xml\n`);
-for (const n of ["estilo.css", "nube.js", "perfil.js", "alta.js"]) pon(n, lee(path.join(__dirname, n))); for (const n of ["puente.js", "pliego.js"]) pon("app/" + n, lee(path.join(__dirname, n)));
+for (const n of ["estilo.css", "nube.js", "perfil.js", "alta.js"]) pon(n, lee(path.join(__dirname, n))); for (const n of ["puente.js", "pliego.js", "pipeline.js", "pipeline.css"]) pon("app/" + n, lee(path.join(__dirname, n)));
 pon("config.js", "window.CONFIG = " + JSON.stringify({ url: C.supabase, clave: C.clave, sitio: C.sitio }) + ";\n");
 pon("marca.svg", lee(path.join(A, "..", "marca", "logo.svg")).replace("iLicitación Go", C.nombre));
 const N = path.join(__dirname, "node_modules"), F = path.join(N, "@fontsource-variable/hanken-grotesk/files");

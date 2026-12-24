@@ -62,3 +62,19 @@ test("asistente: si falla un documento usa el otro, y sin saldo no se queda bloq
   let saldo = false; m = await monta({ D: [L], webs: { "https://est.es/a": PDF, "https://est.es/b": PDF }, resp: [R], subida: () => saldo ? Response.json({ id: "f" }) : new Response("{}", { status: 402 }) });
   A.equal((await m.di({ accion: "pliego", id: "P1" }))[0], 503); saldo = true; A.equal((await m.di({ accion: "pliego", id: "P1" }))[0], 200); A.equal(m.e.usos["pliego:e1"], 1);
 });
+const RS = { P1: { data: { objeto: "Limpiar" }, archivos: { pcap: "file-a", ppt: "file-b" } } };
+test("asistente: valora si presentarse con el perfil y los documentos, sin notas ni nombres", sabe, async () => {
+  const { e, di } = await monta({ D: [L], res: { ...RS }, docs: { "config/criterios": { desc: "Limpieza", lineas: { limp: 1 } }, "config/biblioteca": { items: [{ n: "ISO 9001", cad: "2027-05-01", url: "https://privado.es/x" }] }, "seguimiento/P1": { t: "Limpieza", notas: "SECRETO", responsable: "Ana" } }, resp: [{ v: "Condiciones", motivo: "Falta un certificado", favor: ["Encaja"], falta: "ISO 14001", pasos: [{ t: "Pedir ISO", dias: "400" }, { dias: 2 }] }] });
+  const [s, r] = await di({ accion: "decision", id: "P1", op: "P1", requisitos: [{ t: "ISO 14001", e: "no" }] }); A.equal(s, 200); A.equal(r.v, "condiciones"); A.deepEqual(r.falta, ["ISO 14001"]); A.deepEqual(r.pasos, [{ t: "Pedir ISO", dias: 90 }]); A.equal(r.pliego, true);
+  const t = mensaje(e).messages[1].content; A.ok(/ISO 9001/.test(t) && /les falta/.test(t) && !/SECRETO|Ana|privado/.test(t)); A.equal(e.usos["decision:e1"], 1);
+});
+test("asistente: responde sobre el pliego y, si los documentos caducaron, usa el resumen", sabe, async () => {
+  let m = await monta({ D: [L], res: { ...RS }, resp: [{ r: "Sí, 18 personas", donde: "Cláusula 12" }] }); A.deepEqual(await m.di({ accion: "pregunta", id: "P1", p: "¿Hay subrogación?" }), [200, { r: "Sí, 18 personas", donde: "Cláusula 12" }]); A.equal(mensaje(m.e).messages[1].content.filter(x => x.type === "file").length, 2);
+  m = await monta({ D: [L], res: { ...RS }, resp: [new Response("{}", { status: 404 }), { r: "Limpiar" }] }); A.deepEqual((await m.di({ accion: "pregunta", id: "P1", p: "¿Qué piden?" }))[1], { r: "Limpiar", donde: "Según el resumen del pliego" });
+  m = await monta({ D: [L] }); A.equal((await m.di({ accion: "pregunta", id: "P1", p: "¿Qué piden?" }))[0], 409); A.equal(m.e.pet.length, 0); A.deepEqual(m.e.usos, {});
+});
+test("asistente: escribe el borrador aunque la licitación ya no esté en los datos", sabe, async () => {
+  const { e, di } = await monta({ docs: { "seguimiento/P9": { t: "Comedor", o: "Ayto" } }, resp: [{ secciones: [{ t: "Metodología", pts: 30, texto: "Uno\n\nDos", aportar: ["Plan"] }, { t: "Vacía" }] }] });
+  const [s, r] = await di({ accion: "borrador", id: "P9", op: "P9" }); A.equal(s, 200); A.deepEqual(r.secciones, [{ t: "Metodología", pts: 30, texto: "Uno\nDos", aportar: ["Plan"] }]); A.ok(/Comedor/.test(mensaje(e).messages[1].content));
+  A.equal((await di({ accion: "borrador", id: "otro" }))[0], 404); A.equal(e.usos["borrador:e1"], 1);
+});

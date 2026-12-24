@@ -15,9 +15,9 @@
       ${LISTAS.slice(3).map(([k, t]) => ul(t, d[k])).join("")}${p("Garantías", d.garantias)}<p class="sec peq">Resumen hecho con IA. Puede tener errores: confirma en el pliego oficial antes de ofertar.${falta}</p>`
       : `<p class="sec">Solvencia, criterios, documentos y riesgos, sin leer el pliego entero.</p><div class="bot"><button type="button" class="b" id="pl-b"${s.va ? " disabled" : ""}>${s.va ? "Leyendo el pliego…" : "Resumir el pliego"}</button></div><p class="peq sec" role="status">${s.va ? "Puede tardar un par de minutos. Puedes seguir mirando otras licitaciones." : ""}</p><p class="peq mal" role="alert">${esc(s.e || "")}</p><p class="peq sec">Lo lee la IA de DeepSeek. Solo recibe documentos públicos.</p>`);
     const b = document.getElementById("pl-b"); if (b) b.onclick = () => pide(id); };
-  async function pide(id) { const s = S[id] ||= {}, otra = () => { if (ver && ver[0].id === id) pinta(...ver); }; if (s.va) return; s.va = 1; s.e = ""; otra(); const fin = Date.now() + 6 * 60000;
-    try { while (true) { let r; try { r = await N.ia("pliego", { id }); } catch (e) { if (!e.corte) throw e; r = { espera: true }; }
-      if (r.listo) { s.d = r.listo; break; } if (Date.now() > fin) throw new Error("Está tardando demasiado. Vuelve a intentarlo en unos minutos."); await new Promise(z => setTimeout(z, r.espera ? 8000 : 800)); } } catch (e) { s.e = e.message; } s.va = 0; otra(); }
+  async function pide(id) { const s = S[id] ||= {}, otra = () => { if (ver && ver[0].id === id) pinta(...ver); }; if (s.va) return; s.va = 1; s.e = ""; otra(); try { s.d = await resume(id); } catch (e) { s.e = e.message; } s.va = 0; otra(); }
+  async function resume(id) { const fin = Date.now() + 6 * 60000; while (true) { let r; try { r = await N.ia("pliego", { id }); } catch (e) { if (!e.corte) throw e; r = { espera: true }; }
+    if (r.listo) return r.listo; if (Date.now() > fin) throw new Error("Está tardando demasiado. Vuelve a intentarlo en unos minutos."); await new Promise(z => setTimeout(z, r.espera ? 8000 : 800)); } }
   async function arranca() { if (act === false) return; act = false; try { act = await N.iaActiva(); if (act) { const e = await N.entra(), { data } = await N.sb.from("docs").select("data").match({ empresa_id: e.id, col: "config", id: "seleccion" }).maybeSingle(); for (const x of (data && data.data.items) || []) sel[x.id] = x; } } catch { } if (ver && act) pinta(...ver); }
-  window.PLIEGO = pinta;
+  window.PLIEGO = pinta; pinta.resume = resume;
 })();

@@ -7,7 +7,7 @@
   let enc = 0, ver = 0;
   async function trae() { if (!emp || enc) return; const v = ver; const { data, error } = await sb.from("docs").select("col,id,data").eq("empresa_id", emp.id).limit(5000);
     if (error) { if (!listo) { fallo = true; oye.forEach(o => o.err && o.err(malo(error))); } return; } if (enc || v !== ver) return;
-    for (const k in C) delete C[k]; data.forEach(d => (C[d.col] ??= {})[d.id] = d.data); const p = !listo; listo = true; oye.forEach(o => avisa(o, p)); }
+    for (const k in C) delete C[k]; data.forEach(d => (C[d.col] ??= {})[d.id] = d.col === "seguimiento" ? window.PIPE.migra(d.data) : d.data); const p = !listo; listo = true; oye.forEach(o => avisa(o, p)); }
   const escribe = async (f, col, id, nuevo) => { enc++; ver++; try { const { error, data } = await f(); if (error) throw malo(error); if (nuevo === undefined) { if (C[col]) delete C[col][id]; } else (C[col] ??= {})[id] = dup(data ?? nuevo); } finally { enc--; } oye.forEach(o => o.col === col && avisa(o)); };
   const sus = o => { oye.add(o); if (listo) avisa(o, true); else if (fallo && o.err) o.err(new Error("sin conexión")); return () => oye.delete(o); };
   const doc = (col, id) => ({ id, onSnapshot: (cb, err) => sus({ col, id, cb, err }),
