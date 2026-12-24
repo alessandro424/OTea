@@ -1,5 +1,8 @@
 from com import *
-import re,unicodedata,datetime as D
+import re,unicodedata,datetime as D,sys
+# Con «amplio» prepara todos los sectores para la web pública; sin él, solo lo tecnológico, para la versión de Irontec.
+AMPLIO='amplio' in sys.argv
+TEC=re.compile(r'^(72|48|642|325|324|3232|3235|3223|3512|302|503|5061|513|516|7131|7135|794|7951|7999|805|804|73)')
 NUTS={'ES11':'Galicia','ES12':'Asturias','ES13':'Cantabria','ES21':'País Vasco','ES22':'Navarra','ES23':'La Rioja','ES24':'Aragón','ES30':'Madrid','ES41':'Castilla y León','ES42':'Castilla-La Mancha','ES43':'Extremadura','ES51':'Cataluña','ES52':'Comunitat Valenciana','ES53':'Illes Balears','ES61':'Andalucía','ES62':'Murcia','ES63':'Ceuta','ES64':'Melilla','ES70':'Canarias'}
 PR={'País Vasco':'araba|alava|álava|bizkaia|vizcaya|gipuzkoa|guipúzcoa|país vasco|pais vasco|euskadi','Navarra':'navarra','La Rioja':'rioja','Cantabria':'cantabria','Asturias':'asturias','Galicia':'galicia|coruña|coruna|lugo|ourense|orense|pontevedra','Madrid':'madrid','Aragón':'arag|zaragoza|huesca|teruel','Castilla y León':'castilla y le|burgos|valladolid|león|leon|salamanca|zamora|palencia|segovia|soria|ávila|avila','Castilla-La Mancha':'mancha|toledo|albacete|cuenca|guadalajara|ciudad real','Extremadura':'extremadura|badajoz|cáceres|caceres','Cataluña':'catal|barcelona|girona|lleida|tarragona|lérida','Comunitat Valenciana':'valencia|alicante|alacant|castell','Illes Balears':'balear|mallorca|menorca|ibiza|eivissa','Andalucía':'andaluc|sevilla|málaga|malaga|granada|córdoba|cordoba|almería|almeria|jaén|jaen|cádiz|cadiz|huelva','Murcia':'murcia','Canarias':'canarias|tenerife|palmas','Ceuta':'ceuta','Melilla':'melilla'}
 def ccaa(n,txt):
@@ -14,7 +17,7 @@ out=[]
 def add(**k): out.append({a:b for a,b in k.items() if b not in(None,[],'')})
 for f in ('643','1044'):
     P={}
-    for g in (f'fondo_{f}.json',f'placsp_{f}.json'):
+    for g in (f'fondo_{f}.json',f'placsp_{f}.json')+((f'amplio_{f}.json',) if AMPLIO else ()):
         try: Q=json.load(open(g,encoding='utf-8'))
         except FileNotFoundError: continue
         for x in (Q if isinstance(Q,list) else Q['items'].values()):
@@ -33,6 +36,7 @@ fst=lambda v:v[0] if isinstance(v,list) and v else v
 UN={'YEAR':'ANN','MONTH':'MON','DAY':'DAY'}
 CN={'services':'Servicios','supplies':'Suministros','works':'Obras'}
 for x in json.load(open('ted_all.json',encoding='utf-8')):
+    if not AMPLIO and not any(TEC.match(c) for c in x.get('main-classification-proc',[])+x.get('classification-cpv',[])): continue
     t=cl(fst(one(x.get('title-proc') or {})) or fst(one(x.get('title-lot') or {})))
     if re.match(r'^(lot|lote)\W*\d',t.lower()) or len(t)<12: t=cl(fst(one(x.get('description-proc') or {})) or '')[:220] or t
     n=(x.get('place-of-performance-subdiv-proc') or x.get('place-of-performance-subdiv-lot') or [None]); n=fst(n)
@@ -74,5 +78,5 @@ for x in out:
             if a not in h: h[a]=b
     else: fin.append(x); h=x
     for k in ks: I[k]=h
-save('cand.json',fin); import collections as C
+save('cand_amplio.json' if AMPLIO else 'cand.json',fin); import collections as C
 print('normalizadas',len(out),'duplicadas',dup,'únicas',len(fin),C.Counter(x['src'] for x in fin),C.Counter(x['est'] for x in fin)); print(C.Counter(x.get('ccaa') for x in fin)); 

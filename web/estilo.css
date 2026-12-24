@@ -57,3 +57,7 @@ footer nav{display:flex;gap:4px 20px;flex-wrap:wrap}
 @media(max-width:560px){.ops2{grid-template-columns:minmax(0,1fr)}.alta form .bot .b{flex:1}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 header nav .b{gap:.28em}
+/* Actividades: lista de la portada y grupos del registro */
+.sect{list-style:none;padding:0;margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}.sect li{border-top:1px solid var(--ctl);padding-top:14px}.sect p{font-size:16px;color:var(--sec)}
+.grs summary{display:flex;align-items:center;gap:12px;font-size:18px}.grs summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--sec);border-bottom:2px solid var(--sec);transform:rotate(-45deg);flex:none;margin:0 4px}.grs details[open]>summary::before{transform:rotate(45deg)}.grs summary::-webkit-details-marker{display:none}.grs .ya{margin-left:auto;font-size:15px;font-weight:500;color:var(--lk)}.grs .ops2{padding:6px 0 18px}.grs details:last-child{border-bottom:1px solid var(--lin)}
+@media(max-width:860px){.sect{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.sect{grid-template-columns:minmax(0,1fr);gap:20px}}

@@ -1,16 +1,17 @@
 // Guarda entre días lo que la carga necesita recordar, en el almacén privado «estado» de Supabase.
 // Uso: node web/estado.js baja | guarda      Solo desde GitHub Actions, igual que sube.js.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("node:child_process"), R = path.join(__dirname, ".."), T = "estado.tar.gz";
-const DATOS = ["estado", "vistas", "sel", "cand", "venc", "intel", "mercado", "ted_all", "eus_all", "lic_vivas", "placsp_643", "placsp_1044", "fondo_643", "fondo_1044"].flatMap(x => [`datos/${x}.json`, `datos/${x}.json.hecho`]);
+const DATOS = ["estado", "vistas", "sel", "cand", "venc", "intel", "mercado", "ted_all", "eus_all", "lic_vivas", "placsp_643", "placsp_1044", "fondo_643", "fondo_1044", "amplio_643", "amplio_1044", "cand_amplio", "vistas_amplio"].flatMap(x => [`datos/${x}.json`, `datos/${x}.json.hecho`]);
 const APP = ["licitaciones", "competencia", "vencimientos", "meta"].map(x => `app/${x}.json`);
+const WEB = ["licitaciones", "competencia", "vencimientos", "meta"].map(x => `web/salida/${x}.json`);
 const tar = (raiz, ...a) => execFileSync("tar", a, { cwd: raiz, stdio: ["ignore", "ignore", "inherit"] });
 
 function empaqueta(raiz = R) {
-  const F = [...DATOS, ...APP].filter(f => fs.existsSync(path.join(raiz, f)));
+  const F = [...DATOS, ...APP, ...WEB].filter(f => fs.existsSync(path.join(raiz, f)));
   if (!F.includes("datos/estado.json")) throw new Error("No hay estado que guardar");
   tar(raiz, "czf", T, ...F); return F;
 }
-function desempaqueta(raiz = R) { for (const d of ["datos", "app"]) fs.mkdirSync(path.join(raiz, d), { recursive: true }); tar(raiz, "xzf", T); }
+function desempaqueta(raiz = R) { for (const d of ["datos", "app", "web/salida"]) fs.mkdirSync(path.join(raiz, d), { recursive: true }); tar(raiz, "xzf", T); }
 module.exports = { empaqueta, desempaqueta };
 
 if (require.main === module) (async () => {

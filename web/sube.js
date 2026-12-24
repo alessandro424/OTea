@@ -1,13 +1,13 @@
 // Sube los datos del día al almacén privado «datos» de Supabase. Uso: node web/sube.js
 // Solo funciona dentro del flujo de GitHub, que se identifica sin claves (almacen.js).
-const fs = require("fs"), path = require("path"), D = path.join(__dirname, "datos");
+const fs = require("fs"), path = require("path"), D = path.join(__dirname, "salida");
 const FICHEROS = ["licitaciones.json", "competencia.json", "vencimientos.json", "meta.json"]; // meta al final: lleva la fecha que enseña la página
 
 function prepara(dir = D) {
   return FICHEROS.map(f => {
     const b = fs.readFileSync(path.join(dir, f)), x = JSON.parse(b);
     if (!Array.isArray(x) || !x.length) throw new Error(f + " está vacío: no se sube nada");
-    return [f, b];
+    return [f, require("node:zlib").gzipSync(b)]; // nube.js los descomprime
   });
 }
 async function sube(almacen, F) {
@@ -20,6 +20,5 @@ async function sube(almacen, F) {
 module.exports = { prepara, sube, FICHEROS };
 
 if (require.main === module) (async () => {
-  require("./datos.js");
   console.log("Subidos", await sube(require("./almacen.js")("datos"), prepara()), "ficheros");
 })().catch(e => { console.error(e.message); process.exitCode = 1; });

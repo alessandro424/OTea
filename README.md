@@ -136,11 +136,12 @@ cd web && npm ci && npm run build
 ```
 
 - **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
-- **Supabase**: ejecuta `supabase/migrations/`, sube los cuatro archivos que genera `node web/datos.js` al almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
+- **Supabase**: ejecuta `supabase/migrations/`, lanza la carga diaria para llenar el almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
 - **Datos diarios**: `.github/workflows/datos.yml` descarga, puntúa y sube los datos cada mañana desde GitHub, sin ningún ordenador encendido. No necesita claves: GitHub firma quién es y la función `carga` de Supabase le da enlaces temporales solo para esos ficheros. Si cambias de repositorio, actualiza su número en esa función. `web/sube.js` sube los cuatro archivos y `web/estado.js` guarda el histórico en el almacén privado `estado`. También se puede lanzar a mano desde Actions.
 - **Secretos de las funciones**, solo en Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITIO` y, si se activa Stripe Tax, `STRIPE_IMPUESTOS=1`.
 - **Stripe**: un precio mensual con la clave de búsqueda `equipo_mensual` y un webhook con los eventos `customer.subscription.*`.
 - **Prueba gratuita**: 5 días desde que se crea la empresa, sin tarjeta. La controla la base de datos.
+- **Sectores**: `web/sectores.js` define las actividades (código CPV y palabras) y se añade al motor solo en la web. `carga/amplio.js` prepara los anuncios de todos los sectores; la versión de Irontec sigue recibiendo solo tecnología.
 - **Registro guiado**: `web/alta.js` pregunta por la empresa y `web/perfil.js` convierte las respuestas en criterios de puntuación. `/alta/?editar=1` las cambia después.
 - **Guías y noticias**: cada archivo de `web/contenido/` es una página. La primera línea lleva título, descripción, fecha y fuentes. El mapa del sitio se genera solo.
 

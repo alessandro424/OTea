@@ -66,10 +66,31 @@
   // Completa la última palabra de la coincidencia, para que se lea «aplicaciones» y no «aplicaci».
   const entera = (t, m) => (m[0] + t.slice(m.index + m[0].length).match(/^[a-zà-ÿ0-9·]*/)[0]).trim();
 
-  function encaje(l) {
+  // Actividades de otros sectores: las añade web/sectores.js, solo en la web pública. Cada una puntúa por su código CPV y, si falta, por palabras.
+  const sinT = x => low(x).normalize("NFD").replace(/[\u0300-\u036f]/g, ""), GRUPO = "Tecnología"; let amplio = false;
+  const regla = w => new RegExp("(^|[^a-z0-9ñ])" + sinT(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (w.length < 5 && w === w.toUpperCase() ? "(?![a-z0-9ñ])" : ""));
+  function amplia(S) {
+    if (amplio) return; amplio = true; for (const k in LINEAS) LINEAS[k].g = GRUPO;
+    for (const k in S) { const x = S[k]; DEF.lineas[k] = 0; LINEAS[k] = { n: x.n, d: x.d, g: x.g, b: x.b, s: 1, f: x.f.map(regla), m: x.m.map(regla), c: Object.fromEntries(Object.entries(x.c).map(([p, v]) => [p, v[0]])) };
+      PALABRAS[k] = { f: x.f.map(w => [w]), m: x.m.map(w => [w]), c: Object.fromEntries(Object.entries(x.c).map(([p, v]) => [p, v[1]])) }; }
+  }
+  const activa = (cfg, k) => LINEAS[k].s ? !!(cfg.lineas && cfg.lineas[k]) : !cfg.lineas || cfg.lineas[k] !== 0;
+  // El código más concreto manda: «90911» pesa por la regla «9091» aunque también exista «90».
+  function porCodigo(l, C) { let c = 0, cc = null; (l.cpv || []).forEach((p, i) => { let q = p.length; while (q > 1 && !(p.slice(0, q) in C)) q--; const v = q > 1 ? C[p.slice(0, q)] * (i ? .6 : 1) : 0; if (v > c) { c = v; cc = p; } }); return [c, cc]; }
+  function sector(l, L, t, x) {
+    const [c, cpv] = porCodigo(l, L.c), hay = (l.cpv || []).length, w = [], ve = (h, R) => { let n = 0; for (const r of R) { const m = h.t.match(r); if (m) { n++; if (w.length < 4) w.push(entera(h.o, { 0: m[0].slice(m[1].length), index: m.index + m[1].length })); } } return n; };
+    const f = ve(t, L.f), g = f ? 0 : ve(t, L.m), e = f || g ? 0 : ve(x, L.f);
+    const pal = f ? .8 + (f > 1 ? .1 : 0) : g ? .45 : e ? .4 : 0;
+    // Con código CPV, las palabras solo suben o confirman: si el código es de otra actividad, como mucho queda en «Revisar».
+    return { v: Math.min(1, c ? .9 * c + (f ? .15 : g ? .05 : 0) : hay ? pal * .6 : pal), w: [...new Set(w)], cpv, c };
+  }
+  function encaje(l, solo) {
     const t = low(l.t), extra = low([(l.lotes || []).join(" "), l.desc].join(" ")).slice(0, 1800), out = {};
+    let tS, xS;
     for (const k in LINEAS) {
+      if (solo && !solo.includes(k)) continue;
       const L = LINEAS[k]; let v = 0; const w = [];
+      if (L.s) { const p = h => { const n = sinT(h); return { t: n, o: n.length === h.length ? h : n }; }; out[k] = sector(l, L, tS ??= p(t), xS ??= p(extra)); continue; }
       for (const r of L.f) { const m = t.match(r); if (m) { v += v ? .15 : .8; w.push(entera(t, m)); } else { const e = extra.match(r); if (e) { v += v ? .06 : .42; w.push(entera(extra, e)); } } }
       for (const r of L.m) { const m = t.match(r); if (m) { v += v ? .1 : .4; w.push(entera(t, m)); } }
       let c = 0, cc = null; (l.cpv || []).forEach((p, i) => { for (const q in L.c) if (p.startsWith(q) && L.c[q] * (i ? .7 : 1) > c) { c = L.c[q] * (i ? .7 : 1); cc = p; } });
@@ -80,12 +101,14 @@
   }
   function puntuar(l, cfg, ctx) {
     cfg = Object.assign({}, DEF, cfg); const P = cfg.pesos, hoy = (ctx && ctx.hoy) || new Date(), t = low(l.t);
-    const e = encaje(l), ord = Object.keys(e).filter(k => cfg.lineas[k] !== 0).sort((a, b) => e[b].v - e[a].v), k = ord[0], top = e[k] || { v: 0, w: [] };
+    const act = Object.keys(LINEAS).filter(k => activa(cfg, k)), e = encaje(l, act), ord = act.sort((a, b) => e[b].v - e[a].v); let k = ord[0], top = e[k] || { v: 0, w: [] };
     const pros = [], contras = [], ko = [], req = [], por = {}; let dudosa = false, na = 0, nb = 0;
     const corta = f => { por[f] = [...pros.slice(na).map(x => [1, x]), ...contras.slice(nb).map(x => [0, x])]; na = pros.length; nb = contras.length; };
     // Palabras propias de la empresa: cuentan como una línea más.
     const pal = (cfg.propias || []).filter(x => x && x.length > 2), sin = x => low(x).normalize("NFD").replace(/[\u0300-\u036f]/g, ""), tS = sin(l.t), xS = pal.length ? sin([(l.lotes || []).join(" "), l.desc].join(" ")) : "", ini = (h, x) => new RegExp("(^|[^a-z0-9ñ])" + sin(x).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(h);
     const mias = pal.filter(x => ini(tS, x)), masMias = mias.length ? [] : pal.filter(x => ini(xS, x));
+    if (amplio && (mias.length || masMias.length) && top.v < .4 && LINEAS.propia) { k = "propia"; top = { v: 0, w: [] }; }
+    const S = !k || !!LINEAS[k].s; k ??= "propia";
     let en = Math.min(1, Math.max(top.v, mias.length ? .8 : masMias.length ? .45 : 0) + (mias.length && top.v >= .4 ? .1 : 0));
     if (mias.length || masMias.length) pros.push("Aparece lo que buscas: " + (mias.length ? mias : masMias).slice(0, 4).join(", "));
     const perim = /firewall|cortafuegos|antivirus|\bedr\b/.test(t); if (perim && k === "seg") { en *= .3; contras.push("Es seguridad informática, no videovigilancia"); }
@@ -95,12 +118,15 @@
     if (agentes) { en *= .62; contras.push("Servicio con agentes: Irontec encaja aportando la plataforma, no el personal"); }
     const aj = AJENO.find(([r]) => r.test(t)), fu = FUERA.find(r => r.test(t)), propio = /ivoz|i::voz|proxmox|asterisk/.test(t);
     const migra = /migraci[oó]n|sustituci[oó]n|alternativa/.test(t);
-    if (aj && !propio && !migra) { en *= LIC.test(t) ? .15 : .45; contras.push("Producto de " + aj[1] + ", fuera del catálogo de Irontec"); }
-    if (fu && !(top.w[0] && t.indexOf(top.w[0]) >= 0 && t.indexOf(top.w[0]) < t.search(fu))) { en *= .3; contras.push("El objeto principal es otro servicio (" + t.match(fu)[0].trim() + ")"); }
+    if (S) {} else if (aj && !propio && !migra) { en *= LIC.test(t) ? .15 : .45; contras.push("Producto de " + aj[1] + ", fuera del catálogo de Irontec"); }
+    if (S) {} else if (fu && !(top.w[0] && t.indexOf(top.w[0]) >= 0 && t.indexOf(top.w[0]) < t.search(fu))) { en *= .3; contras.push("El objeto principal es otro servicio (" + t.match(fu)[0].trim() + ")"); }
     else if (l.tipo === "Obras" && !top.cpv) { en *= .6; contras.push("Es un contrato de obras: mira si puedes hacer la parte técnica"); }
-    if (LIC.test(t) && !propio && !aj) { en *= .55; contras.push("Compra o renovación de licencias"); }
-    if (HARD.test(t) && l.tipo === "Suministros" && !["seg", "com"].includes(k) && !propio) { en *= .7; contras.push("Suministro de equipos, con poco servicio"); }
-    if (top.w.length) pros.push("Coincide con " + LINEAS[k].n + ": " + top.w.join(", ")); else if (top.cpv) pros.push("Solo coincide por CPV " + top.cpv + ". Confirma el objeto en el pliego");
+    if (!S && LIC.test(t) && !propio && !aj) { en *= .55; contras.push("Compra o renovación de licencias"); }
+    if (!S && HARD.test(t) && l.tipo === "Suministros" && !["seg", "com"].includes(k) && !propio) { en *= .7; contras.push("Suministro de equipos, con poco servicio"); }
+    // Con anuncios de todos los sectores, una palabra suelta no basta si el código es de otro oficio.
+    if (amplio && !S && !top.cpv && !mias.length && (l.cpv || []).length && !/^(72|48|64|32|30|35|50|51|79|71|73)/.test(l.cpv[0])) { en *= .5; contras.push("Su código CPV (" + l.cpv[0] + ") es de otro sector"); }
+    if (S && k !== "propia" && top.v && !top.cpv && (l.cpv || []).length) contras.push("Su código CPV (" + l.cpv[0] + ") es de otra actividad");
+    if (S && top.cpv) pros.push("Es de " + LINEAS[k].n + ", por su código CPV " + top.cpv + (top.w.length ? " y por «" + top.w[0] + "»" : "")); else if (top.w.length) pros.push("Coincide con " + LINEAS[k].n + ": " + top.w.join(", ")); else if (top.cpv) pros.push("Solo coincide por CPV " + top.cpv + ". Confirma el objeto en el pliego");
     const s = { encaje: en * P.encaje }; corta("encaje");
     const i = l.imp, an = l.dur && l.dur[1] === "ANN" ? l.dur[0] : l.dur && l.dur[1] === "MON" ? l.dur[0] / 12 : 1;
     let z = .5;
@@ -140,8 +166,9 @@
     if (/20000/.test(sol)) req.push("Pide ISO 20000-1: Irontec la declara");
     if (/iso ?9001/.test(sol)) req.push("Pide ISO 9001: no aparece en la web de Irontec, confirmar");
     if (/iso ?14001/.test(sol)) req.push("Pide ISO 14001: no aparece en la web de Irontec, confirmar");
-    if (cfg.certs) for (const [r, n] of [[ENS, "ENS"], [/27001/, "ISO 27001"], [/20000/, "ISO 20000-1"], [/iso ?9001/, "ISO 9001"], [/iso ?14001/, "ISO 14001"]]) if (r.test(sol)) { const j = req.findIndex(x => x.startsWith("Pide " + n + ":")); if (j >= 0) req[j] = cfg.certs.includes(n) ? "Pide " + n + ": la tienes" : "Pide " + n + ": no la has marcado en tu perfil"; }
-    if (l.clasif && l.clasif.length) req.push("Pide clasificación empresarial " + l.clasif.join(", ") + ": confirmar");
+    if (amplio && /45001/.test(sol)) req.push("Pide ISO 45001: confirmar");
+    if (cfg.certs) for (const [r, n] of [[ENS, "ENS"], [/27001/, "ISO 27001"], [/20000/, "ISO 20000-1"], [/iso ?9001/, "ISO 9001"], [/iso ?14001/, "ISO 14001"], [/45001/, "ISO 45001"]]) if (r.test(sol)) { const j = req.findIndex(x => x.startsWith("Pide " + n + ":")); if (j >= 0) req[j] = cfg.certs.includes(n) ? "Pide " + n + ": la tienes" : "Pide " + n + ": no la has marcado en tu perfil"; }
+    if (l.clasif && l.clasif.length) req.push("Pide clasificación empresarial " + l.clasif.join(", ") + (cfg.certs && cfg.certs.includes("Clasificación") ? ": comprueba que tu grupo y categoría valen" : ": confirmar"));
     const tot = Object.values(P).reduce((a, b) => a + b, 0);
     let pt = Math.round(Object.values(s).reduce((a, b) => a + b, 0) / tot * 100);
     const suma = pt; let tope = ""; const corte = (m, t) => { if (pt > m) { pt = m; tope = t; } };
@@ -153,16 +180,16 @@
     if (ko.length) corte(cfg.ambar - 1, ko[0][0].toLowerCase() + ko[0].slice(1));
     const ver = pt >= cfg.verde ? "verde" : pt >= cfg.ambar ? "ambar" : "gris";
     if (ver === "gris" && !ko.length) ko.push("Puntuación por debajo del corte");
-    return { pt, ver, en, suma, tope, por, w: top.w, linea: k, lineas: ord.filter(x => e[x].v >= .4 && e[x].v >= top.v - .35).slice(0, 3), s, pros, contras, ko, req, dias: d, precio: precio || null };
+    return { pt, ver, en, suma, tope, por, w: top.w, linea: k, lineas: ord.filter(x => e[x].v >= .4 && x !== "propia" && e[x].v >= top.v - .35).slice(0, 3), s, pros, contras, ko, req, dias: d, precio: precio || null };
   }
   const extraTxt = l => (l.crit || []).map(x => x[0]).join(" ") + " " + (l.desc || "");
   const num = n => (Math.round(n * 10) / 10).toLocaleString("es-ES");
   // Agrupa por empresa los contratos adjudicados que aparecen en los datos y son del ámbito de Irontec.
   const nomE = s => low(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,]/g, "").replace(/[^a-z0-9ñ]+/g, " ").replace(/\b(s ?l ?u?|s ?a ?u?|s ?l ?l|s ?m ?e|sociedad (limitada|anonima)( unipersonal)?|unipersonal)\b/g, " ").replace(/\s+/g, " ").trim();
-  function empresas(comp, venc, org) {
+  function empresas(comp, venc, org, solo) {
     const E = {}, afin = {}; const mete = (n, c) => { const k = nomE(n); if (!k) return; const e = E[k] ??= { k, n, c: [], v: {} }, i = c.u || c.t + c.f; if (e.v[i]) { Object.assign(e.v[i], { fin: e.v[i].fin || c.fin, ccaa: e.v[i].ccaa || c.ccaa }); return; } e.v[i] = c; e.c.push(c); };
     for (const x of venc) if (!x.mio && x.adj) mete(x.adj, { t: x.t, o: x.o, ccaa: x.ccaa, imp: x.imp > 100 ? x.imp : null, f: x.ini, fin: x.fin, of: x.lic, u: x.url });
-    for (const c of comp) for (const p of c.prev || []) { if (!p[1] || /irontec/i.test(p[1])) continue; const a = afin[p[0]] ??= Object.values(encaje({ t: p[0] })).some(e => e.v >= .5) ? 1 : 2; if (a === 1) mete(p[1], { t: p[0], ...org(c.id), imp: p[2] > 100 ? p[2] : null, pre: p[3] > 100 ? p[3] : null, f: p[4], of: p[5], u: p[6] }); }
+    for (const c of comp) for (const p of c.prev || []) { if (!p[1] || /irontec/i.test(p[1])) continue; const a = afin[p[0]] ??= Object.values(encaje({ t: p[0], cpv: p[7] ? [p[7]] : [] }, solo)).some(e => e.v >= .5) ? 1 : 2; if (a === 1) mete(p[1], { t: p[0], ...org(c.id), imp: p[2] > 100 ? p[2] : null, pre: p[3] > 100 ? p[3] : null, f: p[4], of: p[5], u: p[6] }); }
     const med = a => { a.sort((x, y) => x - y); return a.length < 3 ? null : a[Math.floor(a.length / 2)]; };
     return Object.values(E).map(({ v, ...e }) => ({ ...e, total: e.c.reduce((a, c) => a + (c.imp || 0), 0), org: new Set(e.c.map(c => c.o)).size, baja: med(e.c.filter(c => c.imp && c.pre && c.imp <= c.pre && c.imp > c.pre * .2).map(c => (1 - c.imp / c.pre) * 100)) })).sort((a, b) => b.c.length - a.c.length || b.total - a.total);
   }
@@ -173,6 +200,6 @@
     const riesgo = P > l.imp ? "supera" : baja > 25 || (b != null && P < ref * .9) ? "baja" : null;
     return { baja_habitual: b, orientativo: ref, precio: P, baja, peso, puntos: peso && ref ? peso * Math.min(1, ref / P) : null, riesgo };
   }
-  g.MOTOR = { PALABRAS, MARCAS: AJENO.map(x => x[1]), empresas, nomE, precio, LINEAS, DEF, puntuar, encaje, dias, fecha, eur, num, low, NORTE };
+  g.MOTOR = { amplia, esAmplio: () => amplio, activa, PALABRAS, MARCAS: AJENO.map(x => x[1]), empresas, nomE, precio, LINEAS, DEF, puntuar, encaje, dias, fecha, eur, num, low, NORTE };
   if (typeof module !== "undefined") module.exports = g.MOTOR;
 })(typeof window !== "undefined" ? window : globalThis);

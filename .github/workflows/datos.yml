@@ -12,7 +12,7 @@ concurrency:
 jobs:
   carga:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -31,7 +31,11 @@ jobs:
         run: node web/estado.js baja
       - name: Completar anuncios antiguos del Estado
         continue-on-error: true
-        run: if [ -f datos/fondo_643.json ]; then timeout 1500 python -u carga/placsp.py 643 fondo 2026-11-16; fi
+        # Solo trabaja hasta que el histórico de todos los sectores está completo. Si se corta, sigue al día siguiente.
+        run: |
+          timeout 5000 python -u carga/placsp.py 643 amplio 2026-11-16 & A=$!
+          timeout 5000 python -u carga/placsp.py 1044 amplio 2026-11-16 & B=$!
+          a=0; b=0; wait $A || a=$?; wait $B || b=$?; echo "643: $a · 1044: $b"; [ $a -eq 0 ] && [ $b -eq 0 ]
       - name: Cargar, puntuar y subir
         run: |
           set -o pipefail

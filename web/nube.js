@@ -7,8 +7,12 @@
   const activa = e => !!e && (["active", "trialing", "past_due"].includes(e.estado) || new Date(e.prueba_hasta) > new Date());
   // Deja pasar a la aplicación solo con sesión, empresa y prueba o suscripción en vigor.
   let paso; const entra = () => paso ??= (async () => { if (!await sesion()) return va("/acceso/"); const e = await empresa(); if (!e) return va("/alta/"); if (!activa(e)) return va("/cuenta/"); return e; })();
-  const datos = async f => { await entra(); const { data, error } = await sb.storage.from("datos").download(f); if (error) throw error; return JSON.parse(await data.text()); };
+  const datos = async f => { await entra(); const { data, error } = await sb.storage.from("datos").download(f); if (error) throw error;
+    // Los ficheros se suben comprimidos: se reconocen por sus dos primeros bytes.
+    const b = new Uint8Array(await data.slice(0, 2).arrayBuffer()); return JSON.parse(await (b[0] === 31 && b[1] === 139 ? new Response(data.stream().pipeThrough(new DecompressionStream("gzip"))) : data).text()); };
+  // Criterios de la empresa, para puntuar bien desde el primer momento.
+  const criterios = async () => { try { const e = await entra(), { data } = await sb.from("docs").select("data").match({ empresa_id: e.id, col: "config", id: "criterios" }).maybeSingle(); return data ? data.data : {}; } catch { return {}; } };
   const google = async () => { try { const r = await fetch(C.url + "/auth/v1/settings", { headers: { apikey: C.clave } }); return !!(await r.json()).external.google; } catch { return false; } };
   const pago = async accion => { const { data, error } = await sb.functions.invoke("pago", { body: { accion } }); if (error || !data || !/^https:\/\/(checkout|billing)\.stripe\.com\//.test(data.url || "")) throw error || new Error("sin enlace"); location.href = data.url; };
-  window.NUBE = { sb, va, sesion, empresa, activa, entra, datos, google, pago };
+  window.NUBE = { sb, va, sesion, empresa, activa, entra, datos, criterios, google, pago };
 })();

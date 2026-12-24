@@ -26,3 +26,17 @@ test("no confunde palabras de otro sentido con lo que vende la empresa", () => {
   A.equal(p("Mantenimiento conductivo, técnico-legal y correctivo de edificios").ver, "gris"); A.notEqual(p("Reforma de plaza con sistema de videovigilancia", { tipo: "Obras", cpv: ["45212200"] }).ver, "verde"); });
 test("lo que está fuera de las comunidades elegidas no sale como recomendado", () => { const h = { hoy: new Date(2027, 0, 1) }, p = (ccaa, zonas) => M.puntuar({ t: "Servicio de centralita virtual y telefonía IP", imp: 90000, lim: "2027-02-01", ccaa }, { zonas }, h);
   A.equal(p("Madrid", ["Madrid"]).ver, "verde"); A.equal(p("Navarra", ["Madrid"]).ver, "ambar"); A.match(p("Navarra", ["Madrid"]).tope, /fuera de las comunidades/); A.equal(p("Navarra", []).ver, "verde"); });
+
+// Web pública: actividades de todos los sectores (web/sectores.js). Va al final porque amplía el motor.
+test("Actividades: cada empresa ve lo suyo y no lo de otra", () => {
+  require("../web/sectores.js"); const hoy = new Date(2026, 11, 24), S = Object.keys(M.LINEAS);
+  const pt = (li, l, mas = {}) => M.puntuar({ lim: "2027-01-20", est: "Abierta", imp: 80000, proc: "Abierto", ccaa: "Madrid", ...l }, { lineas: Object.fromEntries(S.map(k => [k, li.includes(k) ? 1 : 0])), norte: false, propias: [], zonas: [], ...mas }, { hoy });
+  const lim = { t: "Servicio de limpieza de colegios públicos", tipo: "Servicios", cpv: ["90911200"] }, obra = { t: "Reforma de la cubierta del centro cívico", tipo: "Obras", cpv: ["45261000"] };
+  A.equal(pt(["limp"], lim).ver, "verde"); A.equal(pt(["soft"], lim).ver, "gris"); A.equal(pt(["obra"], obra).ver, "verde"); A.equal(pt(["limp"], obra).ver, "gris");
+  A.equal(pt(["limp"], { t: lim.t }).ver, "verde", "sin código CPV valen las palabras"); A.notEqual(pt(["limp"], { t: "Limpieza de datos", cpv: ["72000000"] }).ver, "verde", "con código de otro sector no basta la palabra");
+  const p = pt(["propia"], { t: "Alquiler de carpas para la feria", cpv: ["39522530"] }, { propias: ["carpas"] }); A.equal(p.ver, "verde"); A.equal(p.linea, "propia"); A.equal(pt(["propia"], lim, { propias: ["carpas"] }).ver, "gris");
+});
+test("Actividades: todos los códigos CPV tienen alguna", () => {
+  const D = "03 09 14 15 16 18 19 22 24 30 31 32 33 34 35 37 38 39 41 42 43 44 45 48 50 51 55 60 63 64 65 66 70 71 72 73 75 76 77 79 80 85 90 92 98".split(" "), C = Object.values(M.LINEAS).flatMap(L => Object.keys(L.c));
+  A.deepEqual(D.filter(d => !C.some(c => c.startsWith(d) || d.startsWith(c))), []); for (const k in M.LINEAS) A.ok(M.LINEAS[k].g && M.PALABRAS[k], k);
+});

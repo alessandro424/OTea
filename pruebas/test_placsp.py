@@ -21,7 +21,7 @@ def corre(*a,**k):
     with tempfile.TemporaryDirectory() as d:
         if 'visto' in k: json.dump({'visto':k['visto'],'items':{}},open(os.path.join(d,'placsp_643.json'),'w'))
         t=time.time(); r=subprocess.run([sys.executable,PLACSP,'643',*a],env=dict(os.environ,RADAR_DATOS=d,RADAR_PLACSP=f'http://127.0.0.1:{s.server_port}',NO_PROXY='*'),capture_output=True,text=True,encoding='utf-8',timeout=50); t=time.time()-t
-        s.shutdown(); s.server_close(); f=os.path.join(d,'fondo_643.json' if a else 'placsp_643.json')
+        s.shutdown(); s.server_close(); f=os.path.join(d,('amplio' if 'amplio' in a else 'fondo')+'_643.json' if a else 'placsp_643.json')
         return r,(json.load(open(f,encoding='utf-8')) if os.path.exists(f) else None),t
 class T(unittest.TestCase):
     def test_fondo_entero_y_en_paralelo(self):
@@ -35,4 +35,7 @@ class T(unittest.TestCase):
         r,d,_=corre('fondo','2026-12-13',cambia=True); ids=set(d['items']); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertTrue({'0','2','3','8'}<=ids,ids)
     def test_carga_normal_para_en_lo_ya_visto(self):
         r,d,_=corre(visto='2026-12-17T12:00:00'); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertEqual(d['visto'][:10],'2026-12-20'); self.assertEqual(len(d['items']),4)
+    def test_todos_los_sectores(self):
+        r,d,_=corre('amplio','2026-12-13'); self.assertEqual(r.returncode,0,r.stdout+r.stderr); self.assertTrue(d['fin']); self.assertEqual(len(d['items']),9)
+        self.assertEqual(d['act']['0'][:10],'2026-12-20')
 if __name__=='__main__': unittest.main(warnings='ignore')

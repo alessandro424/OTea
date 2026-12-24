@@ -5,7 +5,7 @@ const lee = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const pon = (f, s) => { const p = path.join(D, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 const cambia = (s, L, f) => { for (const [a, b] of L) { if (!s.includes(a)) throw new Error(f + ": ya no aparece «" + a.slice(0, 80) + "»"); s = s.split(a).join(b); } return s; };
 
-const motor = () => cambia(lee(path.join(A, "motor.js")), [
+const motor = () => lee(path.join(__dirname, "sectores.js")).replace(/^/, () => cambia(lee(path.join(A, "motor.js")), [
   ["// Cada línea sale del offering publicado por Irontec y de sus contratos públicos ganados.", "// Líneas de una empresa tecnológica que vende a la Administración."],
   ['d: "IVOZ, iSBC, contact center ciudadano, telefonía IP, redes"', 'd: "Telefonía IP, centralitas, contact center, redes"'],
   ['d: "Proxmox, CPD, nube soberana e híbrida, Kubernetes, backup, soporte N3"', 'd: "Virtualización, CPD, nube, Kubernetes, copias de seguridad, soporte"'],
@@ -16,23 +16,32 @@ const motor = () => cambia(lee(path.join(A, "motor.js")), [
   ["Pide ENS: Irontec declara categoría Alta", "Pide ENS: comprueba tu categoría"], ["Pide ISO 27001: Irontec la declara", "Pide ISO 27001"], ["Pide ISO 20000-1: Irontec la declara", "Pide ISO 20000-1"],
   ["Pide ISO 9001: no aparece en la web de Irontec, confirmar", "Pide ISO 9001"], ["Pide ISO 14001: no aparece en la web de Irontec, confirmar", "Pide ISO 14001"],
   ["dentro del rango de contratos ganados", "dentro de tu rango"], ["por encima de lo ganado hasta ahora en un solo contrato", "por encima de lo que haces en solitario"], ["Madrid, cubierto por la delegación", "Madrid"],
-  ["son del ámbito de Irontec", "son del mismo ámbito"], [" || /irontec/i.test(p[1])", ""], ["norte: true", "norte: false"]
-], "motor.js");
+  ["son del ámbito de Irontec", "son del mismo ámbito"], [" || /irontec/i.test(p[1])", ""], ["norte: true", "norte: false"], ["el offering", "lo que ofreces"], ["n: \"Datos e IA\"", "n: \"Datos e inteligencia artificial\""], ["n: \"Cloud & IT\"", "n: \"Sistemas y nube\""], ["n: \"Comunicaciones\"", "n: \"Telefonía y comunicaciones\""]
+], "motor.js"));
 
 const cab = C.marca[0] + "<b>" + C.marca[1] + "</b>";
 const app = () => { let s = lee(path.join(A, "index.html"));
   s = s.replace(/<meta name="claude:search"[^>]*>\n/, '<meta name="robots" content="noindex">\n').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, '<link rel="stylesheet" href="/letra.css"><link rel="icon" href="/marca.svg">');
   s = s.replace(/<a href="#alertas"[^>]*>Alertas<\/a>/, "").replace(/<a href="#mcp"[^>]*>MCP<\/a>/, "").replace(/<section id="v-mcp" hidden>[\s\S]*?<\/section>\n\n(?=<section id="v-criterios")/, '<section id="v-mcp" hidden></section>\n\n').replace(/const PERFIL = `[^`]*`;/, 'const PERFIL = "";').replace(/const TAREAS = \{\n[\s\S]*?\n(?=function rico)/, "const TAREAS = {};\n");
+  s = s.replace(/const FUEN = \[[\s\S]*?\]\];\n/, () => "const FUEN = " + JSON.stringify([
+    ["PLACSP", "Los anuncios de todos los sectores publicados en la Plataforma de Contratación del Sector Público, que reúne al Estado, ayuntamientos y plataformas autonómicas. No entran los contratos menores."],
+    ["TED", "Todos los contratos de compradores españoles con el plazo abierto en el diario oficial europeo."],
+    ["Contratación pública de Euskadi", "Todas las licitaciones abiertas, de cualquier tema e importe. Solo se quitan los contratos menores."],
+    ["Licit", "Un complemento para tecnología: anuncios en plazo y adjudicaciones anteriores."]]) + ";\n");
   return cambia(s, [
+    ["el offering", "lo que ofreces"], ["<label>Línea<select", "<label>Actividad<select"], ["con qué línea coincide", "con qué actividad coincide"], ["No coincide con ninguna línea", "No coincide con ninguna actividad"], ["un peso y una línea activos", "un peso y una actividad activos"],
+    ['Desmarca una línea para dejar de puntuarla.', 'Desmarca una actividad para dejar de puntuarla, o <a href="/alta/?editar=1">añade otras en tu perfil</a>.'],
+    ['placeholder="ciberseguridad, desarrollo web, telefonía"', 'placeholder="Un servicio, un producto o un organismo"'], ['placeholder="Servicio de centralita virtual y telefonía IP"', 'placeholder="Servicio de limpieza de colegios públicos"'], ['placeholder="72260000"', 'placeholder="90911200"'],
+    ["  puntuaTodo(); pintaClaves(); ruta();\n", "  cfg = await window.NUBE.criterios(); puntuaTodo(); pintaClaves(); ruta();\n"], ["parecidos adjudicados desde 2024.", "parecidos ya adjudicados."],
     ["-//iLicitacion Go//ES", "-//" + C.nombre + "//ES"], ["i<b>licitación</b> go", cab], ["iLicitación Go", C.nombre],
     ['<button class="b" id="act-b" hidden>Actualizar ahora</button>', '<button id="act-b" style="display:none" hidden></button><a class="b" style="text-decoration:none" href="/cuenta/">Mi cuenta</a>'],
     ["Contratos adjudicados del ámbito de Irontec cuyo plazo", "Contratos adjudicados cuyo plazo"], ['<option value="mio">Contratos de Irontec</option>', ""],
     ['<option value="norte">Norte</option>', ""], ['<option value="cli">Organismos ya clientes</option>', ""], ['["propias", "zonas", "certs", "factura", "nueva", "sola"]', '["propias", "zonas", "certs", "factura", "nueva", "sola", "lineas", "min", "ute", "max"]'],
-    ["Quién gana contratos parecidos a los de Irontec.", "Quién gana contratos de tu ámbito."],
+    ["Quién gana contratos parecidos a los de Irontec. Solo cuenta los de organismos con licitación abierta y los que vencen pronto: sirve para comparar, no es la cuota total de cada empresa.", "Quién ha ganado contratos de tus actividades en los últimos meses, según los anuncios oficiales. Sirve para comparar: no es la cuota total de cada empresa."],
     ["según lo que vende Irontec", "según lo que vende tu empresa"], [" Para traer anuncios nuevos está «Actualizar ahora».", ""],
-    ["<li>ENS categoría Alta, ISO 27001 e ISO 20000-1: figuran en la web de Irontec. Confirma vigencia y alcance antes de ofertar.</li><li>ISO 9001, ISO 14001 y clasificación empresarial: no figuran en la web, por confirmar.</li>", "<li>ENS, ISO 27001, ISO 20000-1, ISO 9001, ISO 14001 y clasificación empresarial. La ficha avisa si el anuncio los pide; comprueba si los tienes en vigor.</li>"],
+    ["<li>ENS categoría Alta, ISO 27001 e ISO 20000-1: figuran en la web de Irontec. Confirma vigencia y alcance antes de ofertar.</li><li>ISO 9001, ISO 14001 y clasificación empresarial: no figuran en la web, por confirmar.</li>", "<li>ISO 9001, ISO 14001, ISO 45001, ENS, ISO 27001, ISO 20000-1 y clasificación empresarial. La ficha avisa si el anuncio los pide; comprueba si los tienes en vigor.</li>"],
     [" con Irontec y ", " con tu empresa y "], ["contratos del ámbito de Irontec en los datos", "contratos de tu ámbito en los datos"], ["de las líneas de Irontec", "de tus líneas"],
-    [" en los que Licit registra a Irontec o Irontec Seguridad como adjudicataria", ""], ["cite IVOZ, Proxmox o Asterisk", "cite Proxmox o Asterisk"], ["No coincide con lo que vende Irontec", "No coincide con lo que vendes"],
+    [" en los que Licit registra a Irontec o Irontec Seguridad como adjudicataria", ""], ["salvo que ya sea cliente o cite IVOZ, Proxmox o Asterisk", "salvo que ya sea cliente"], ["No coincide con lo que vende Irontec", "No coincide con lo que vendes"],
     ["Irontec aporta la plataforma, no el personal", "piden personal, no solo la plataforma"],
     ['Abre la página con tu sesión de Claude iniciada.', "Vuelve a entrar en tu cuenta."],     ['queda guardado para quien use esta página.</p>', 'queda guardado para todo tu equipo.</p><p style="margin-bottom:20px"><a class="b" style="text-decoration:none" href="/alta/?editar=1">Editar el perfil de tu empresa</a></p>'],
     ['<label class="ck"><input type="checkbox" id="c-norte">', '<label class="ck" hidden style="display:none"><input type="checkbox" id="c-norte">'],
@@ -50,7 +59,10 @@ ARTS.guias.sort((a, b) => ["como-presentarse-a-una-licitacion", "solvencia-econo
 const lista = X => `<ul class="arts">${X.map(a => `<li>${a.k === "noticias" ? `<time datetime="${a.f}">${largo(a.f)}</time>` : ""}<h3><a href="/${a.k}/${a.slug}/">${a.t}</a></h3><p>${a.d}</p></li>`).join("")}</ul>`;
 const CAB = '<header><div class="an">{{logo}}<nav aria-label="Principal"><a class="oc" href="/#como">Cómo funciona</a><a class="oc" href="/#precio">Precio</a><a class="oc" href="/guias/">Guías</a><a class="oc" href="/noticias/">Noticias</a><a href="/acceso/">Entrar</a><a class="b p" href="/acceso/#registro">Regístrate<span class="oc">gratis</span></a></nav></div></header>';
 const PIE = '<footer><div class="an"><span>{{nombre}}, en versión de prueba</span><nav aria-label="Pie"><a href="/guias/">Guías</a><a href="/noticias/">Noticias</a><a href="/legal/">Privacidad y condiciones</a></nav></div></footer>';
-const trozos = s => s.replaceAll("{{cabecera}}", CAB).replaceAll("{{pie}}", PIE).replace(/\{\{ultimas:(\w+):(\d+)\}\}/g, (_, k, n) => lista(ARTS[k].slice(0, +n)));
+require("./sectores.js"); const { LINEAS } = require("../app/motor.js"), SECT = Object.values(LINEAS).reduce((a, x) => ((a[x.g] ??= []).push(x.s ? x.n : { Comunicaciones: "Telefonía y comunicaciones", "Cloud & IT": "Sistemas y nube", Ciberseguridad: "Ciberseguridad", Software: "Software", "Datos e IA": "Datos e inteligencia artificial", Ironsys: "Seguridad electrónica" }[x.n]), a), {});
+const ORDEN = ["Obras y mantenimiento", "Limpieza y medio ambiente", "Salud", "Educación y servicios sociales", "Alimentación y hostelería", "Transporte y vehículos", "Ingeniería y consultoría", "Tecnología", "Comunicación, cultura y deporte", "Seguridad y emergencias", "Suministros", "Seguros, finanzas e inmuebles"];
+const sectores = () => `<ul class="sect">${ORDEN.map(g => { if (!SECT[g]) throw new Error("Falta el sector " + g); return `<li><h3>${g}</h3><p>${SECT[g].join(", ")}</p></li>`; }).join("")}</ul>`;
+const trozos = s => s.replaceAll("{{cabecera}}", CAB).replaceAll("{{sectores}}", sectores()).replaceAll("{{actividades}}", Object.keys(LINEAS).length - 1).replaceAll("{{pie}}", PIE).replace(/\{\{ultimas:(\w+):(\d+)\}\}/g, (_, k, n) => lista(ARTS[k].slice(0, +n)));
 const articulo = a => { const url = `${C.sitio}/${a.k}/${a.slug}/`, otros = ARTS[a.k].filter(x => x !== a).slice(0, 3);
   return `<!-- ${a.t} | ${a.d} -->\n${CAB}<main class="art"><p class="mig"><a href="/${a.k}/">${TIPOS[a.k].n}</a></p><h1>${a.t}</h1>${a.s.replace("</p>", `</p><p class="fe">${a.k === "guias" ? "Revisada el " : ""}<time datetime="${a.f}">${largo(a.f)}</time></p>`)}<h2>Fuentes</h2><ul>${a.u.map(([n, l]) => `<li><a href="${l}" rel="noopener">${n}</a></li>`).join("")}</ul><p class="sec peq">Información general. Para un contrato concreto manda siempre el pliego.</p><div class="caja"><h3>Busca contratos que encajen con tu empresa</h3><p>Responde ocho preguntas y mira qué licitaciones te convienen. 5 días gratis, sin tarjeta.</p><a class="b p" href="/acceso/#registro">Regístrate gratis</a></div></main><div class="an"><h2 style="font-size:26px">Sigue leyendo</h2>${lista(otros)}</div>${PIE}<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": a.k === "noticias" ? "NewsArticle" : "Article", headline: a.t, description: a.d, datePublished: a.f, dateModified: a.f, inLanguage: "es", mainEntityOfPage: url, author: { "@type": "Organization", name: C.nombre }, publisher: { "@type": "Organization", name: C.nombre } }).replace(/</g, "\\u003c")}</script>`; };
 

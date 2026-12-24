@@ -1,11 +1,12 @@
 # Lee los feeds ATOM oficiales de PLACSP. Uso: placsp.py <643|1044> [fondo AAAA-MM-DD]
-# Normal: solo lo nuevo desde la última vez. Fondo: recorre hacia atrás hasta la fecha; se puede cortar y reanudar.
+# Con «amplio» en vez de «fondo» rellena amplio_<feed>.json, que guarda todos los sectores para la web pública.
+# Normal: solo lo nuevo desde la última vez, en los dos ficheros. Fondo: recorre hacia atrás hasta la fecha; se puede cortar y reanudar.
 import subprocess,sys,re,json,threading,urllib.request,xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 sys.stdout.reconfigure(encoding='utf-8')
 FEEDS={'643':'https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom',
        '1044':'https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom'}
-feed=sys.argv[1]; fondo=sys.argv[3] if len(sys.argv)>3 else None
+feed=sys.argv[1]; modo=sys.argv[2] if len(sys.argv)>3 else None; fondo=sys.argv[3] if len(sys.argv)>3 else None
 import os,datetime as D
 BASE=os.environ.get('RADAR_DATOS') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','datos')
 if os.environ.get('RADAR_PLACSP'): FEEDS={k:u.replace('https://contrataciondelestado.es',os.environ['RADAR_PLACSP']) for k,u in FEEDS.items()}
@@ -65,9 +66,33 @@ def entry(e):
       ue=tx(tt,'FundingProgramCode') if tt is not None else None,
       pcap=tx(cfs,'LegalDocumentReference','Attachment','ExternalReference','URI'),ppt=tx(cfs,'TechnicalDocumentReference','Attachment','ExternalReference','URI'),
       crit=crit[:14],solv=sol[:5],clasif=[c for c in clas if c][:4],pub=min(dates) if dates else None)
-    if res is not None: d['gana']=tx(res,'WinningParty','PartyName','Name')
+    if res is not None:
+        d['gana']=tx(res,'WinningParty','PartyName','Name'); g={}
+        for r in (c for c in cfs if L(c.tag)=='TenderResult'):
+            n=tx(r,'WinningParty','PartyName','Name')
+            if not n: continue
+            i=num(tx(r,'AwardedTenderedProject','LegalMonetaryTotal','TaxExclusiveAmount')); a=g.setdefault(n,[n[:120],0,tx(r,'AwardDate'),num(tx(r,'ReceivedTenderQuantity'))]); a[1]+=i or 0
+        d['adj']=list(g.values())[:6]
     return d
 def rel(d): return any(CPV.match(c) for c in d['cpv']) or bool(KW.search(d['titulo'] or ''))
+# Todos los sectores: anuncios vivos, y quién ganó los ya adjudicados.
+FA=os.path.join(BASE,f'amplio_{feed}.json')
+def leeA():
+    try: a=json.load(open(FA,encoding='utf-8'))
+    except FileNotFoundError: a={}
+    for k in('items','gana','act'): a.setdefault(k,{})
+    return a
+def meteA(A,d):
+    i=d['id']
+    if A['act'].get(i,'')>d['act']: return
+    A['act'][i]=d['act']; A['items'].pop(i,None)
+    if d['estado'] in('PUB','PRE'): A['items'][i]=d
+    elif d.get('adj'): A['gana'][i]=dict(t=(d['titulo'] or '')[:220],o=d['organo'],nif=d['nif'],nuts=d['nuts'],lugar=d['lugar'],cpv=d['cpv'][:3],imp=d['pbl'] or d['valor'],dur=d['dur'],url=d['url'],act=d['act'][:10],adj=d['adj'])
+def guardaA(A):
+    h=D.date.today(); v=str(h-D.timedelta(1)); a=str(h-D.timedelta(120)); g=str(h-D.timedelta(400))
+    A['items']={k:x for k,x in A['items'].items() if (x['limite'] or '9')>=v or x['estado']=='PRE' and x['act'][:10]>=str(h-D.timedelta(240))}
+    A['gana']={k:x for k,x in A['gana'].items() if x['act']>=g}; A['act']={k:x for k,x in A['act'].items() if x[:10]>=a}
+    json.dump(A,open(FA+'.tmp','w',encoding='utf-8'),ensure_ascii=False); os.replace(FA+'.tmp',FA)
 def lee():
     try: d=json.load(open(F,encoding='utf-8'))
     except FileNotFoundError: d={}
@@ -123,20 +148,33 @@ def cadena(url,w=4):
 def pon(I,d):
     a=I.get(d['id'])
     if a is None or a['act']<=d['act']: I[d['id']]=d
-def recorre(root,I):
+def recorre(root,I,A=None):
     last=None; n=0
     for e in root:
         if L(e.tag)=='deleted-entry':
             i=(e.get('ref') or '').rsplit('/',1)[-1]; w=e.get('when') or ''
-            if i in I and I[i]['act']<=w: I[i]=dict(I[i],estado='ANUL',act=w)
+            if I and i in I and I[i]['act']<=w: I[i]=dict(I[i],estado='ANUL',act=w)
+            if A and A['act'].get(i,'')<=w: A['act'][i]=w; A['items'].pop(i,None)
             continue
         if L(e.tag)!='entry': continue
         n+=1; d=entry(e)
         if d is None: continue
         last=d['act']
-        if rel(d) or d['id'] in I: pon(I,d)
+        if A: meteA(A,d)
+        if I is not None and (rel(d) or d['id'] in I): pon(I,d)
     return last,n
 sig=lambda r:next((c.get('href') for c in r if L(c.tag)=='link' and c.get('rel')=='next'),None)
+if modo=='amplio':
+    A=leeA()
+    if A.get('fin'): print('FIN ya completo'); sys.exit()
+    pag=0
+    for url,r in cadena(A.get('sig') or FEEDS[feed]):
+        if r is None: print('CORTE',url); sys.exit(2)
+        last,n=recorre(r,None,A); A['sig']=sig(r); pag+=1
+        if (last or '9')[:10]<fondo or not A['sig']: A['fin']=True
+        guardaA(A); print(pag,last,n,len(A['items']),len(A['gana']),flush=True)
+        if A.get('fin'): break
+    print('FIN'); sys.exit()
 S=lee(); I=S['items']
 if fondo:
     if S.get('fin'): print('FIN ya completo'); sys.exit()
@@ -155,14 +193,14 @@ else:
         if z.get('fin'):
             for x in z['items'].values(): pon(I,x) if x['id'] not in I or I[x['id']]['act']<x['act'] else None
             os.replace(G,G+'.hecho')
-    url=FEEDS[feed]; pag=0; tope=None; visto=S['visto']; MAX=int(os.environ.get('MAXPAG','40'))
+    A=leeA(); url=FEEDS[feed]; pag=0; tope=None; visto=S['visto']; MAX=int(os.environ.get('MAXPAG','40'))
     for url,r in cadena(url):
         if r is None: break
         act=max([tx(e,'updated') for e in r if L(e.tag)=='entry'] or [''])
-        tope=tope or act; last,n=recorre(r,I); pag+=1; print(pag,last,n,len(I),flush=True)
+        tope=tope or act; last,n=recorre(r,I,A); pag+=1; print(pag,last,n,len(I),flush=True)
         if (last or '9')<visto: S['visto']=tope; S['ok']=D.datetime.now().isoformat(timespec='minutes'); break
         if pag>=MAX: break
     if S['visto']!=tope or not tope: print('AVISO no se ha llegado a',visto)
     hoy=D.date.today(); v=str(hoy-D.timedelta(1)); a=str(hoy-D.timedelta(60))
     S['items']={k:x for k,x in I.items() if (x['estado'] in('PUB','PRE') and (x['limite'] or '9')>=v) or x['act'][:10]>=a}
-    guarda(S); print('FIN',pag,len(S['items'])); sys.exit(0 if S['visto']==tope else 2)
+    guardaA(A); guarda(S); print('FIN',pag,len(S['items'])); sys.exit(0 if S['visto']==tope else 2)
