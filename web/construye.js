@@ -27,6 +27,7 @@ const app = () => { let s = lee(path.join(A, "index.html"));
     ["-//iLicitacion Go//ES", "-//" + C.nombre + "//ES"], ["i<b>licitación</b> go", cab], ["iLicitación Go", C.nombre],
     ['<button class="b" id="act-b" hidden>Actualizar ahora</button>', '<button id="act-b" style="display:none" hidden></button><a class="b" style="text-decoration:none" href="/cuenta/">Mi cuenta</a>'],
     ["Contratos adjudicados del ámbito de Irontec cuyo plazo", "Contratos adjudicados cuyo plazo"], ['<option value="mio">Contratos de Irontec</option>', ""],
+    ['<option value="norte">Norte</option>', ""], ['<option value="cli">Organismos ya clientes</option>', ""], ['["propias", "zonas", "certs", "factura", "nueva", "sola"]', '["propias", "zonas", "certs", "factura", "nueva", "sola", "lineas", "min", "ute", "max"]'],
     ["Quién gana contratos parecidos a los de Irontec.", "Quién gana contratos de tu ámbito."],
     ["según lo que vende Irontec", "según lo que vende tu empresa"], [" Para traer anuncios nuevos está «Actualizar ahora».", ""],
     ["<li>ENS categoría Alta, ISO 27001 e ISO 20000-1: figuran en la web de Irontec. Confirma vigencia y alcance antes de ofertar.</li><li>ISO 9001, ISO 14001 y clasificación empresarial: no figuran en la web, por confirmar.</li>", "<li>ENS, ISO 27001, ISO 20000-1, ISO 9001, ISO 14001 y clasificación empresarial. La ficha avisa si el anuncio los pide; comprueba si los tienes en vigor.</li>"],
