@@ -24,3 +24,15 @@ test("las respuestas del registro cambian la puntuación", { skip: !fs.existsSyn
   A.equal(total({ propias: [], zonas: [], certs: undefined, factura: 0, nueva: false, sola: false }), base, "sin respuestas nada cambia");
   for (const c of [{ propias: ["mantenimiento"] }, { zonas: ["Galicia"] }, { factura: 300000 }, { nueva: true }]) A.notEqual(total(c), base, JSON.stringify(c));
 });
+
+test("la subida diaria envía los cuatro ficheros, reintenta y no sube datos vacíos", async () => {
+  const { prepara, sube, FICHEROS } = require("../web/sube.js"), os = require("node:os"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "sube-"));
+  try {
+    for (const f of FICHEROS) fs.writeFileSync(path.join(dir, f), '[{"a":1}]');
+    const vistos = []; let fallos = 1;
+    const almacen = { upload: async (f, b, o) => { if (fallos-- > 0) return { error: { message: "corte" } }; vistos.push(f); A.ok(o.upsert); return { error: null }; } };
+    A.equal(await sube(almacen, prepara(dir)), 4); A.deepEqual(vistos, FICHEROS);
+    await A.rejects(sube({ upload: async () => ({ error: { message: "sin permiso" } }) }, prepara(dir)), /sin permiso/);
+    fs.writeFileSync(path.join(dir, "licitaciones.json"), "[]"); A.throws(() => prepara(dir), /vacío/);
+  } finally { fs.rmSync(dir, { recursive: true }); }
+});

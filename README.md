@@ -137,6 +137,7 @@ cd web && npm ci && npm run build
 
 - **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
 - **Supabase**: ejecuta `supabase/migrations/`, sube los cuatro archivos que genera `node web/datos.js` al almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
+- **Datos diarios**: si el ordenador que ejecuta `carga/actualiza.py` tiene la clave secreta de Supabase en la variable `LICIRADAR_CLAVE`, la carga termina subiendo los cuatro archivos con `web/sube.js`. El resumen final lo dice en `web`: `subida`, `fallo` o `sin clave`.
 - **Secretos de las funciones**, solo en Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITIO` y, si se activa Stripe Tax, `STRIPE_IMPUESTOS=1`.
 - **Stripe**: un precio mensual con la clave de búsqueda `equipo_mensual` y un webhook con los eventos `customer.subscription.*`.
 - **Prueba gratuita**: 5 días desde que se crea la empresa, sin tarjeta. La controla la base de datos.
