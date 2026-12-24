@@ -8,17 +8,18 @@
   zo.insertAdjacentHTML("beforeend", P.CCAA.map(c => `<option>${c}</option>`).join(""));
 
   // ---------- mapa ----------
-  const C = [359, 272], TONO = [[25, 211, 197], [90, 140, 255], [255, 111, 145], [255, 178, 122]], tono = t => { t = Math.min(.999, Math.max(0, t)) * 3; const i = t | 0, r = t - i; return TONO[i].map((c, j) => Math.round(c + (TONO[i + 1][j] - c) * r)).join(); };
+  const C = [359, 272], TONO = [[47, 200, 186], [111, 155, 255], [255, 138, 168], [255, 176, 118]], tono = t => { t = Math.min(.999, Math.max(0, t)) * 3; const i = t | 0, r = t - i; return TONO[i].map((c, j) => Math.round(c + (TONO[i + 1][j] - c) * r)).join(); };
   const X = [], IDX = {}; for (const c in PT) { IDX[c] = X.length; for (let i = 0; i < PT[c].length; i += 2) { const x = PT[c][i], y = PT[c][i + 1]; X.push({ x, y, c, a: (Math.atan2(x - C[0], C[1] - y) + 2 * Math.PI) % (2 * Math.PI), rgb: tono(x / 1000 + y / 2600), r: 0, d: 0, h: 0, o: 1, p: 1, q: 1 }); } }
   // El lienzo deja sitio alrededor de España para que el barrido quepa entero.
+  const osc = matchMedia("(prefers-color-scheme:dark)"); osc.addEventListener("change", () => raf || dibuja(null));
   const IZQ = 60, ARR = 130, AN = 940, AL = 910, R = 400, g = cv.getContext("2d"); let t0 = 0, raf = 0, sobre = "", esc = 1;
   function dibuja(fr) {
-    g.setTransform(esc, 0, 0, esc, IZQ * esc, ARR * esc); g.clearRect(-IZQ, -ARR, AN, AL); g.lineWidth = 1; g.strokeStyle = "rgba(150,185,235,.13)";
+    g.setTransform(esc, 0, 0, esc, IZQ * esc, ARR * esc); g.clearRect(-IZQ, -ARR, AN, AL); g.lineWidth = 1; g.strokeStyle = osc.matches ? "rgba(150,185,235,.13)" : "rgba(80,130,210,.18)";
     for (const r of [100, 200, 300, R]) { g.beginPath(); g.arc(C[0], C[1], r, 0, 7); g.stroke(); }
     if (fr != null && fr < 2 * Math.PI) { const a = fr - Math.PI / 2, w = g.createConicGradient ? g.createConicGradient(a - .7, C[0], C[1]) : null; if (w) { w.addColorStop(0, "rgba(60,150,255,0)"); w.addColorStop(.7 / 6.2832, "rgba(60,150,255,.3)"); w.addColorStop(.7 / 6.2832 + .0005, "rgba(60,150,255,0)"); g.fillStyle = w; g.beginPath(); g.arc(C[0], C[1], R, 0, 7); g.fill(); }
-      g.strokeStyle = "rgba(140,205,255,.85)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(C[0], C[1]); g.lineTo(C[0] + Math.cos(a) * R, C[1] + Math.sin(a) * R); g.stroke(); }
+      g.strokeStyle = osc.matches ? "rgba(140,205,255,.85)" : "rgba(60,120,235,.7)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(C[0], C[1]); g.lineTo(C[0] + Math.cos(a) * R, C[1] + Math.sin(a) * R); g.stroke(); }
     for (const p of X) { const v = fr == null ? 1 : Math.min(1, Math.max(0, (fr - p.a) / .45)), s = 1 - (1 - v) ** 3; p.r = p.d + (p.h - p.d) * s; p.o = p.p + (p.q - p.p) * s; const luz = v > 0 && v < 1 ? 1 - v : 0, m = sobre === p.c ? 1.25 : 1;
-      g.beginPath(); g.arc(p.x, p.y, Math.max(1.3, p.r) * m + luz * 1.2, 0, 7); g.fillStyle = p.r < 1.35 && !luz ? "rgba(140,170,215,.32)" : `rgba(${p.rgb},${p.o})`; g.fill(); }
+      g.beginPath(); g.arc(p.x, p.y, Math.max(1.3, p.r) * m + luz * 1.2, 0, 7); g.fillStyle = p.r < 1.35 && !luz ? osc.matches ? "rgba(140,170,215,.32)" : "rgba(95,130,185,.34)" : `rgba(${p.rgb},${p.o})`; g.fill(); }
   }
   const DUR = 1500; const paso = t => { const fr = (t - t0) / DUR * 2 * Math.PI; if (fr >= 2 * Math.PI + .46) { raf = 0; dibuja(null); return; } dibuja(fr); raf = requestAnimationFrame(paso); };
   function barre() { const mx = Math.max(1, ...Object.entries(Z).filter(([c]) => c !== "Estatal").map(x => x[1])); for (const p of X) { const n = Z[p.c] || 0; p.d = p.r; p.p = p.o; p.h = n ? 1.7 + 4 * Math.sqrt(n / mx) : 0; p.q = zo.value && zo.value !== p.c ? .22 : 1; if (n && !PT[p.c][2]) p.h = Math.max(p.h, 3); }

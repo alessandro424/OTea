@@ -1,10 +1,10 @@
 <!-- {{nombre}}: licitaciones públicas para tu empresa | Escribe a qué se dedica tu empresa y mira cuántos contratos públicos admiten ofertas en toda España. Obras, limpieza, sanidad, transporte, formación, tecnología y más. 5 días gratis. -->
 {{cabecera}}
 <main>
-<div class="hero"><div class="an"><div class="hiz"><h1>¿Qué contratos públicos puede ganar tu empresa?</h1>
-<form id="ini"><label for="act">¿A qué se dedica?</label><div class="bus"><input id="act" role="combobox" aria-expanded="false" aria-controls="lis" aria-autocomplete="list" autocomplete="off" placeholder="Limpieza, reformas, catering…" maxlength="59"><ul id="lis" role="listbox" aria-label="Actividades" hidden></ul></div>
+<div class="hero"><div class="an"><div class="hiz"><h1>La Administración compra lo&nbsp;que tú&nbsp;vendes</h1><p class="ent">Dinos a qué te dedicas y mira en el mapa qué contratos públicos admiten ofertas ahora. Después te ordenamos los que mejor encajan con tu empresa.</p>
+<form id="ini"><div class="par"><div><label for="act">¿A qué se dedica tu empresa?</label><div class="bus"><input id="act" role="combobox" aria-expanded="false" aria-controls="lis" aria-autocomplete="list" autocomplete="off" placeholder="Limpieza, reformas, catering…" maxlength="59"><ul id="lis" role="listbox" aria-label="Actividades" hidden></ul></div></div><label class="zon">¿Dónde trabajas?<select id="zo"><option value="">En toda España</option></select></label></div>
 <div class="chs" role="group" aria-label="Actividades habituales"><button type="button" class="chi" data-k="limp" aria-pressed="false">Limpieza</button><button type="button" class="chi" data-k="obra" aria-pressed="false">Reformas</button><button type="button" class="chi" data-k="cate" aria-pressed="false">Comedores</button><button type="button" class="chi" data-k="tran" aria-pressed="false">Autobuses</button><button type="button" class="chi" data-k="form" aria-pressed="false">Formación</button><button type="button" class="chi" data-k="soft" aria-pressed="false">Software</button></div>
-<label class="zon">¿Dónde trabajas?<select id="zo"><option value="">En toda España</option></select></label><p class="viv" id="viv" aria-live="polite"><b>{{abiertos}}</b> contratos públicos admitían ofertas el {{dia}}.</p><p class="mal" id="er" role="alert"></p>
+<p class="viv" id="viv" aria-live="polite"><b>{{abiertos}}</b> contratos públicos admitían ofertas el {{dia}}.</p><p class="mal" id="er" role="alert"></p>
 <div class="bot"><button class="b p">Buscar contratos para mi empresa</button><span class="peq">5 días de prueba. Sin tarjeta.</span></div></form></div>
 <div class="rad"><canvas id="rad" aria-hidden="true"></canvas><span id="eti" hidden></span></div></div></div>
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="obras-y-mantenimiento" viewBox="0 0 24 24"><path d="M3 17.5h18M5 17.5V15a7 7 0 0 1 14 0v2.5M9.8 12V5.5h4.4V12"/></symbol>
+<symbol id="limpieza-y-medio-ambiente" viewBox="0 0 24 24"><path d="M7.5 17C3.5 9.5 10 4 20 4c.5 10-4.5 16-12.5 13ZM4 21c1.5-5 5-8.5 10-11"/></symbol>
+<symbol id="salud" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.5 2.1C20.5 15.5 12 20.5 12 20.5ZM12 9.8v5M9.5 12.3h5"/></symbol>
+<symbol id="educacion-y-servicios-sociales" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5ZM6 11.2V16c2.5 2.3 9.5 2.3 12 0v-4.8M22 9v6"/></symbol>
+<symbol id="alimentacion-y-hosteleria" viewBox="0 0 24 24"><path d="M7 3v18M3.8 3v5a3.2 3.2 0 0 0 6.4 0V3M17.5 21V3c-3 1.2-4 5.5-4 10h4"/></symbol>
+<symbol id="transporte-y-vehiculos" viewBox="0 0 24 24"><path d="M5.3 17H2.5V6H14v11H9.7M14 10h4l3.5 3.5V17h-2.3M14 17h.8"/><circle cx="7.5" cy="17.5" r="2.2"/><circle cx="17" cy="17.5" r="2.2"/></symbol>
+<symbol id="ingenieria-y-consultoria" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2.2"/><path d="M12 4.8V2.5M11 9 6 21M13 9l5 12M7.7 16.3c2.8 1.5 5.8 1.5 8.6 0"/></symbol>
+<symbol id="tecnologia" viewBox="0 0 24 24"><path d="M3.5 4.5h17v11.5h-17ZM8.5 20h7M12 16v4M10 8l-2.2 2.2L10 12.4M14 8l2.2 2.2L14 12.4"/></symbol>
+<symbol id="comunicacion-cultura-y-deporte" viewBox="0 0 24 24"><path d="M3.5 9.5v5H7l9 4v-13l-9 4ZM19 9a4.5 4.5 0 0 1 0 6M7.5 14.7 8.6 20h2.8l-.9-3.9"/></symbol>
+<symbol id="seguridad-y-emergencias" viewBox="0 0 24 24"><path d="M12 3l8 2.8v5.7c0 5-3.5 8-8 9.5-4.5-1.5-8-4.5-8-9.5V5.8ZM8.8 12l2.3 2.3 4.2-4.4"/></symbol>
+<symbol id="suministros" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9ZM3.5 7.5 12 12l8.5-4.5M12 12v9M7.7 5.3l8.5 4.5"/></symbol>
+<symbol id="seguros-finanzas-e-inmuebles" viewBox="0 0 24 24"><path d="M3 13a9 9 0 0 1 18 0ZM12 13v5.8a2.2 2.2 0 0 0 4.4 0M12 4V2.5"/></symbol>
+</svg>
