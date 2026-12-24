@@ -69,7 +69,9 @@
   const opE = (e, quita) => ETAPAS.map(o => `<option${o === e ? " selected" : ""}>${o}</option>`).join("") + (quita ? `<option value="">Quitar del pipeline</option>` : "");
   const persona = n => (n || "").trim().split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
 
-  function tarjeta(i, s) {
+  // Una tarjeta con datos incompletos no puede dejar en blanco el tablero.
+  const tarjeta = (i, s) => { try { return carta(i, { ...s, t: s.t || "Contrato sin título", o: s.o || "" }); } catch (x) { console.error(x); return `<li class="tj"><a href="${A.esc(enlace(i))}">${A.esc(s.t || "Contrato sin título")}</a></li>`; } };
+  function carta(i, s) {
     const e = A.esc, [q, m] = queda(s), T = s.tareas || [], h = T.filter(t => t.h).length, p = primera(T), tarde = p && p.f && p.f < hoy(), v = (F[i] || {}).decision;
     return `<li class="tj" draggable="true" data-i="${e(i)}"><a href="${e(enlace(i))}" draggable="false">${e(s.t)}</a><p class="meta">${e(s.o)}</p>
       <p class="tjd"><strong>${s.imp == null ? "Sin importe" : e(A.eur(s.imp))}</strong><span class="${m}">${e(q)}</span></p>

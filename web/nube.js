@@ -6,7 +6,7 @@
   const empresa = async () => { const { data, error } = await sb.from("empresas").select("id,nombre,prueba_hasta,estado,periodo_fin,cancela").limit(1).maybeSingle(); if (error) throw error; return data; };
   const activa = e => !!e && (["active", "trialing", "past_due"].includes(e.estado) || new Date(e.prueba_hasta) > new Date());
   // Deja pasar a la aplicación solo con sesión, empresa y prueba o suscripción en vigor.
-  let paso; const entra = () => paso ??= (async () => { if (!await sesion()) return va("/acceso/"); const e = await empresa(); if (!e) return va("/alta/"); if (!activa(e)) return va("/cuenta/"); return e; })();
+  let paso; const entra = () => paso ??= (async () => { if (!await sesion()) return va("/acceso/"); const e = await empresa(); if (!e) return va("/alta/"); if (!activa(e)) return va("/cuenta/"); return e; })().catch(e => { paso = null; throw e; });
   const datos = async f => { await entra(); const { data, error } = await sb.storage.from("datos").download(f); if (error) throw error;
     // Los ficheros se suben comprimidos: se reconocen por sus dos primeros bytes.
     const b = new Uint8Array(await data.slice(0, 2).arrayBuffer()); return JSON.parse(await (b[0] === 31 && b[1] === 139 ? new Response(data.stream().pipeThrough(new DecompressionStream("gzip"))) : data).text()); };
