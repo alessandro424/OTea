@@ -48,17 +48,7 @@ E['placsp']='' if all(os.path.exists(f'fondo_{f}.json.hecho') for f in('643','10
 json.dump(E,open('estado.json','w',encoding='utf-8'),ensure_ascii=False)
 if not any(R): fin(False,motivo='No ha respondido ninguna fuente')
 nod=lambda f,*a:['node',os.path.join(AQ,f),*a]; sale=''
-LP=os.path.join(APP,'licitaciones.json'); antes=len(J(LP)) if os.path.exists(LP) else 0
-os.makedirs('salida',exist_ok=True)
-for c,s in((py('norm.py'),300),(nod('sel.js'),120),(py('intel.py'),1500),(nod('venc.js'),120),(nod('build.js','salida'),120)):
-    k,o=corre(c,s)
-    if k: fin(False,motivo='Falló '+os.path.basename(c[1])+': '+o[-200:])
-res=json.loads(o.splitlines()[-1])
-F=['licitaciones.json','competencia.json','vencimientos.json','meta.json']
-for f in F: J('salida/'+f)
-if res['licitaciones']<antes*.5: fin(False,motivo=f"Solo {res['licitaciones']} licitaciones frente a {antes}: no se sube",**res)
-for f in F: os.replace('salida/'+f,os.path.join(APP,f))
-# La web pública solo se actualiza desde GitHub Actions. En un ordenador, la carga termina aquí.
+# La web pública va primero y no depende de lo que viene después. Solo se sube desde GitHub Actions. En un ordenador, la carga termina aquí.
 web='no'; amp={}
 k,o=corre(py('norm.py','amplio'),300)
 if k==0: k,o=corre(nod('amplio.js',os.path.join('..','web','salida')+'.nuevo'),300)
@@ -70,4 +60,16 @@ if k==0:
     else: k=1; print('Web: solo',amp['licitaciones'],'frente a',a)
 if k: web='fallo'
 if not k and ENV.get('ACTIONS_ID_TOKEN_REQUEST_URL') and '--ensayo' not in sys.argv: web='subida' if corre(['node',os.path.join(AQ,'..','web','sube.js')],300)[0]==0 else 'fallo'
+LP=os.path.join(APP,'licitaciones.json'); antes=len(J(LP)) if os.path.exists(LP) else 0
+os.makedirs('salida',exist_ok=True)
+for c,s in((py('norm.py'),300),(nod('sel.js'),120),(py('intel.py'),900),(nod('venc.js'),120),(nod('build.js','salida'),120)):
+    n=os.path.basename(c[1])
+    if n=='intel.py' and not li: print('Licit no responde: se conserva la competencia de la última carga'); continue
+    k,o=corre(c,s)
+    if k and n!='intel.py': fin(False,web=web,web_datos=amp,motivo='Falló '+n+': '+o[-200:])
+res=json.loads(o.splitlines()[-1])
+F=['licitaciones.json','competencia.json','vencimientos.json','meta.json']
+for f in F: J('salida/'+f)
+if res['licitaciones']<antes*.5: fin(False,motivo=f"Solo {res['licitaciones']} licitaciones frente a {antes}: no se sube",web=web,**res)
+for f in F: os.replace('salida/'+f,os.path.join(APP,f))
 fin(True,web=web,web_datos=amp,hora=HOY+' '+HORA,sin_respuesta=[n for n,r in zip(['TED','Euskadi','PLACSP Estado','PLACSP autonómicas','Licit'],R) if not r],**res)

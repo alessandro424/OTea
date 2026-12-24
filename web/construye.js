@@ -22,7 +22,7 @@ const motor = () => lee(path.join(__dirname, "sectores.js")).replace(/^/, () => 
 const cab = C.marca[0] + "<b>" + C.marca[1] + "</b>";
 const app = () => { let s = lee(path.join(A, "index.html"));
   s = s.replace(/<meta name="claude:search"[^>]*>\n/, '<meta name="robots" content="noindex">\n').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/, '<link rel="stylesheet" href="/letra.css"><link rel="icon" href="/marca.svg">');
-  s = s.replace(/<a href="#alertas"[^>]*>Alertas<\/a>/, "").replace(/<a href="#mcp"[^>]*>MCP<\/a>/, "").replace(/<section id="v-mcp" hidden>[\s\S]*?<\/section>\n\n(?=<section id="v-criterios")/, '<section id="v-mcp" hidden></section>\n\n').replace(/const PERFIL = `[^`]*`;/, 'const PERFIL = "";').replace(/const TAREAS = \{\n[\s\S]*?\n(?=function rico)/, "const TAREAS = {};\n");
+  s = s.replace(/<a href="#alertas"[^>]*>Alertas<\/a>/, "").replace(/<a href="#mcp"[^>]*>MCP<\/a>/, "").replace(/<section id="v-mcp" hidden>[\s\S]*?<\/section>\n\n(?=<section id="v-criterios")/, '<section id="v-mcp" hidden></section>\n\n').replace(/const PERFIL = `[^`]*`;/, 'const PERFIL = "";').replace(/const TAREAS = \{\n[\s\S]*?\n(?=function rico)/, "const TAREAS = {};\n").replace("D.scrollTop = 0; pintaSeg(true); pintaIA();", "D.scrollTop = 0; pintaSeg(true); pintaIA(); window.PLIEGO(l, { esc, eur, cfg });");
   s = s.replace(/const FUEN = \[[\s\S]*?\]\];\n/, () => "const FUEN = " + JSON.stringify([
     ["PLACSP", "Los anuncios de todos los sectores publicados en la Plataforma de Contratación del Sector Público, que reúne al Estado, ayuntamientos y plataformas autonómicas. No entran los contratos menores."],
     ["TED", "Todos los contratos de compradores españoles con el plazo abierto en el diario oficial europeo."],
@@ -36,7 +36,7 @@ const app = () => { let s = lee(path.join(A, "index.html"));
     ["-//iLicitacion Go//ES", "-//" + C.nombre + "//ES"], ["i<b>licitación</b> go", cab], ["iLicitación Go", C.nombre],
     ['<button class="b" id="act-b" hidden>Actualizar ahora</button>', '<button id="act-b" style="display:none" hidden></button><a class="b" style="text-decoration:none" href="/cuenta/">Mi cuenta</a>'],
     ["Contratos adjudicados del ámbito de Irontec cuyo plazo", "Contratos adjudicados cuyo plazo"], ['<option value="mio">Contratos de Irontec</option>', ""],
-    ['<option value="norte">Norte</option>', ""], ['<option value="cli">Organismos ya clientes</option>', ""], ['["propias", "zonas", "certs", "factura", "nueva", "sola"]', '["propias", "zonas", "certs", "factura", "nueva", "sola", "lineas", "min", "ute", "max"]'],
+    ['<option value="norte">Norte</option>', ""], ['<option value="cli">Organismos ya clientes</option>', ""], ['["propias", "zonas", "certs", "factura", "nueva", "sola"]', '["propias", "zonas", "certs", "factura", "nueva", "sola", "lineas", "min", "ute", "max", "desc"]'],
     ["Quién gana contratos parecidos a los de Irontec. Solo cuenta los de organismos con licitación abierta y los que vencen pronto: sirve para comparar, no es la cuota total de cada empresa.", "Quién ha ganado contratos de tus actividades en los últimos meses, según los anuncios oficiales. Sirve para comparar: no es la cuota total de cada empresa."],
     ["según lo que vende Irontec", "según lo que vende tu empresa"], [" Para traer anuncios nuevos está «Actualizar ahora».", ""],
     ["<li>ENS categoría Alta, ISO 27001 e ISO 20000-1: figuran en la web de Irontec. Confirma vigencia y alcance antes de ofertar.</li><li>ISO 9001, ISO 14001 y clasificación empresarial: no figuran en la web, por confirmar.</li>", "<li>ISO 9001, ISO 14001, ISO 45001, ENS, ISO 27001, ISO 20000-1 y clasificación empresarial. La ficha avisa si el anuncio los pide; comprueba si los tienes en vigor.</li>"],
@@ -47,7 +47,7 @@ const app = () => { let s = lee(path.join(A, "index.html"));
     ['<label class="ck"><input type="checkbox" id="c-norte">', '<label class="ck" hidden style="display:none"><input type="checkbox" id="c-norte">'],
     ["Pide permiso de colaborador a quien te compartió la página.", "Revisa en Mi cuenta si la suscripción sigue activa."],
     ["fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); })", "window.NUBE.datos(f)"],
-    ['<script src="motor.js"></script>', '<script src="/supabase.js"></script><script src="/config.js"></script><script src="/nube.js"></script><script src="/app/puente.js"></script><script src="/motor.js"></script>'], ['<script src="mapa.js"></script>', '<script src="/app/mapa.js"></script>'],
+    ['<script src="motor.js"></script>', '<script src="/supabase.js"></script><script src="/config.js"></script><script src="/nube.js"></script><script src="/app/puente.js"></script><script src="/app/pliego.js"></script><script src="/motor.js"></script>'], ['<section class="bl" id="seg-f">', '<section class="bl" id="pl-s" hidden></section>\n  <section class="bl" id="seg-f">'], ['<script src="mapa.js"></script>', '<script src="/app/mapa.js"></script>'],
     ['  $("c-cal").textContent = meta.calibra;', '  $("c-cal").textContent = "Todavía no hay resultados tuyos con los que medirlo. Marca lo que ganas y pierdes en Cartera.";']
   ], "index.html"); };
 
@@ -76,7 +76,7 @@ for (const k in TIPOS) { const T = TIPOS[k]; pon(k + "/index.html", pag({ ruta: 
 const HOY = ARTS.guias.concat(ARTS.noticias).map(a => a.f).sort().at(-1), URLS = [["", HOY], ["guias/", HOY], ["noticias/", ARTS.noticias[0].f], ...ARTS.guias.concat(ARTS.noticias).map(a => [`${a.k}/${a.slug}/`, a.f])];
 pon("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${URLS.map(([u, f]) => `<url><loc>${C.sitio}/${u}</loc><lastmod>${f}</lastmod></url>`).join("")}</urlset>\n`);
 pon("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${C.sitio}/sitemap.xml\n`);
-for (const n of ["estilo.css", "nube.js", "perfil.js", "alta.js"]) pon(n, lee(path.join(__dirname, n))); pon("app/puente.js", lee(path.join(__dirname, "puente.js")));
+for (const n of ["estilo.css", "nube.js", "perfil.js", "alta.js"]) pon(n, lee(path.join(__dirname, n))); for (const n of ["puente.js", "pliego.js"]) pon("app/" + n, lee(path.join(__dirname, n)));
 pon("config.js", "window.CONFIG = " + JSON.stringify({ url: C.supabase, clave: C.clave, sitio: C.sitio }) + ";\n");
 pon("marca.svg", lee(path.join(A, "..", "marca", "logo.svg")).replace("iLicitación Go", C.nombre));
 const N = path.join(__dirname, "node_modules"), F = path.join(N, "@fontsource-variable/hanken-grotesk/files");

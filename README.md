@@ -138,6 +138,7 @@ cd web && npm ci && npm run build
 - **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
 - **Supabase**: ejecuta `supabase/migrations/`, lanza la carga diaria para llenar el almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
 - **Datos diarios**: `.github/workflows/datos.yml` descarga, puntúa y sube los datos cada mañana desde GitHub, sin ningún ordenador encendido. No necesita claves: GitHub firma quién es y la función `carga` de Supabase le da enlaces temporales solo para esos ficheros. Si cambias de repositorio, actualiza su número en esa función. `web/sube.js` sube los cuatro archivos y `web/estado.js` guarda el histórico en el almacén privado `estado`. También se puede lanzar a mano desde Actions.
+- **Asistente con IA**: la función `asistente` lee la web de la empresa en el registro, elige contratos y resume pliegos con DeepSeek. Se enciende al poner el secreto `DEEPSEEK_API_KEY`; sin él, la web no enseña esas opciones. Los topes de uso están en `TOPE`, al principio de la función.
 - **Secretos de las funciones**, solo en Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITIO` y, si se activa Stripe Tax, `STRIPE_IMPUESTOS=1`.
 - **Stripe**: un precio mensual con la clave de búsqueda `equipo_mensual` y un webhook con los eventos `customer.subscription.*`.
 - **Prueba gratuita**: 5 días desde que se crea la empresa, sin tarjeta. La controla la base de datos.

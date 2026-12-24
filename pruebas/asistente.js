@@ -1,0 +1,64 @@
+// El asistente se prueba entero con servicios simulados: ni clave real ni red.
+const { test } = require("node:test"), A = require("node:assert"), fs = require("fs"), path = require("path"), os = require("node:os"), vm = require("node:vm"), { pathToFileURL } = require("node:url");
+const F = path.join(__dirname, "../supabase/functions/asistente/index.ts"), SRC = fs.readFileSync(F, "utf8"), sabe = { skip: !process.features.typescript };
+async function monta(o = {}) {
+  const e = { usos: {}, res: {}, pet: [], docs: {}, emp: { id: "e1", prueba_hasta: new Date(Date.now() + 1e7).toISOString(), estado: "prueba" }, D: [], resp: [], webs: {}, clave: "sk-prueba", ...o };
+  const q = (t, f = {}) => ({ select: () => q(t, f), eq: (k, v) => q(t, { ...f, [k]: v }), match: m => q(t, { ...f, ...m }), maybeSingle: async () => ({ data: t === "miembros" ? e.emp && { empresas: e.emp } : t === "docs" ? e.docs[f.col + "/" + f.id] && { data: e.docs[f.col + "/" + f.id] } : e.res[f.id] || null }),
+    update: x => ({ eq: async (_, id) => { Object.assign(e.res[id], JSON.parse(JSON.stringify(x))); return {}; } }) });
+  const sb = { auth: { getUser: async t => ({ data: { user: t === "bueno" ? { id: "u1" } : null } }) }, from: t => q(t), storage: { from: () => ({ download: async () => ({ data: new Blob([JSON.stringify(e.D)]) }) }) },
+    rpc: async (n, a) => { if (n === "gasta_ia") { const v = e.usos[a.p_quien] || 0; if (v >= a.p_dia) return { data: false }; e.usos[a.p_quien] = v + 1; return { data: true }; }
+      const r = e.res[a.p_id] ??= { huella: a.p_huella, archivos: {}, data: null, desde: null }; if (r.huella !== a.p_huella) Object.assign(r, { huella: a.p_huella, archivos: {}, data: null, desde: null }); if (r.data) return { data: { data: r.data } }; if (r.desde) return { data: { ocupado: true } }; r.desde = 1; return { data: { archivos: { ...r.archivos } } }; } };
+  let serv; const dir = fs.mkdtempSync(path.join(os.tmpdir(), "asis-")), f = path.join(dir, "i.mts"); globalThis.__sb = sb;
+  fs.writeFileSync(f, SRC.replace(/^import .*supabase-js.*$/m, "const createClient = () => (globalThis as any).__sb;").replace("constructor(m: string, public status = 400) { super(m); }", "status: number; constructor(m: string, status = 400) { super(m); this.status = status; }"));
+  globalThis.Deno = { env: { get: k => ({ DEEPSEEK_API_KEY: e.clave, SITIO: "https://sitio.test", SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "y" })[k] }, serve: h => { serv = h; }, resolveDns: async h => [e.ips?.[h] || "93.184.216.34"] };
+  globalThis.fetch = async (u, i = {}) => { u = String(u); e.pet.push([u, i]);
+    if (u.startsWith("https://api.deepseek.com")) { A.equal(i.headers.Authorization, "Bearer " + e.clave); if (u.endsWith("/files")) { A.equal([...i.body.keys()][0], "purpose"); return e.subida ? e.subida() : Response.json({ id: "file-" + e.pet.length }); } const x = e.resp.shift(); return x instanceof Response ? x : Response.json({ choices: [{ message: { content: typeof x === "string" ? x : JSON.stringify(x) } }] }); }
+    const w = e.webs[u]; return w == null ? new Response("no", { status: 404 }) : typeof w === "string" ? new Response(w, { headers: { "content-type": "text/html; charset=utf-8" } }) : w(); };
+  console.error = () => { }; await import(pathToFileURL(f)); fs.rmSync(dir, { recursive: true });
+  const di = async (cuerpo, t = "bueno") => { const r = await serv(new Request("https://f.test", { method: "POST", headers: { Authorization: "Bearer " + t }, body: JSON.stringify(cuerpo) })); return [r.status, await r.json()]; };
+  return { e, di, lee: async () => (await serv(new Request("https://f.test"))).json() };
+}
+const mensaje = e => JSON.parse(e.pet.filter(p => p[0].endsWith("/chat/completions")).at(-1)[1].body);
+const WEB = `<html><head><title>Cocinas Sur</title><script>secreto()</script></head><body><a href="/servicios">Servicios</a><a href="https://otra.com/servicios">x</a><p>${"Servimos comedores escolares y catering en Sevilla. ".repeat(8)} hola@cocinas.es 954 12 34 56 +34 600 123 456</p></body></html>`;
+
+test("asistente: conoce las mismas actividades que la web", () => {
+  const f = path.join(__dirname, "../web/dist/motor.js"); if (!fs.existsSync(f)) return;
+  const c = { localStorage: { getItem() { } } }; c.window = c; vm.createContext(c); vm.runInContext(fs.readFileSync(f, "utf8"), c);
+  A.deepEqual(JSON.parse(SRC.match(/^const ACT: .*? = (\{.*\});$/m)[1]), JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(c.MOTOR.LINEAS).map(([k, x]) => [k, `${x.n} (${x.d})`])))));
+  A.ok(!/sk-[a-z0-9]{20}/.test(SRC), "sin claves en el código");
+});
+test("asistente: sin clave está apagado, y sin sesión o sin prueba no responde", sabe, async () => {
+  let m = await monta({ clave: "" }); A.deepEqual(await m.lee(), { activo: false }); A.equal((await m.di({ accion: "elige", ids: ["1"] }))[0], 503);
+  m = await monta({ emp: { id: "e1", prueba_hasta: "2020-01-01", estado: "prueba" } }); A.deepEqual(await m.lee(), { activo: true });
+  A.equal((await m.di({ accion: "elige" }, "malo"))[0], 401); A.equal((await m.di({ accion: "pliego", id: "a" }))[0], 403); A.equal(m.e.pet.length, 0);
+});
+test("asistente: lee la web, valida lo que responde la IA y no envía datos de contacto", sabe, async () => {
+  const { e, di } = await monta({ emp: null, webs: { "https://cocinas.es/": WEB, "https://cocinas.es/servicios": WEB }, resp: [{ resumen: "Catering", lineas: ["cate", "inventada", "cate"], palabras: ["comedor escolar", "Comedor escolar", "x"], zonas: ["Andalucía", "Marte"], certs: ["ISO 9001", "ISO 1"] }] });
+  A.deepEqual(await di({ accion: "empresa", web: "cocinas.es" }), [200, { resumen: "Catering", lineas: ["cate"], palabras: ["comedor escolar"], zonas: ["Andalucía"], certs: ["ISO 9001"] }]);
+  const t = mensaje(e).messages[1].content; A.ok(/comedores escolares/.test(t) && !/@|600 123|954 12|secreto/.test(t)); A.ok(!e.pet.some(p => p[0].includes("otra.com"))); A.deepEqual(mensaje(e).thinking, { type: "disabled" });
+});
+test("asistente: no abre direcciones internas y limita los usos", sabe, async () => {
+  const { e, di } = await monta({ ips: { "malo.com": "10.0.0.1" }, webs: { "https://salta.com/": () => new Response(null, { status: 302, headers: { location: "http://169.254.169.254/" } }) } });
+  for (const w of ["localhost", "http://127.0.0.1", "http://[::1]/", "ftp://a.com", "https://a.com:8080", "x.internal", "https://u:p@a.com"]) A.equal((await di({ accion: "empresa", web: w }))[0], 400, w);
+  A.equal(e.pet.length, 0); for (const w of ["malo.com", "salta.com"]) A.equal((await di({ accion: "empresa", web: w }))[0], 400, w); A.ok(!e.pet.some(p => /169\.254|malo/.test(p[0])));
+  for (let i = 0; i < 3; i++) await di({ accion: "empresa", web: "nada.com" }); A.equal((await di({ accion: "empresa", web: "nada.com" }))[0], 429);
+});
+test("asistente: ordena los contratos y no se inventa ninguno", sabe, async () => {
+  const { e, di } = await monta({ D: [{ id: "A", t: "Comedor", imp: 5 }, { id: "B", t: "Dispensador de medicamentos" }], docs: { "config/criterios": { desc: "Catering", lineas: { cate: 1, obra: 0 }, propias: ["menú"] } }, resp: ["", { items: [{ n: 2, v: "no", por: "Es farmacia" }, { n: 1, v: "Sí", por: "Es lo tuyo" }, { n: 9, v: "si" }] }] });
+  A.deepEqual(await di({ accion: "elige", ids: ["A", "B", "Z"] }), [200, { items: [{ id: "A", v: "si", por: "Es lo tuyo" }, { id: "B", v: "no", por: "Es farmacia" }] }]);
+  A.ok(/Restauración/.test(mensaje(e).messages[1].content) && !/Obra/.test(mensaje(e).messages[1].content));
+});
+const PDF = () => new Response(new Uint8Array([0x25, 0x50, 0x44, 0x46, 1]), { headers: { "content-type": "application/pdf" } }), L = { id: "P1", t: "Limpieza", pcap: "https://est.es/a", ppt: "https://est.es/b" }, R = { objeto: "Limpiar", facturacion_minima: "300000", criterios: [{ n: "Precio", pts: 60 }, {}], ojo: ["Subrogación"] };
+test("asistente: resume un pliego una sola vez para todos", sabe, async () => {
+  const { e, di } = await monta({ D: [L], webs: { "https://est.es/a": PDF, "https://est.es/b": PDF }, resp: [R] });
+  A.deepEqual(await di({ accion: "pliego", id: "P1", solo: true }), [200, { listo: null }]);
+  const [s, r] = await di({ accion: "pliego", id: "P1" }); A.equal(s, 200); A.equal(r.listo.facturacion_minima, 300000); A.deepEqual(r.listo.criterios, [{ n: "Precio", pts: 60 }]); A.deepEqual(r.listo.leidos, ["pcap", "ppt"]); A.equal(mensaje(e).messages[1].content.filter(x => x.type === "file").length, 2);
+  const n = e.pet.length; A.equal((await di({ accion: "pliego", id: "P1" }))[1].listo.objeto, "Limpiar"); A.equal((await di({ accion: "pliego", id: "P1", solo: true }))[1].listo.objeto, "Limpiar"); A.equal(e.pet.length, n); A.equal(e.usos["pliego:e1"], 1);
+  A.equal((await di({ accion: "pliego", id: "otro" }))[0], 404);
+});
+test("asistente: si falla un documento usa el otro, y sin saldo no se queda bloqueado", sabe, async () => {
+  let m = await monta({ D: [L], webs: { "https://est.es/a": PDF, "https://est.es/b": "<html>error</html>" }, resp: [R] });
+  A.deepEqual((await m.di({ accion: "pliego", id: "P1" }))[1], { sigue: true }); const r = (await m.di({ accion: "pliego", id: "P1" }))[1].listo; A.deepEqual([r.leidos, r.faltan], [["pcap"], ["ppt"]]); A.equal(m.e.usos["pliego:e1"], 1);
+  let saldo = false; m = await monta({ D: [L], webs: { "https://est.es/a": PDF, "https://est.es/b": PDF }, resp: [R], subida: () => saldo ? Response.json({ id: "f" }) : new Response("{}", { status: 402 }) });
+  A.equal((await m.di({ accion: "pliego", id: "P1" }))[0], 503); saldo = true; A.equal((await m.di({ accion: "pliego", id: "P1" }))[0], 200); A.equal(m.e.usos["pliego:e1"], 1);
+});

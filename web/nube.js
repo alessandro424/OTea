@@ -14,5 +14,9 @@
   const criterios = async () => { try { const e = await entra(), { data } = await sb.from("docs").select("data").match({ empresa_id: e.id, col: "config", id: "criterios" }).maybeSingle(); return data ? data.data : {}; } catch { return {}; } };
   const google = async () => { try { const r = await fetch(C.url + "/auth/v1/settings", { headers: { apikey: C.clave } }); return !!(await r.json()).external.google; } catch { return false; } };
   const pago = async accion => { const { data, error } = await sb.functions.invoke("pago", { body: { accion } }); if (error || !data || !/^https:\/\/(checkout|billing)\.stripe\.com\//.test(data.url || "")) throw error || new Error("sin enlace"); location.href = data.url; };
-  window.NUBE = { sb, va, sesion, empresa, activa, entra, datos, criterios, google, pago };
+  // Asistente con IA. «corte» indica que se perdió la conexión, no que el servidor dijera que no.
+  let hayIA; const iaActiva = () => hayIA ??= (async () => { try { const r = await fetch(C.url + "/functions/v1/asistente", { headers: { apikey: C.clave } }); return r.ok && !!(await r.json()).activo; } catch { return false; } })();
+  const ia = async (accion, d) => { const { data, error } = await sb.functions.invoke("asistente", { body: { accion, ...d } }); if (!error) return data;
+    let m = ""; try { m = (await error.context.json()).error; } catch { } throw Object.assign(new Error(m || "El asistente no responde. Vuelve a intentarlo."), { corte: !m }); };
+  window.NUBE = { iaActiva, ia, sb, va, sesion, empresa, activa, entra, datos, criterios, google, pago };
 })();
