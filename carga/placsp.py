@@ -1,12 +1,14 @@
 # Lee los feeds ATOM oficiales de PLACSP. Uso: placsp.py <643|1044> [fondo AAAA-MM-DD]
 # Normal: solo lo nuevo desde la última vez. Fondo: recorre hacia atrás hasta la fecha; se puede cortar y reanudar.
-import subprocess,sys,re,json,time,urllib.request,xml.etree.ElementTree as ET
+import subprocess,sys,re,json,threading,urllib.request,xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 sys.stdout.reconfigure(encoding='utf-8')
 FEEDS={'643':'https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom',
        '1044':'https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom'}
 feed=sys.argv[1]; fondo=sys.argv[3] if len(sys.argv)>3 else None
 import os,datetime as D
-BASE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','datos')
+BASE=os.environ.get('RADAR_DATOS') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','datos')
+if os.environ.get('RADAR_PLACSP'): FEEDS={k:u.replace('https://contrataciondelestado.es',os.environ['RADAR_PLACSP']) for k,u in FEEDS.items()}
 F=os.path.join(BASE,f'fondo_{feed}.json' if fondo else f'placsp_{feed}.json')
 INI={'643':'2026-12-21T13:44:48','1044':'2026-12-18T21:08:48'}
 CPV=re.compile(r'^(72|48|642|3255|3252|3241|3242|3243|3250|3258|3232|3235|3223|3512|3022|3023|3021|3020|3021|5031|5032|5033|5034|5061|5130|5131|5160|5161|7131|7135|7141|7951|7999|7941|7942|8053|8042|7971|7340|7330|7310|7320|7300)')
@@ -74,12 +76,50 @@ def lee():
     d.setdefault('items',{}); return d
 def guarda(d):
     json.dump(d,open(F+'.tmp','w',encoding='utf-8'),ensure_ascii=False); os.replace(F+'.tmp',F)
+# El servidor limita cada conexión a unos 100 KB/s: se bajan cuatro páginas a la vez y se leen en orden.
+VIVOS=set(); PARA=threading.Event()
+def curl(url,seg):
+    p=subprocess.Popen(['curl','-sSN','--compressed','-A','curl/8','-f','-m',str(seg),url],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL); VIVOS.add(p); return p
 def pagina(url):
     for k in range(6):
+        if PARA.is_set(): return None
+        p=curl(url,600)
         try:
-            raw=subprocess.run(['curl','-sS','--compressed','-A','curl/8','-f','-m','600',url],capture_output=True,check=True).stdout; return ET.fromstring(raw)
-        except Exception as ex: print('reintento',k,str(ex)[-120:],flush=True); time.sleep(5*(k+1))
+            raw=p.communicate()[0]
+            if PARA.is_set(): return None
+            if p.returncode: raise OSError(f'curl {p.returncode}')
+            return ET.fromstring(raw)
+        except Exception as ex: print('reintento',k,str(ex)[-120:],flush=True); PARA.wait(5*(k+1))
+        finally: VIVOS.discard(p)
     return None
+def cabeza(url):
+    # La página siguiente viene al principio del fichero: basta con leer hasta el primer anuncio.
+    p=curl(url,60); b=b''; m=None
+    try:
+        while not m and b'<entry' not in b and len(b)<200000:
+            t=p.stdout.read1(4096)
+            if not t: break
+            b+=t; m=next((x for x in re.findall(rb'<link[^>]*>',b.split(b'<entry')[0]) if b'rel="next"' in x),None)
+    finally: p.kill(); p.stdout.close(); p.wait(); VIVOS.discard(p)
+    h=re.search(rb'href="([^"]+)"',m or b'')
+    return h[1].decode().replace('&amp;','&') if h else None
+def cadena(url,w=4):
+    ex=ThreadPoolExecutor(w); cola=[]
+    try:
+        while url or cola:
+            while url and len(cola)<w:
+                cola.append((url,ex.submit(pagina,url))); url=cabeza(url) if len(cola)<w else None
+            u,fu=cola.pop(0); r=fu.result(); yield u,r
+            if r is None: return
+            # Si el canal ha cambiado entre medias, manda lo que dice la página ya leída.
+            s=sig(r)
+            if cola and cola[0][0]!=s: cola=[]
+            if not cola: url=s
+            elif s: url=cabeza(cola[-1][0])
+    finally:
+        PARA.set()
+        for p in list(VIVOS): p.kill()
+        ex.shutdown(wait=True,cancel_futures=True)
 def pon(I,d):
     a=I.get(d['id'])
     if a is None or a['act']<=d['act']: I[d['id']]=d
@@ -101,8 +141,7 @@ S=lee(); I=S['items']
 if fondo:
     if S.get('fin'): print('FIN ya completo'); sys.exit()
     url=S.get('sig') or FEEDS[feed]; pag=0
-    while url:
-        r=pagina(url)
+    for url,r in cadena(url):
         if r is None: print('CORTE',url); sys.exit(2)
         last,n=recorre(r,I); url=sig(r); pag+=1; S['sig']=url; S['hasta']=last or S.get('hasta')
         if (last or '9')[:10]<fondo or not url: S['fin']=True
@@ -117,14 +156,13 @@ else:
             for x in z['items'].values(): pon(I,x) if x['id'] not in I or I[x['id']]['act']<x['act'] else None
             os.replace(G,G+'.hecho')
     url=FEEDS[feed]; pag=0; tope=None; visto=S['visto']; MAX=int(os.environ.get('MAXPAG','40'))
-    while url and pag<MAX:
-        r=pagina(url)
+    for url,r in cadena(url):
         if r is None: break
         act=max([tx(e,'updated') for e in r if L(e.tag)=='entry'] or [''])
         tope=tope or act; last,n=recorre(r,I); pag+=1; print(pag,last,n,len(I),flush=True)
         if (last or '9')<visto: S['visto']=tope; S['ok']=D.datetime.now().isoformat(timespec='minutes'); break
-        url=sig(r)
-    else: print('AVISO no se ha llegado a',visto)
+        if pag>=MAX: break
+    if S['visto']!=tope or not tope: print('AVISO no se ha llegado a',visto)
     hoy=D.date.today(); v=str(hoy-D.timedelta(1)); a=str(hoy-D.timedelta(60))
     S['items']={k:x for k,x in I.items() if (x['estado'] in('PUB','PRE') and (x['limite'] or '9')>=v) or x['act'][:10]>=a}
     guarda(S); print('FIN',pag,len(S['items'])); sys.exit(0 if S['visto']==tope else 2)

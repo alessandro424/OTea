@@ -149,6 +149,7 @@ cd web && npm ci && npm run build
 ```
 node --test "pruebas/*.js"
 python pruebas/test_enviar.py
+python pruebas/test_placsp.py
 ```
 
 Ejemplos de preguntas:
