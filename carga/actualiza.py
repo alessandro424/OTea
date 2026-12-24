@@ -58,7 +58,7 @@ F=['licitaciones.json','competencia.json','vencimientos.json','meta.json']
 for f in F: J('salida/'+f)
 if res['licitaciones']<antes*.5: fin(False,motivo=f"Solo {res['licitaciones']} licitaciones frente a {antes}: no se sube",**res)
 for f in F: os.replace('salida/'+f,os.path.join(APP,f))
-# La web pública solo se actualiza si este ordenador tiene la clave. Si falla, los datos locales siguen siendo válidos.
-web='sin clave'
-if ENV.get('LICIRADAR_CLAVE') and '--ensayo' not in sys.argv: web='subida' if corre(['node',os.path.join(AQ,'..','web','sube.js')],300)[0]==0 else 'fallo'
+# La web pública solo se actualiza desde GitHub Actions. En un ordenador, la carga termina aquí.
+web='no'
+if ENV.get('ACTIONS_ID_TOKEN_REQUEST_URL') and '--ensayo' not in sys.argv: web='subida' if corre(['node',os.path.join(AQ,'..','web','sube.js')],300)[0]==0 else 'fallo'
 fin(True,web=web,hora=HOY+' '+HORA,sin_respuesta=[n for n,r in zip(['TED','Euskadi','PLACSP Estado','PLACSP autonómicas','Licit'],R) if not r],**res)

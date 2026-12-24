@@ -30,7 +30,7 @@ test("la subida diaria envía los cuatro ficheros, reintenta y no sube datos vac
   try {
     for (const f of FICHEROS) fs.writeFileSync(path.join(dir, f), '[{"a":1}]');
     const vistos = []; let fallos = 1;
-    const almacen = { upload: async (f, b, o) => { if (fallos-- > 0) return { error: { message: "corte" } }; vistos.push(f); A.ok(o.upsert); return { error: null }; } };
+    const almacen = { upload: async (f, b, o) => { if (fallos-- > 0) return { error: { message: "corte" } }; vistos.push(f); A.equal(o.contentType, "application/json"); return { error: null }; } };
     A.equal(await sube(almacen, prepara(dir)), 4); A.deepEqual(vistos, FICHEROS);
     await A.rejects(sube({ upload: async () => ({ error: { message: "sin permiso" } }) }, prepara(dir)), /sin permiso/);
     fs.writeFileSync(path.join(dir, "licitaciones.json"), "[]"); A.throws(() => prepara(dir), /vacío/);

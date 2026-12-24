@@ -1,4 +1,6 @@
 project_id = "inqhkjplqgwwbrfipcqv"
+[functions.carga]
+verify_jwt = true
 [functions.pago]
 verify_jwt = false
 [functions.stripe-webhook]
