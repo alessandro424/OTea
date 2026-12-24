@@ -9,7 +9,7 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
     A.ok(!/irontec|ironsys|ivgrowth|\{\{(nombre|logo|precio)/i.test(s), p);
   }
   const mapa = fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8"), urls = [...mapa.matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]);
-  A.ok(urls.length > 10); const trazos = fs.readFileSync(path.join(web, "dist/sectores.svg"), "utf8"); for (const s of Object.keys(require("../web/portada.js").SECTORES)) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
+  A.ok(urls.length > 10); const trazos = fs.readFileSync(path.join(web, "dist/iconos.svg"), "utf8"); for (const s of Object.keys(require("../web/portada.js").SECTORES)) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const prods = Object.keys(require("../web/productos.js").P); A.equal(urls.filter(u => /^productos\/.+/.test(u)).length, prods.length); for (const s of prods) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
   const ini = fs.readFileSync(path.join(web, "dist/index.html"), "utf8"); for (const u of urls.filter(u => /^licitaciones\/.+/.test(u))) A.ok(ini.split(`href="/${u}"`).length >= 4, "la portada y sus menús enlazan " + u);
   for (const u of urls) {
     const s = fs.readFileSync(path.join(web, "dist", u, "index.html"), "utf8");

@@ -1,0 +1,101 @@
+// Catálogo de funciones y una página para cada una. Solo se cuenta como disponible lo que ya funciona; lo demás lleva `pronto`.
+const CTA = '<div class="bot"><a class="b p" href="/acceso/#registro">Regístrate gratis</a><span class="peq">5 días de prueba. Sin tarjeta.</span></div>';
+const f = (n, t, s, ex = "") => `<li><b class="pts${n < 68 ? " med" : ""}">${n}</b><div><strong>${t}</strong><small>${s}</small></div>${ex}</li>`;
+const P = {
+  "buscador-de-contratos": {
+    n: "Buscador de contratos", b: "Las licitaciones, ordenadas para tu empresa", h: "Los contratos que te convienen, los primeros",
+    e: "Reunimos los anuncios de contratos públicos y damos a cada uno de 0 a 100 puntos según lo que vendes, dónde trabajas y el tamaño que puedes asumir.",
+    m: ["Ejemplo de lista ordenada por puntos", `<ul class="lmk">${f(94, "Limpieza de colegios municipales", "Sevilla · 180.000 € · quedan 19 días")}${f(81, "Limpieza de centros de salud", "Málaga · 260.000 € · quedan 12 días")}${f(57, "Limpieza de una estación de autobuses", "Murcia · 95.000 € · fuera de tu zona")}</ul>`],
+    q: ["Deja de revisar portales uno a uno", [["Todo en una lista", "Juntamos la plataforma del Estado, el diario europeo TED y los anuncios de Euskadi, y quitamos los repetidos."], ["Sabes por qué encaja", "Cada contrato explica qué tienes a favor y qué en contra: actividad, importe, zona, competencia y plazo."], ["Buscas con tus palabras", "Filtra por actividad, comunidad, importe, plazo o palabra clave, y llévate la lista a Excel."]]],
+    p: [["Cuéntanos qué haces", "Ocho preguntas cortas sobre tu empresa."], ["Mira tu lista cada mañana", "Los contratos nuevos llegan ya puntuados."], ["Solicita los que quieras", "Pasan a tu pipeline con sus fechas."]],
+    f: [["¿Puedo cambiar cómo se puntúa?", "Sí. Puedes cambiar importes, comunidades, actividades y cuánto pesa cada factor. Todo se vuelve a ordenar al momento."], ["¿Y si un contrato no aparece?", "Puedes puntuar a mano una licitación que hayas visto en otro sitio y guardarla en tu pipeline."]]
+  },
+  "pipeline": {
+    n: "Pipeline", b: "De nuevo a ganado, sin perder un plazo", h: "Todas tus ofertas en un tablero",
+    e: "Pulsa «Solicitar» y el contrato entra en tu tablero. Desde ahí lo mueves de etapa hasta saber si has ganado.",
+    m: ["Ejemplo de tablero con tres etapas", `<div class="tab t3"><div><p>En estudio</p><span><strong>Reforma de una biblioteca</strong>58.000 €<em>Quedan 21 días</em></span><span><strong>Pintura de colegios</strong>72.000 €<em>Quedan 16 días</em></span></div><div><p>Preparando oferta</p><span class="ur"><strong>Reforma de un centro de salud</strong>180.000 €<em>Cierra en 3 días</em></span></div><div><p>Presentada</p><span><strong>Arreglo de cubiertas</strong>74.000 €<em>Esperando resolución</em></span></div></div>`],
+    q: ["Sabes qué toca hacer hoy", [["Las tareas se crean solas", "Al cambiar de etapa aparecen los pasos habituales, repartidos según los días que quedan."], ["Avisa de lo que va tarde", "Las tareas vencidas y los cierres cercanos se ven en rojo."], ["Aprendes de cada resultado", "Apunta quién ganó, a qué precio y por qué. Verás tu porcentaje de acierto."]]],
+    p: [["Solicita un contrato", "Entra en la etapa «Nuevo»."], ["Muévelo cuando avance", "Nuevo, en estudio, preparando oferta y presentada."], ["Cierra con el resultado", "Ganada, perdida o descartada, con su motivo."]],
+    f: [["¿Presentáis la oferta por mí?", "No. La oferta la presentas tú en el portal oficial del organismo. Aquí la preparas y sigues sus plazos."], ["¿Puedo verlo de otra forma que no sea un tablero?", "Sí. También hay vista de lista y de calendario, y puedes exportarlo a Excel."]]
+  },
+  "requisitos-y-documentos": {
+    n: "Requisitos y documentos", b: "Qué piden y qué tienes ya", h: "Comprueba si cumples antes de empezar",
+    e: "Guarda una vez tus certificados y documentos. En cada contrato verás qué requisitos cubres y qué te falta.",
+    m: ["Ejemplo de requisitos de un contrato", '<ul class="lmk chk"><li class="si"><div><strong>ISO 9001</strong><small>Cubierto por tu certificado, válido hasta marzo de 2028</small></div></li><li class="si"><div><strong>Seguro de responsabilidad civil</strong><small>Cubierto por tu póliza</small></div></li><li class="av"><div><strong>ISO 14001</strong><small>Tu certificado caduca antes del cierre</small></div></li><li class="no"><div><strong>Clasificación empresarial</strong><small>Sin cubrir</small></div></li></ul>'],
+    q: ["Menos sorpresas al final", [["Tus documentos, siempre localizados", "Apunta el nombre, el enlace y la fecha de caducidad de cada uno."], ["Caducidades a la vista", "Te avisamos en la ficha si un certificado caduca antes de que cierre el plazo."], ["Una lista para cada contrato", "Marca lo que cubres, lo que no y lo que está pendiente."]]],
+    p: [["Añade tus documentos", "Certificados, seguros, cuentas o clasificación."], ["Abre un contrato", "Saca la lista de requisitos del anuncio."], ["Completa lo que falta", "O descártalo a tiempo si no llegas."]],
+    f: [["¿Se suben los archivos?", "Guardamos el nombre, la fecha y un enlace al archivo, que sigue en tu carpeta de siempre."], ["¿Puedo fiarme solo de esta lista?", "No del todo. Sale de lo que dice el anuncio, así que confirma siempre los requisitos en el pliego."]]
+  },
+  "renovaciones": {
+    n: "Renovaciones", b: "Contratos de otros que acaban pronto", h: "Llega antes de que salga el concurso",
+    e: "Mira qué contratos públicos de tu actividad terminan en los próximos meses y quién los tiene ahora. Es probable que el organismo vuelva a sacarlos.",
+    m: ["Ejemplo de contratos que terminan pronto", '<ul class="lmk fin"><li><div><strong>Mantenimiento de ascensores</strong><small>Universidad · lo tiene la empresa A</small></div><em>Marzo</em></li><li><div><strong>Mantenimiento de edificios</strong><small>Ayuntamiento · lo tiene la empresa B</small></div><em>Mayo</em></li><li><div><strong>Revisión de extintores</strong><small>Hospital · lo tiene la empresa C</small></div><em>Junio</em></li></ul>'],
+    q: ["Prepárate con meses, no con días", [["Tiempo para hablar", "Puedes conocer al organismo antes de que publique el anuncio."], ["Sabes a quién te enfrentas", "Ves la empresa que lo tiene, el importe y cuántas ofertas hubo."], ["Lo sigues como uno más", "Añádelo a tu pipeline y te pondremos tareas para no olvidarlo."]]],
+    p: [["Elige actividad y zona", "Y en cuántos meses debe terminar."], ["Guarda los que te interesen", "Pasan a tu pipeline."], ["Contacta con tiempo", "Y prepárate para cuando salga."]],
+    f: [["¿La fecha es segura?", "Es una estimación. Sumamos la duración publicada a la fecha de inicio y no contamos las prórrogas."], ["¿Salen todos los contratos que terminan?", "No. Solo los adjudicados que publican su duración en las fuentes que leemos."]]
+  },
+  "competencia-y-precio": {
+    n: "Competencia y precio", b: "Quién gana y con qué rebaja", h: "Pon tu precio sabiendo cómo se gana",
+    e: "Consulta quién gana contratos como los tuyos y qué rebaja suele hacer sobre el importe de salida.",
+    m: ["Ejemplo de precio orientativo", '<div class="prc"><p><small>Importe de salida</small><strong>120.000 €</strong></p><i><b style="width:100%"></b></i><p><small>Precio habitual para ganar</small><strong>103.200 €</strong></p><i><b class="az" style="width:86%"></b></i><p><small>Rebaja habitual</small><strong>14 %</strong></p></div>'],
+    q: ["Decide con datos, no a ojo", [["Un precio de partida", "Calculado con la rebaja habitual de contratos parecidos."], ["Quién suele ganar", "Las empresas con más contratos de tu actividad y los organismos que las eligen."], ["Qué hizo antes ese organismo", "Sus contratos anteriores parecidos, con ganador e importe."]]],
+    p: [["Abre un contrato", "Verás los parecidos ya adjudicados."], ["Prueba tu precio", "Te decimos cómo queda frente a lo habitual."], ["Guárdalo", "Tu equipo lo verá en la ficha."]],
+    f: [["¿Sale en todos los contratos?", "No. Solo cuando hay suficientes contratos parecidos con el precio publicado."], ["¿Me aseguráis ganar con ese precio?", "No. Es una orientación: también cuentan la calidad de tu oferta y lo que diga el pliego."]]
+  },
+  "mapa": {
+    n: "Mapa", b: "Dónde hay trabajo para ti", h: "Mira en qué comunidades te buscan", mapa: true,
+    e: "Elige tu actividad y descubre dónde se concentran los contratos abiertos. Dentro de tu cuenta también verás las renovaciones.",
+    q: ["Decide dónde crecer", [["Todo el país de un vistazo", "Cuantos más contratos abiertos hay, más destaca la comunidad."], ["De la zona a la lista", "Pulsa una comunidad y mira sus contratos."], ["También lo que vendrá", "Cambia la vista para ver los contratos de otros que terminan pronto."]]],
+    p: [["Elige tu actividad", "Hay 55 para escoger."], ["Compara comunidades", "Por número de contratos abiertos."], ["Entra en la que te interese", "Y revisa sus oportunidades."]],
+    f: [["¿Se puede ver por provincias?", "Todavía no. El mapa llega hasta la comunidad autónoma."], ["¿Cada cuánto cambia?", "Los datos se cargan una vez al día, por la mañana."]]
+  },
+  "trabajo-en-equipo": {
+    n: "Trabajo en equipo", b: "Tareas, fechas y comentarios", h: "Que nadie pregunte cómo va la oferta",
+    e: "Invita a tu equipo con un enlace. Todos ven los mismos contratos, quién se encarga y qué falta.",
+    m: ["Ejemplo de tareas repartidas", '<ul class="lmk chk"><li class="si"><div><strong>Leer los pliegos</strong><small>Ana · hecho</small></div></li><li class="si"><div><strong>Comprobar los certificados</strong><small>Luis · hecho</small></div></li><li class="pe"><div><strong>Aprobar el precio</strong><small>Marta · para el jueves</small></div></li><li class="pe"><div><strong>Terminar la memoria técnica</strong><small>Ana · para el lunes</small></div></li></ul>'],
+    q: ["Cada uno sabe lo suyo", [["Un responsable por contrato", "Y tareas con nombre y fecha para cada persona."], ["La conversación, en su sitio", "Los comentarios se quedan en la ficha del contrato."], ["Fechas en tu calendario", "Descarga los plazos y ábrelos en la agenda que ya usas."]]],
+    p: [["Comparte tu enlace", "Hasta 10 personas, por el mismo precio."], ["Repartid los contratos", "Cada uno con su responsable."], ["Revisad cómo va", "Con los resultados por persona y por etapa."]],
+    f: [["¿Se paga por usuario?", "No. El precio es por empresa, con hasta 10 personas incluidas."], ["¿Quién puede ver nuestros datos?", "Solo las personas de tu empresa. Cada empresa tiene los suyos separados."]]
+  },
+  "resumen-de-pliegos": {
+    n: "Resumen de pliegos", b: "Lo importante, sin leer cien páginas", h: "Entiende un pliego en unos minutos", pronto: true,
+    e: "La inteligencia artificial leerá el pliego y te dirá qué hay que hacer, qué piden, cómo puntúan y qué riesgos tiene.",
+    m: ["Ejemplo de resumen de un pliego", '<ul class="lmk res3"><li><div><small>Qué hay que hacer</small><strong>Limpieza diaria de seis colegios durante dos años</strong></div></li><li><div><small>Qué piden</small><strong>Facturar 150.000 € al año y tener la ISO 9001</strong></div></li><li><div><small>Cómo puntúan</small><strong>60 puntos el precio y 40 la memoria</strong></div></li><li><div><small>Atención</small><strong>Hay que quedarse con la plantilla actual</strong></div></li></ul>'],
+    q: ["Decide antes si merece la pena", [["Lo que piden, claro", "Solvencia, certificados y documentos que hay que entregar."], ["Lo que cuesta ver", "Penalizaciones, plantilla que hay que asumir y otras condiciones."], ["Directo a tus tareas", "Los requisitos pasarán a la lista del contrato."]]],
+    p: [["Abre un contrato", "Con el pliego publicado en internet."], ["Pide el resumen", "Tardará unos minutos."], ["Revisa y decide", "Con el pliego siempre a mano."]],
+    f: [["¿Cuándo estará disponible?", "Estamos terminando de probarlo. Aún no tiene fecha."], ["¿Sustituye a leer el pliego?", "No. Sirve para decidir rápido. Antes de ofertar, lee el pliego: es lo que manda."]]
+  },
+  "pregunta-a-claude": {
+    n: "Pregunta a Claude", b: "Pide lo que necesites con tus palabras", h: "Pregunta por tus contratos como a un compañero", pronto: true, charla: true,
+    e: "Si usas Claude, el asistente de Anthropic, podrás preguntarle por tus licitaciones. Escribes como hablas y te contesta con los datos de tu empresa.",
+    q: ["Respuestas sin buscar en menús", [["Conoce tu situación", "Mira tus contratos puntuados, las renovaciones y tu pipeline."], ["Te ahorra preparar informes", "Pídele un resumen para la reunión o la lista de lo que va con retraso."], ["Solo mira, no toca", "No cambia nada, no presenta ofertas y no lee los comentarios del equipo."]]],
+    p: [["Crea tu enlace personal", "Con un botón, dentro de tu cuenta."], ["Pégalo en Claude", "En Ajustes, en el apartado Conectores."], ["Pregunta lo que quieras", "No hace falta saber de informática."]],
+    f: [["¿Necesito una cuenta de Claude?", "Sí, una tuya. Claude es un servicio de Anthropic y no está incluido en nuestro precio."], ["¿Es seguro?", "Tu enlace funciona como una contraseña: quien lo tenga puede leer tus datos. Puedes cambiarlo o quitarlo cuando quieras. Lo que preguntes pasa a tu cuenta de Claude, con las condiciones de Anthropic."], ["¿Cuándo estará disponible?", "Ya está construido y falta activarlo. Aún no tiene fecha."]]
+  }
+};
+const CHARLA = [
+  ["¿Qué me conviene mirar esta semana?", "Tienes tres contratos que encajan bien. El mejor es la limpieza de colegios de Sevilla: 94 puntos, 180.000 € y 19 días para ofertar. Los otros dos cierran antes del viernes."],
+  ["¿Qué llevamos con retraso?", "Dos tareas. «Aprobar el precio» de la reforma del centro de salud venció ayer y la lleva Marta. «Reunir la documentación» vence hoy y no tiene responsable."],
+  ["Prepárame un resumen para la reunión del lunes", "Hay 6 ofertas en marcha por 640.000 €. Una cierra en 3 días. Hay dos presentadas, a la espera de resultado. Lo urgente es aprobar el precio del centro de salud."],
+  ["¿Qué contratos de otros acaban antes del verano?", "He encontrado tres de tu actividad. El mayor es el mantenimiento de edificios de un ayuntamiento, que termina en mayo. Conviene llamar en febrero."]];
+const charla = () => `<div class="cha"><p class="yo" id="ch-q">${CHARLA[0][0]}</p><p class="el" id="ch-a" aria-live="polite">${CHARLA[0][1]}</p><div class="chs" role="group" aria-label="Preguntas de ejemplo">${CHARLA.map(([q], i) => `<button type="button" class="chi" data-h="${i}" aria-pressed="${!i}">${q}</button>`).join("")}</div></div><script>(()=>{const C=${JSON.stringify(CHARLA)},B=document.querySelectorAll("[data-h]");B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.getElementById("ch-q").textContent=C[b.dataset.h][0];document.getElementById("ch-a").textContent=C[b.dataset.h][1]})})()</script>`;
+const PRONTO = '<span class="pro">Próximamente</span>';
+const lista = (ico, sin) => `<ul class="sec12 prod">${Object.entries(P).filter(([s]) => s !== sin).map(([s, v]) => `<li>${ico(s)}<h2><a href="/productos/${s}/">${v.n}</a>${v.pronto ? PRONTO : ""}</h2><p class="sec">${v.e}</p></li>`).join("")}</ul>`;
+const menu = ico => Object.entries(P).map(([s, v]) => `<li><a href="/productos/${s}/">${ico(s)}<span><strong>${v.n}</strong><small>${v.pronto ? "Próximamente" : v.b}</small></span></a></li>`).join("");
+const cierre = `<section id="precio"><div class="an ban"><div><h2>Todo por {{precio}} € al mes</h2><p class="sec ap">Más IVA, para hasta 10 personas. Pruébalo 5 días sin tarjeta.</p></div><div class="bot"><a class="b p" href="/acceso/#registro">Regístrate gratis</a><a class="b" href="/precio/">Ver el precio</a></div></div></section>`;
+function pagina(s, { ico, form, sitio }) {
+  const v = P[s], otros = Object.keys(P), i = otros.indexOf(s), sig = [1, 2, 3].map(k => otros[(i + k) % otros.length]);
+  const der = v.mapa ? '<div class="rad"><canvas id="rad" aria-hidden="true"></canvas><span id="eti" hidden></span></div>' : v.charla ? `<div class="mkt">${charla()}<p class="sec peq">Conversación de ejemplo, con datos inventados.</p></div>` : `<div class="mkt"><div class="mk" role="img" aria-label="${v.m[0]}">${v.m[1]}</div><p class="sec peq">Ejemplo con datos inventados.</p></div>`;
+  const ld = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Productos", sitio + "/productos/"], [v.n, `${sitio}/productos/${s}/`]].map(([name, item], j) => ({ "@type": "ListItem", position: j + 1, name, item })) }, { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: v.f.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
+  return `<!-- ${v.n} para licitaciones públicas | ${v.e} -->
+{{cabecera}}<main>
+<div class="hero"><div class="an${v.mapa ? "" : " fun"}"><div class="hiz"><p class="mig"><a href="/productos/">Todos los productos</a></p><h1>${ico(s)}${v.h}</h1>${v.pronto ? `<p class="avi">${PRONTO}Los productos sin esta etiqueta ya se pueden usar.</p>` : ""}<p class="ent">${v.e}</p>${v.mapa ? form : CTA}</div>${der}</div></div>
+<section><div class="an dosc"><h2>${v.q[0]}</h2><dl class="ls">${v.q[1].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
+<section><div class="an"><h2>Cómo ${v.pronto ? "funcionará" : "funciona"}</h2><ol class="pasos">${v.p.map(([a, b]) => `<li><h3>${a}</h3><p class="sec">${b}</p></li>`).join("")}</ol></div></section>
+<section><div class="an dosc"><h2>Preguntas frecuentes</h2><div>${v.f.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
+<section><div class="an"><div class="cabs"><h2>Sigue con otro producto</h2><a href="/productos/">Ver todos</a></div><ul class="sect">${sig.map(x => `<li><a href="/productos/${x}/">${ico(x)}<strong>${P[x].n}</strong></a></li>`).join("")}</ul></div></section>
+${cierre}</main>{{pie}}${v.mapa ? '<script src="/config.js"></script><script src="/puntos.js"></script><script src="/motor.js"></script><script src="/perfil.js"></script><script src="/radar.js"></script>' : ""}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
+}
+const indice = ico => `<!-- Productos: todo lo que incluye {{nombre}} | Buscador de contratos públicos, pipeline, requisitos, renovaciones, competencia, mapa y trabajo en equipo. Todo en un solo precio. -->
+{{cabecera}}<main><div class="an ind"><h1>Todo lo que necesitas para vender a la Administración</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo. Todo entra en el mismo precio.</p>${lista(ico)}</div>${cierre}</main>{{pie}}`;
+module.exports = { P, pagina, indice, menu };
