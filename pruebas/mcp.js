@@ -24,7 +24,7 @@ test("mcp: sin un enlace válido no responde", sabe, async () => {
   const v = await serv(new Request("https://f.test/mcp")); A.equal(v.status, 405); A.equal(v.headers.get("access-control-allow-origin"), "*"); A.equal((await pide({ jsonrpc: "2.0", method: "notifications/initialized" }))[0], 202);
 });
 test("mcp: responde con la puntuación y el pipeline de la empresa", sabe, async () => {
-  const { pide, usa, e } = await monta(), [, i] = await pide({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }); A.equal(i.result.serverInfo.name, "liciradar");
+  const { pide, usa, e } = await monta(), [, i] = await pide({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }); A.equal(i.result.serverInfo.name, "adjudio");
   const [, l] = await pide({ jsonrpc: "2.0", id: 2, method: "tools/list" }); A.ok(l.result.tools.length === 5 && l.result.tools.every(t => t.annotations.readOnlyHint));
   const r = await usa("resumen"); A.equal(r.total, 2); A.equal(r.mejores[0].id, "L1"); A.equal(r.mejores[0].actividad, "Limpieza");
   const b = await usa("buscar_licitaciones", { texto: "limpieza", comunidad: "andalucia" }); A.deepEqual(b.licitaciones.map(x => x.id), ["L1"]);

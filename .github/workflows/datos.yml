@@ -1,4 +1,4 @@
-# Carga diaria de LiciRadar. No depende de ningún ordenador: descarga los anuncios, los puntúa y los sube a la web.
+# Carga diaria de Adjudio. No depende de ningún ordenador: descarga los anuncios, los puntúa y los sube a la web.
 name: Datos diarios
 on:
   schedule:
