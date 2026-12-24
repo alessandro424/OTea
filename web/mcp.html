@@ -1,0 +1,18 @@
+<section id="v-mcp" hidden>
+ <h2>Pregunta por tus licitaciones desde Claude</h2>
+ <p class="sec" style="margin:6px 0 28px;max-width:72ch">Conecta LiciRadar a Claude con un enlace tuyo. Escribes la pregunta con tus palabras y responde con las licitaciones puntuadas para tu empresa y con tu pipeline.</p>
+ <div class="crit"><div>
+  <h3 style="padding-bottom:8px">1. Crea tu enlace</h3>
+  <div id="mc-e" role="status"><p class="sec">Comprobando si ya tienes uno…</p></div>
+  <div id="mc-u" hidden><div class="cod"><code id="mc-c"></code><button class="lnk" data-cop>Copiar</button></div><p class="sec peq" style="margin-top:8px">Cópialo ahora: no se vuelve a mostrar. Trátalo como una contraseña, porque quien lo tenga puede leer tus licitaciones y tu pipeline.</p></div>
+  <div class="bot" style="margin-top:14px"><button class="b p" id="mc-b" hidden>Crear mi enlace</button><button class="lnk" id="mc-q" hidden>Desconectar</button></div><p class="mal peq" id="mc-x" role="alert"></p>
+  <h3 style="padding:28px 0 8px">2. Añádelo en Claude</h3>
+  <ol class="li"><li>En Claude, abre Ajustes y entra en Conectores.</li><li>Pulsa «Añadir conector personalizado».</li><li>Ponle de nombre LiciRadar, pega tu enlace y guarda.</li><li>Abre una conversación nueva y pregunta por tus licitaciones.</li></ol>
+  <p style="margin:18px 0 8px">En Claude Code, ejecuta esta orden con tu enlace:</p><div class="cod"><code id="mc-o">claude mcp add --transport http liciradar TU_ENLACE</code><button class="lnk" data-cop>Copiar</button></div>
+ </div><div>
+  <h3 style="padding-bottom:8px">Prueba con estas preguntas</h3>
+  <ul class="ejs"><li><span>Dame las diez licitaciones que mejor encajan con nosotros y cierran en los próximos 15 días, con importe y enlace.</span><button class="lnk" data-cop>Copiar</button></li><li><span>Abre la mejor de Andalucía: qué tenemos a favor, qué en contra y qué solvencia piden.</span><button class="lnk" data-cop>Copiar</button></li><li><span>¿Qué contratos de otros proveedores terminan antes del verano y nos convendría ganar?</span><button class="lnk" data-cop>Copiar</button></li><li><span>Repasa nuestro pipeline: qué tareas van tarde y qué ofertas cierran esta semana.</span><button class="lnk" data-cop>Copiar</button></li><li><span>Prepara un resumen de una página de esta oportunidad para la reunión del lunes.</span><button class="lnk" data-cop>Copiar</button></li></ul>
+  <h3 style="padding:26px 0 8px">Qué puede ver y qué no</h3><ul class="li"><li>Consulta licitaciones, renovaciones, competencia y tu pipeline, con sus tareas, requisitos y notas.</li><li>No cambia nada, no presenta ofertas y no ve los comentarios del equipo.</li><li>Lo que consulte pasa a tu cuenta de Claude, con las condiciones de Anthropic.</li><li>También sirve en otras aplicaciones que admiten conectores MCP por enlace.</li></ul>
+ </div></div>
+</section>
+

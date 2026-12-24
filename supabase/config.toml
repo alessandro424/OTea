@@ -7,3 +7,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.asistente]
 verify_jwt = false
+[functions.mcp]
+verify_jwt = false
