@@ -36,3 +36,13 @@ test("la subida diaria envía los cuatro ficheros, reintenta y no sube datos vac
     fs.writeFileSync(path.join(dir, "licitaciones.json"), "[]"); A.throws(() => prepara(dir), /vacío/);
   } finally { fs.rmSync(dir, { recursive: true }); }
 });
+
+test("el estado de la carga se guarda y se recupera entero", () => {
+  const { empaqueta, desempaqueta } = require("../web/estado.js"), os = require("node:os"), a = fs.mkdtempSync(path.join(os.tmpdir(), "estado-")), b = fs.mkdtempSync(path.join(os.tmpdir(), "estado-"));
+  try {
+    A.throws(() => empaqueta(a), /No hay estado/);
+    for (const [f, x] of [["datos/estado.json", "{}"], ["datos/fondo_1044.json.hecho", "ñ"], ["datos/envio.json", "privado"], ["app/meta.json", "[1]"]]) { fs.mkdirSync(path.dirname(path.join(a, f)), { recursive: true }); fs.writeFileSync(path.join(a, f), x); }
+    A.equal(empaqueta(a).length, 3); fs.copyFileSync(path.join(a, "estado.tar.gz"), path.join(b, "estado.tar.gz")); desempaqueta(b);
+    A.equal(fs.readFileSync(path.join(b, "datos/fondo_1044.json.hecho"), "utf8"), "ñ"); A.ok(!fs.existsSync(path.join(b, "datos/envio.json")));
+  } finally { for (const d of [a, b]) fs.rmSync(d, { recursive: true }); }
+});

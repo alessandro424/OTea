@@ -1,0 +1,46 @@
+# Carga diaria de LiciRadar. No depende de ningún ordenador: descarga los anuncios, los puntúa y los sube a la web.
+name: Datos diarios
+on:
+  schedule:
+    - cron: "17 5 * * *" # 6:17 en invierno y 7:17 en verano, hora de Madrid
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: datos
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: Comprobar que responden las fuentes
+        continue-on-error: true
+        run: |
+          for u in https://api.licit.es/salud "https://api.euskadi.eus/procurements/contracting-notices?itemsOfPage=1" https://api.ted.europa.eu/v3/notices/search https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3.atom https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom; do
+            curl -sS -A curl/8 --compressed -m 90 -o /dev/null -w "%{http_code} %{time_total}s %{size_download}B $u\n" "$u" || true
+          done
+      - run: npm ci
+        working-directory: web
+      - name: Recuperar el estado del día anterior
+        id: baja
+        env: { LICIRADAR_CLAVE: "${{ secrets.LICIRADAR_CLAVE }}" }
+        run: node web/estado.js baja
+      - name: Completar anuncios antiguos del Estado
+        continue-on-error: true
+        run: if [ -f datos/fondo_643.json ]; then timeout 1500 python -u carga/placsp.py 643 fondo 2026-11-16; fi
+      - name: Cargar, puntuar y subir
+        env: { LICIRADAR_CLAVE: "${{ secrets.LICIRADAR_CLAVE }}" }
+        run: |
+          set -o pipefail
+          python -u carga/actualiza.py | tee carga.log
+          tail -n 1 carga.log | grep -q '"web": "subida"'
+      - name: Guardar el estado
+        if: always() && steps.baja.outcome == 'success'
+        env: { LICIRADAR_CLAVE: "${{ secrets.LICIRADAR_CLAVE }}" }
+        run: node web/estado.js guarda
