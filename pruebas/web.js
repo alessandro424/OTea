@@ -9,7 +9,8 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
     A.ok(!/irontec|ironsys|ivgrowth|\{\{(nombre|logo|precio)/i.test(s), p);
   }
   const mapa = fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8"), urls = [...mapa.matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]);
-  A.ok(urls.length > 10);
+  A.ok(urls.length > 10); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
+  const ini = fs.readFileSync(path.join(web, "dist/index.html"), "utf8"); for (const u of urls.filter(u => /^licitaciones\/.+/.test(u))) A.ok(ini.split(`href="/${u}"`).length >= 4, "la portada y sus menús enlazan " + u);
   for (const u of urls) {
     const s = fs.readFileSync(path.join(web, "dist", u, "index.html"), "utf8");
     A.ok(!/noindex/.test(s) && /rel="canonical"/.test(s) && (s.match(/<h1/g) || []).length === 1, u);
@@ -45,4 +46,19 @@ test("el estado de la carga se guarda y se recupera entero", () => {
     A.equal(empaqueta(a).length, 3); fs.copyFileSync(path.join(a, "estado.tar.gz"), path.join(b, "estado.tar.gz")); desempaqueta(b);
     A.equal(fs.readFileSync(path.join(b, "datos/fondo_1044.json.hecho"), "utf8"), "ñ"); A.ok(!fs.existsSync(path.join(b, "datos/envio.json")));
   } finally { for (const d of [a, b]) fs.rmSync(d, { recursive: true }); }
+});
+
+test("las cifras de la portada cuentan solo contratos abiertos y nunca tumban la carga", async () => {
+  const { resume, SECTORES } = require("../web/portada.js"), { subePortada } = require("../web/sube.js"), os = require("node:os");
+  const l = (i, x) => ({ id: "a" + i, t: "servicio de limpieza de colegios públicos", o: "AYUNTAMIENTO DE PRUEBA", ccaa: "Galicia", imp: 100000 + i, cpv: ["90911200"], lim: "2027-01-20", est: "Abierta", ...x });
+  const D = [l(1), l(2), l(3, { lim: "2026-12-01" }), l(4, { lim: null }), l(5, { ccaa: "Madrid", t: "Obras de asfaltado de la calle Mayor", cpv: ["45233222"] })], r = resume(D, "2026-12-24");
+  A.equal(r.n, 3); A.deepEqual(r.z, { Galicia: 2, Madrid: 1 }); A.equal(r.act.limp.n, 2); A.equal(r.sec["limpieza-y-medio-ambiente"].n, 2); A.equal(r.act.civil.n, 1); A.equal(Object.keys(SECTORES).length, 12);
+  A.equal(r.act.limp.ej[0].t, "Servicio de limpieza de colegios públicos"); A.equal(r.act.limp.ej[0].o, "Ayuntamiento de prueba");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "port-"));
+  try {
+    A.match(await subePortada({}, dir), /no se ha actualizado/);
+    fs.writeFileSync(path.join(dir, "licitaciones.json"), JSON.stringify(Array.from({ length: 150 }, (_, i) => l(i)))); fs.writeFileSync(path.join(dir, "meta.json"), '[{"fecha":"2026-12-24"}]');
+    let sube; A.match(await subePortada({ upload: async (f, b) => { sube = [f, JSON.parse(b).n]; return { error: null }; } }, dir), /150 abiertas/); A.deepEqual(sube, ["portada.json", 150]);
+    A.match(await subePortada({ upload: async () => ({ error: new Error("corte") }) }, dir), /corte/);
+  } finally { fs.rmSync(dir, { recursive: true }); }
 });

@@ -17,8 +17,19 @@ async function sube(almacen, F) {
   }
   return F.length;
 }
-module.exports = { prepara, sube, FICHEROS };
+// Cifras de la portada. Si fallan, la portada enseña las últimas que tenga y la carga del día sigue siendo válida.
+async function subePortada(almacen, dir = D) {
+  try {
+    const J = f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), r = require("./portada.js").resume(J("licitaciones.json"), J("meta.json")[0].fecha);
+    if (!(r.n > 100)) throw new Error("solo hay " + r.n + " abiertas");
+    const { error } = await almacen.upload("portada.json", Buffer.from(JSON.stringify(r)), { contentType: "application/json" }); if (error) throw error;
+    return "Portada al día: " + r.n + " abiertas";
+  } catch (e) { return "La portada no se ha actualizado: " + e.message; }
+}
+module.exports = { prepara, sube, subePortada, FICHEROS };
 
 if (require.main === module) (async () => {
-  console.log("Subidos", await sube(require("./almacen.js")("datos"), prepara()), "ficheros");
+  const almacen = require("./almacen.js");
+  console.log("Subidos", await sube(almacen("datos"), prepara()), "ficheros");
+  console.log(await subePortada(almacen("publico")));
 })().catch(e => { console.error(e.message); process.exitCode = 1; });

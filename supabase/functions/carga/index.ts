@@ -8,6 +8,7 @@ const EMISOR = "https://token.actions.githubusercontent.com", JWKS = createRemot
 const REPO = "1508864664", RAMA = "refs/heads/main", FLUJO = "/.github/workflows/datos.yml@" + RAMA;
 const PERMISOS: Record<string, string[]> = {
   "datos/licitaciones.json": ["subir"], "datos/competencia.json": ["subir"], "datos/vencimientos.json": ["subir"], "datos/meta.json": ["subir"],
+  "publico/portada.json": ["subir"],
   "estado/estado.tar.gz": ["subir", "bajar"], "estado/anterior.tar.gz": ["subir"],
 };
 const di = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { "Content-Type": "application/json" } });
