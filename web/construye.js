@@ -4,11 +4,11 @@ const C = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"
 const lee = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 // Mensaje de la beta: un solo sitio para todas las páginas.
 const BETA = { "{{cta}}": "Suscríbete a la beta", "{{cta_nota}}": "Se abre en {{beta_año}}. Totalmente gratuita.", "{{beta_año}}": String(C.beta) };
-// Titular de la web. Sin estos datos se puede construir en local, con los huecos a la vista, pero no publicar en Render.
+// Titular de la web. Si falta algún dato, las páginas lo dicen con el texto que va entre {{sin_titular}} y {{fin}}.
 const LEGAL = { titular: "nombre o razón social", nif: "NIF", domicilio: "domicilio", correo: "correo de contacto" }, FALTA = Object.keys(LEGAL).filter(k => !C.legal[k].trim());
-if (FALTA.length) { const m = "Faltan datos legales en web/config.json: " + FALTA.map(k => LEGAL[k]).join(", "); if (process.env.RENDER) throw new Error(m); console.warn(m); }
-for (const k in LEGAL) BETA["{{" + k + "}}"] = C.legal[k].trim() || "[Falta: " + LEGAL[k] + "]";
-const beta = s => { for (const k in BETA) s = s.replaceAll(k, BETA[k]); return s; };
+if (FALTA.length) console.warn("Faltan datos legales en web/config.json: " + FALTA.map(k => LEGAL[k]).join(", "));
+for (const k in LEGAL) BETA["{{" + k + "}}"] = C.legal[k].trim();
+const beta = s => { s = s.replace(/\{\{con_titular\}\}([\s\S]*?)\{\{sin_titular\}\}([\s\S]*?)\{\{fin\}\}/g, (_, con, sin) => FALTA.length ? sin : con); for (const k in BETA) s = s.replaceAll(k, BETA[k]); return s; };
 const pon = (f, s) => { const p = path.join(D, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 const cambia = (s, L, f) => { for (const [a, b] of L) { const re = a instanceof RegExp; if (re ? !a.test(s) : !s.includes(a)) throw new Error(f + ": ya no aparece «" + String(a).slice(0, 80) + "»"); s = re ? s.replace(a, typeof b === "function" ? b : () => b) : s.split(a).join(b); } return s; };
 

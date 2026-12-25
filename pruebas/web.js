@@ -82,12 +82,13 @@ test("la beta dice lo mismo en toda la web y no promete acceso antes de abrirse"
   A.match(fs.readFileSync(path.join(D, "acceso/index.html"), "utf8"), /apuntarse_beta/);
 });
 
-test("sin los datos legales no se publica y, con ellos, salen en la privacidad y en el alta", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+test("la privacidad y el alta dicen quién es el titular o avisan de que falta", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
   const { legal } = JSON.parse(fs.readFileSync(path.join(web, "config.json"), "utf8")), falta = Object.values(legal).some(v => !v.trim());
   A.deepEqual(Object.keys(legal), ["titular", "nif", "domicilio", "correo"]);
-  const r = spawnSync(process.execPath, [path.join(web, "construye.js")], { env: { ...process.env, RENDER: "true" }, encoding: "utf8" });
-  A.equal(r.status !== 0, falta, r.stderr); if (falta) return A.match(r.stderr, /Faltan datos legales/);
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const lee = p => fs.readFileSync(path.join(web, "dist", p, "index.html"), "utf8");
+  for (const p of ["legal", "acceso"]) A.doesNotMatch(lee(p), /\{\{|\[Falta/, p);
+  if (falta) { A.match(lee("legal"), /datos del titular de esta web y un correo de contacto se publicarán/); return A.match(lee("acceso"), /Usaremos tu correo solo para avisarte/); }
   for (const v of Object.values(legal)) A.ok(lee("legal").includes(v.trim()), v);
   for (const v of [legal.titular, legal.correo]) A.ok(lee("acceso").includes(v.trim()), v);
 });

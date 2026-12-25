@@ -135,7 +135,7 @@ Web estática en Render, con Supabase para cuentas y datos y Stripe para la susc
 cd web && npm ci && npm run build
 ```
 
-- **Datos legales**: el titular, el NIF, el domicilio y el correo de contacto van en `legal`, dentro de `web/config.json`. Salen en la página de privacidad y en el alta. Si falta alguno, Render no publica y deja la versión anterior. La página promete borrar la lista de la beta como muy tarde al acabar 2027: hay que hacerlo a mano en `lista_beta`.
+- **Datos legales**: el titular, el NIF, el domicilio y el correo de contacto van en `legal`, dentro de `web/config.json`. Salen en la página de privacidad y en el alta. Mientras falte alguno, esas páginas dicen que se publicarán antes de abrir la beta: hay que rellenarlos antes. La página promete borrar la lista de la beta como muy tarde al acabar 2027: hay que hacerlo a mano en `lista_beta`.
 - **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
 - **Supabase**: ejecuta `supabase/migrations/`, lanza la carga diaria para llenar el almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
 - **Datos diarios**: `.github/workflows/datos.yml` descarga, puntúa y sube los datos cada mañana desde GitHub, sin ningún ordenador encendido. No necesita claves: GitHub firma quién es y la función `carga` de Supabase le da enlaces temporales solo para esos ficheros. Si cambias de repositorio, actualiza su número en esa función. `web/sube.js` sube los cuatro archivos y `web/estado.js` guarda el histórico en el almacén privado `estado`. También se puede lanzar a mano desde Actions.
