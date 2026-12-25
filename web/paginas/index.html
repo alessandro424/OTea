@@ -1,7 +1,7 @@
-<!-- {{nombre}}: licitaciones públicas para tu empresa | Escribe a qué se dedica tu empresa y mira cuántos contratos públicos admiten ofertas en toda España. Obras, limpieza, sanidad, transporte, formación, tecnología y más. 5 días gratis. -->
+<!-- Buscador de licitaciones públicas para empresas | Escribe a qué se dedica tu empresa y mira qué licitaciones y contratos públicos admiten ofertas hoy en toda España. 5 días gratis, sin tarjeta. -->
 {{cabecera}}
 <main>
-<div class="hero"><div class="an"><div class="hiz"><h1>La Administración compra lo&nbsp;que tú&nbsp;vendes</h1><p class="ent">Dinos a qué te dedicas y mira en el mapa qué contratos públicos admiten ofertas ahora. Después te ordenamos los que mejor encajan con tu empresa.</p>
+<div class="hero"><div class="an"><div class="hiz"><h1>La Administración compra lo&nbsp;que tú&nbsp;vendes</h1><p class="ent">Dinos a qué te dedicas y mira en el mapa qué licitaciones públicas admiten ofertas ahora. Después te ordenamos los que mejor encajan con tu empresa.</p>
 <form id="ini"><div class="par"><div><label for="act">¿A qué se dedica tu empresa?</label><div class="bus"><input id="act" role="combobox" aria-expanded="false" aria-controls="lis" aria-autocomplete="list" autocomplete="off" placeholder="Limpieza, reformas, catering…" maxlength="59"><ul id="lis" role="listbox" aria-label="Actividades" hidden></ul></div></div><label class="zon">¿Dónde trabajas?<select id="zo"><option value="">En toda España</option></select></label></div>
 <div class="chs" role="group" aria-label="Actividades habituales"><button type="button" class="chi" data-k="limp" aria-pressed="false">Limpieza</button><button type="button" class="chi" data-k="obra" aria-pressed="false">Reformas</button><button type="button" class="chi" data-k="cate" aria-pressed="false">Comedores</button><button type="button" class="chi" data-k="tran" aria-pressed="false">Autobuses</button><button type="button" class="chi" data-k="form" aria-pressed="false">Formación</button><button type="button" class="chi" data-k="soft" aria-pressed="false">Software</button></div>
 <p class="viv" id="viv" aria-live="polite"><b>{{abiertos}}</b> contratos públicos admitían ofertas el {{dia}}.</p><p class="mal" id="er" role="alert"></p>
@@ -10,7 +10,7 @@
 
 <section class="jun"><div class="an"><h2>Algunos contratos abiertos</h2><ul class="ejs" id="ejs" data-max="3">{{ejemplos}}</ul></div></section>
 
-<section id="sectores"><div class="an"><div class="cabs"><h2>Contratos abiertos en tu sector</h2><a href="/licitaciones/">Ver importes y actividades</a></div>{{sectores}}</div></section>
+<section id="sectores"><div class="an"><div class="cabs"><h2>Contratos abiertos en tu sector</h2><a href="/licitaciones/">Ver importes y actividades</a></div>{{sectores}}<h3 class="coms">También por comunidad autónoma</h3>{{comunidades}}</div></section>
 
 <section id="puntos"><div class="an dosc"><div><h2>Prueba cómo puntúa</h2><p class="sec ap">Cada contrato recibe de 0 a 100 puntos según tu empresa. Cambia las respuestas y mira qué pasa.</p>
 <form id="pun"><fieldset><legend>Contrato de ejemplo</legend><div class="chs"><label class="op c"><input type="radio" name="con" value="0" checked><span><strong>Limpieza de colegios</strong></span></label><label class="op c"><input type="radio" name="con" value="1"><span><strong>Reforma de un centro de salud</strong></span></label><label class="op c"><input type="radio" name="con" value="2"><span><strong>Compra de portátiles</strong></span></label></div></fieldset>

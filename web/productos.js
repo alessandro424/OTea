@@ -3,6 +3,7 @@ const CTA = '<div class="bot"><a class="b p" href="/acceso/#registro">Regístrat
 const f = (n, t, s, ex = "") => `<li><b class="pts${n < 68 ? " med" : ""}">${n}</b><div><strong>${t}</strong><small>${s}</small></div>${ex}</li>`;
 const P = {
   "buscador-de-contratos": {
+    ti: "Licitaciones puntuadas de 0 a 100 para tu empresa",
     n: "Buscador de contratos", b: "Las licitaciones, ordenadas para tu empresa", h: "Los contratos que te convienen, los primeros",
     e: "Reunimos los anuncios de contratos públicos y damos a cada uno de 0 a 100 puntos según lo que vendes, dónde trabajas y el tamaño que puedes asumir.",
     m: ["Ejemplo de lista ordenada por puntos", `<ul class="lmk">${f(94, "Limpieza de colegios municipales", "Sevilla · 180.000 € · quedan 19 días")}${f(81, "Limpieza de centros de salud", "Málaga · 260.000 € · quedan 12 días")}${f(57, "Limpieza de una estación de autobuses", "Murcia · 95.000 € · fuera de tu zona")}</ul>`],
@@ -11,6 +12,7 @@ const P = {
     f: [["¿Puedo cambiar cómo se puntúa?", "Sí. Puedes cambiar importes, comunidades, actividades y cuánto pesa cada factor. Todo se vuelve a ordenar al momento."], ["¿Y si un contrato no aparece?", "Puedes puntuar a mano una licitación que hayas visto en otro sitio y guardarla en tu pipeline."]]
   },
   "pipeline": {
+    ti: "Gestión de licitaciones: tablero, tareas y plazos",
     n: "Pipeline", b: "De nuevo a ganado, sin perder un plazo", h: "Todas tus ofertas en un tablero",
     e: "Pulsa «Solicitar» y el contrato entra en tu tablero. Desde ahí lo mueves de etapa hasta saber si has ganado.",
     m: ["Ejemplo de tablero con tres etapas", `<div class="tab t3"><div><p>En estudio</p><span><strong>Reforma de una biblioteca</strong>58.000 €<em>Quedan 21 días</em></span><span><strong>Pintura de colegios</strong>72.000 €<em>Quedan 16 días</em></span></div><div><p>Preparando oferta</p><span class="ur"><strong>Reforma de un centro de salud</strong>180.000 €<em>Cierra en 3 días</em></span></div><div><p>Presentada</p><span><strong>Arreglo de cubiertas</strong>74.000 €<em>Esperando resolución</em></span></div></div>`],
@@ -19,6 +21,7 @@ const P = {
     f: [["¿Presentáis la oferta por mí?", "No. La oferta la presentas tú en el portal oficial del organismo. Aquí la preparas y sigues sus plazos."], ["¿Puedo verlo de otra forma que no sea un tablero?", "Sí. También hay vista de lista y de calendario, y puedes exportarlo a Excel."]]
   },
   "requisitos-y-documentos": {
+    ti: "Requisitos para licitar: comprueba si los cumples",
     n: "Requisitos y documentos", b: "Qué piden y qué tienes ya", h: "Comprueba si cumples antes de empezar",
     e: "Guarda una vez tus certificados y documentos. En cada contrato verás qué requisitos cubres y qué te falta.",
     m: ["Ejemplo de requisitos de un contrato", '<ul class="lmk chk"><li class="si"><div><strong>ISO 9001</strong><small>Cubierto por tu certificado, válido hasta marzo de 2028</small></div></li><li class="si"><div><strong>Seguro de responsabilidad civil</strong><small>Cubierto por tu póliza</small></div></li><li class="av"><div><strong>ISO 14001</strong><small>Tu certificado caduca antes del cierre</small></div></li><li class="no"><div><strong>Clasificación empresarial</strong><small>Sin cubrir</small></div></li></ul>'],
@@ -27,6 +30,7 @@ const P = {
     f: [["¿Se suben los archivos?", "Guardamos el nombre, la fecha y un enlace al archivo, que sigue en tu carpeta de siempre."], ["¿Puedo fiarme solo de esta lista?", "No del todo. Sale de lo que dice el anuncio, así que confirma siempre los requisitos en el pliego."]]
   },
   "renovaciones": {
+    ti: "Contratos públicos que vencen pronto y quién los tiene",
     n: "Renovaciones", b: "Contratos de otros que acaban pronto", h: "Llega antes de que salga el concurso",
     e: "Mira qué contratos públicos de tu actividad terminan en los próximos meses y quién los tiene ahora. Es probable que el organismo vuelva a sacarlos.",
     m: ["Ejemplo de contratos que terminan pronto", '<ul class="lmk fin"><li><div><strong>Mantenimiento de ascensores</strong><small>Universidad · lo tiene la empresa A</small></div><em>Marzo</em></li><li><div><strong>Mantenimiento de edificios</strong><small>Ayuntamiento · lo tiene la empresa B</small></div><em>Mayo</em></li><li><div><strong>Revisión de extintores</strong><small>Hospital · lo tiene la empresa C</small></div><em>Junio</em></li></ul>'],
@@ -35,6 +39,7 @@ const P = {
     f: [["¿La fecha es segura?", "Es una estimación. Sumamos la duración publicada a la fecha de inicio y no contamos las prórrogas."], ["¿Salen todos los contratos que terminan?", "No. Solo los adjudicados que publican su duración en las fuentes que leemos."]]
   },
   "competencia-y-precio": {
+    ti: "Quién gana las licitaciones y con qué rebaja",
     n: "Competencia y precio", b: "Quién gana y con qué rebaja", h: "Pon tu precio sabiendo cómo se gana",
     e: "Consulta quién gana contratos como los tuyos y qué rebaja suele hacer sobre el importe de salida.",
     m: ["Ejemplo de precio orientativo", '<div class="prc"><p><small>Importe de salida</small><strong>120.000 €</strong></p><i><b style="width:100%"></b></i><p><small>Precio habitual para ganar</small><strong>103.200 €</strong></p><i><b class="az" style="width:86%"></b></i><p><small>Rebaja habitual</small><strong>14 %</strong></p></div>'],
@@ -43,6 +48,7 @@ const P = {
     f: [["¿Sale en todos los contratos?", "No. Solo cuando hay suficientes contratos parecidos con el precio publicado."], ["¿Me aseguráis ganar con ese precio?", "No. Es una orientación: también cuentan la calidad de tu oferta y lo que diga el pliego."]]
   },
   "mapa": {
+    ti: "Mapa de licitaciones públicas en España",
     n: "Mapa", b: "Dónde hay trabajo para ti", h: "Mira en qué comunidades te buscan", mapa: true,
     e: "Elige tu actividad y descubre dónde se concentran los contratos abiertos. Dentro de tu cuenta también verás las renovaciones.",
     q: ["Decide dónde crecer", [["Todo el país de un vistazo", "Cuantos más contratos abiertos hay, más destaca la comunidad."], ["De la zona a la lista", "Pulsa una comunidad y mira sus contratos."], ["También lo que vendrá", "Cambia la vista para ver los contratos de otros que terminan pronto."]]],
@@ -50,6 +56,7 @@ const P = {
     f: [["¿Se puede ver por provincias?", "Todavía no. El mapa llega hasta la comunidad autónoma."], ["¿Cada cuánto cambia?", "Los datos se cargan una vez al día, por la mañana."]]
   },
   "trabajo-en-equipo": {
+    ti: "Preparar licitaciones en equipo, con tareas y fechas",
     n: "Trabajo en equipo", b: "Tareas, fechas y comentarios", h: "Que nadie pregunte cómo va la oferta",
     e: "Invita a tu equipo con un enlace. Todos ven los mismos contratos, quién se encarga y qué falta.",
     m: ["Ejemplo de tareas repartidas", '<ul class="lmk chk"><li class="si"><div><strong>Leer los pliegos</strong><small>Ana · hecho</small></div></li><li class="si"><div><strong>Comprobar los certificados</strong><small>Luis · hecho</small></div></li><li class="pe"><div><strong>Aprobar el precio</strong><small>Marta · para el jueves</small></div></li><li class="pe"><div><strong>Terminar la memoria técnica</strong><small>Ana · para el lunes</small></div></li></ul>'],
@@ -58,6 +65,7 @@ const P = {
     f: [["¿Se paga por usuario?", "No. El precio es por empresa, con hasta 10 personas incluidas."], ["¿Quién puede ver nuestros datos?", "Solo las personas de tu empresa. Cada empresa tiene los suyos separados."]]
   },
   "resumen-de-pliegos": {
+    ti: "Resumen de pliegos con inteligencia artificial",
     n: "Resumen de pliegos", b: "Lo importante, sin leer cien páginas", h: "Entiende un pliego en unos minutos", pronto: true,
     e: "La inteligencia artificial leerá el pliego y te dirá qué hay que hacer, qué piden, cómo puntúan y qué riesgos tiene.",
     m: ["Ejemplo de resumen de un pliego", '<ul class="lmk res3"><li><div><small>Qué hay que hacer</small><strong>Limpieza diaria de seis colegios durante dos años</strong></div></li><li><div><small>Qué piden</small><strong>Facturar 150.000 € al año y tener la ISO 9001</strong></div></li><li><div><small>Cómo puntúan</small><strong>60 puntos el precio y 40 la memoria</strong></div></li><li><div><small>Atención</small><strong>Hay que quedarse con la plantilla actual</strong></div></li></ul>'],
@@ -66,6 +74,7 @@ const P = {
     f: [["¿Cuándo estará disponible?", "Estamos terminando de probarlo. Aún no tiene fecha."], ["¿Sustituye a leer el pliego?", "No. Sirve para decidir rápido. Antes de ofertar, lee el pliego: es lo que manda."]]
   },
   "pregunta-a-claude": {
+    ti: "Consultar licitaciones públicas con Claude",
     n: "Pregunta a Claude", b: "Pide lo que necesites con tus palabras", h: "Pregunta por tus contratos como a un compañero", pronto: true, charla: true,
     e: "Si usas Claude, el asistente de Anthropic, podrás preguntarle por tus licitaciones. Escribes como hablas y te contesta con los datos de tu empresa.",
     q: ["Respuestas sin buscar en menús", [["Conoce tu situación", "Mira tus contratos puntuados, las renovaciones y tu pipeline."], ["Te ahorra preparar informes", "Pídele un resumen para la reunión o la lista de lo que va con retraso."], ["Solo mira, no toca", "No cambia nada, no presenta ofertas y no lee los comentarios del equipo."]]],
@@ -87,7 +96,7 @@ function pagina(s, { ico, form, sitio }) {
   const v = P[s], otros = Object.keys(P), i = otros.indexOf(s), sig = [1, 2, 3].map(k => otros[(i + k) % otros.length]);
   const der = v.mapa ? '<div class="rad"><canvas id="rad" aria-hidden="true"></canvas><span id="eti" hidden></span></div>' : v.charla ? `<div class="mkt">${charla()}<p class="sec peq">Conversación de ejemplo, con datos inventados.</p></div>` : `<div class="mkt"><div class="mk" role="img" aria-label="${v.m[0]}">${v.m[1]}</div><p class="sec peq">Ejemplo con datos inventados.</p></div>`;
   const ld = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Productos", sitio + "/productos/"], [v.n, `${sitio}/productos/${s}/`]].map(([name, item], j) => ({ "@type": "ListItem", position: j + 1, name, item })) }, { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: v.f.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
-  return `<!-- ${v.n} para licitaciones públicas | ${v.e} -->
+  return `<!-- ${v.ti} | ${v.e} -->
 {{cabecera}}<main>
 <div class="hero"><div class="an${v.mapa ? "" : " fun"}"><div class="hiz"><p class="mig"><a href="/productos/">Todos los productos</a></p><h1>${ico(s)}${v.h}</h1>${v.pronto ? `<p class="avi">${PRONTO}Los productos sin esta etiqueta ya se pueden usar.</p>` : ""}<p class="ent">${v.e}</p>${v.mapa ? form : CTA}</div>${der}</div></div>
 <section><div class="an dosc"><h2>${v.q[0]}</h2><dl class="ls">${v.q[1].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
@@ -96,6 +105,6 @@ function pagina(s, { ico, form, sitio }) {
 <section><div class="an"><div class="cabs"><h2>Sigue con otro producto</h2><a href="/productos/">Ver todos</a></div><ul class="sect">${sig.map(x => `<li><a href="/productos/${x}/">${ico(x)}<strong>${P[x].n}</strong></a></li>`).join("")}</ul></div></section>
 ${cierre}</main>{{pie}}${v.mapa ? '<script src="/config.js"></script><script src="/puntos.js"></script><script src="/motor.js"></script><script src="/perfil.js"></script><script src="/radar.js"></script>' : ""}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
-const indice = ico => `<!-- Productos: todo lo que incluye {{nombre}} | Buscador de contratos públicos, pipeline, requisitos, renovaciones, competencia, mapa y trabajo en equipo. Todo en un solo precio. -->
+const indice = ico => `<!-- Software de licitaciones públicas para empresas | Buscador de contratos públicos, pipeline, requisitos, renovaciones, competencia, mapa y trabajo en equipo. Todo en un solo precio. -->
 {{cabecera}}<main><div class="an ind"><h1>Todo lo que necesitas para vender a la Administración</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo. Todo entra en el mismo precio.</p>${lista(ico)}</div>${cierre}</main>{{pie}}`;
 module.exports = { P, pagina, indice, menu };

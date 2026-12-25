@@ -9,11 +9,15 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
     A.ok(!/irontec|ironsys|ivgrowth|\{\{(nombre|logo|precio)/i.test(s), p);
   }
   const mapa = fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8"), urls = [...mapa.matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]);
-  A.ok(urls.length > 10); const trazos = fs.readFileSync(path.join(web, "dist/iconos.svg"), "utf8"); for (const s of Object.keys(require("../web/portada.js").SECTORES)) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const prods = Object.keys(require("../web/productos.js").P); A.equal(urls.filter(u => /^productos\/.+/.test(u)).length, prods.length); for (const s of prods) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
-  const ini = fs.readFileSync(path.join(web, "dist/index.html"), "utf8"); for (const u of urls.filter(u => /^licitaciones\/.+/.test(u))) A.ok(ini.split(`href="/${u}"`).length >= 4, "la portada y sus menús enlazan " + u);
+  A.ok(urls.length > 10); const trazos = fs.readFileSync(path.join(web, "dist/iconos.svg"), "utf8"); for (const s of Object.keys(require("../web/portada.js").SECTORES)) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const prods = Object.keys(require("../web/productos.js").P); A.equal(urls.filter(u => /^productos\/.+/.test(u)).length, prods.length); for (const s of prods) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const { T } = require("../web/territorios.js"), coms = Object.values(T).map(t => `licitaciones/${t.s}/`); A.equal(coms.length, 17); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12 + 17); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
+  const ini = fs.readFileSync(path.join(web, "dist/index.html"), "utf8"); for (const u of urls.filter(u => /^licitaciones\/.+/.test(u))) A.ok(ini.split(`href="/${u}"`).length >= (coms.includes(u) ? 2 : 4), "la portada y sus menús enlazan " + u);
+  const tits = new Set(), descs = new Set();
   for (const u of urls) {
     const s = fs.readFileSync(path.join(web, "dist", u, "index.html"), "utf8");
     A.ok(!/noindex/.test(s) && /rel="canonical"/.test(s) && (s.match(/<h1/g) || []).length === 1, u);
+    const tit = s.match(/<title>(.*?)<\/title>/)[1], des = s.match(/name="description" content="(.*?)"/)[1];
+    A.ok(tit.length >= 25 && tit.length <= 65, `${u}: título de ${tit.length}`); A.ok(des.length >= 80 && des.length <= 165, `${u}: descripción de ${des.length}`); A.ok(!tits.has(tit) && !descs.has(des), u + ": repetido"); tits.add(tit); descs.add(des);
+    A.ok(/property="og:image"/.test(s), u); for (const [, j] of s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(j);
     // Ningún enlace interno puede llevar a una página que no existe.
     for (const [, h] of s.matchAll(/href="(\/[^"#?]*)/g)) A.ok(fs.existsSync(path.join(web, "dist", h.endsWith("/") ? h + "index.html" : h)), u + " → " + h);
   }
@@ -61,4 +65,11 @@ test("las cifras de la portada cuentan solo contratos abiertos y nunca tumban la
     let sube; A.match(await subePortada({ upload: async (f, b) => { sube = [f, JSON.parse(b).n]; return { error: null }; } }, dir), /150 abiertas/); A.deepEqual(sube, ["portada.json", 150]);
     A.match(await subePortada({ upload: async () => ({ error: new Error("corte") }) }, dir), /corte/);
   } finally { fs.rmSync(dir, { recursive: true }); }
+});
+
+test("cada comunidad tiene sus cifras y sus ejemplos enlazan al anuncio oficial", () => {
+  const { zonas } = require("../web/portada.js"), l = (i, x) => ({ id: "a" + i, t: "servicio de limpieza de colegios públicos", o: "AYUNTAMIENTO DE PRUEBA " + i, ccaa: "Galicia", imp: 100000 + i, cpv: ["90911200"], lim: "2027-01-20", pub: "2026-12-20", url: "https://ejemplo.es/" + i, ...x });
+  const r = zonas([l(1), l(2, { lim: "2026-12-28" }), l(3, { lim: "2026-12-01" }), l(4, { url: "javascript:alert(1)" }), l(5, { ccaa: "Madrid" })], "2026-12-24", ["Galicia", "La Rioja"]);
+  A.equal(r.n, 4); A.equal(r.z.Galicia.n, 3); A.equal(r.z.Galicia.semana, 1); A.equal(r.z.Galicia.orgs, 3); A.deepEqual(r.z.Galicia.sec, { "limpieza-y-medio-ambiente": [3, 100002] });
+  A.deepEqual(r.z.Galicia.ej.map(x => x.u), ["https://ejemplo.es/1"]); A.equal(r.z["La Rioja"].n, 0); A.equal(r.z["La Rioja"].med, null);
 });

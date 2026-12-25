@@ -3,6 +3,7 @@ name: Datos diarios
 on:
   schedule:
     - cron: "17 5 * * *" # 6:17 en invierno y 7:17 en verano, hora de Madrid
+    - cron: "43 8 * * *" # Segundo intento: GitHub a veces se salta una hora. Si ya hay datos de hoy, no hace nada
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +11,20 @@ permissions:
 concurrency:
   group: datos
 jobs:
+  toca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { si: "${{ steps.mira.outputs.si }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, persist-credentials: false }
+      - id: mira
+        run: |
+          si=true; if [ "$GITHUB_EVENT_NAME" = schedule ] && grep -q "\"fecha\":\"$(date -u +%F)\"" web/zonas.json; then si=false; fi
+          echo "si=$si" | tee -a "$GITHUB_OUTPUT"
   carga:
+    needs: toca
+    if: needs.toca.outputs.si == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -41,6 +55,28 @@ jobs:
           # Lo que cuenta es que la web quede al día: la última línea del resumen lo dice.
           python -u carga/actualiza.py | tee carga.log || true
           tail -n 1 carga.log | grep -q '"web": "subida"'
+      - name: Preparar las cifras de la web
+        run: node web/portada.js web/salida publico
+      - uses: actions/upload-artifact@v7
+        with: { name: publico, path: publico, retention-days: 3 }
       - name: Guardar el estado
         if: always() && steps.baja.outcome == 'success'
         run: node web/estado.js guarda
+  # Guarda las cifras públicas en el repositorio. Al cambiar, Render vuelve a construir la web y los buscadores leen datos del día.
+  web:
+    needs: carga
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # solo para subir web/portada.json y web/zonas.json
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/download-artifact@v8
+        with: { name: publico, path: publico }
+      - run: |
+          for f in portada zonas; do node -e 'const x=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!(x.n>100&&/^\d{4}-\d\d-\d\d$/.test(x.fecha)))throw new Error("Datos incompletos")' "publico/$f.json"; cp "publico/$f.json" "web/$f.json"; done
+          git add web/portada.json web/zonas.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Datos del $(date -u +%F)"
+          git push || { git pull --rebase origin main && git push; }
