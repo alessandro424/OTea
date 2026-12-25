@@ -135,13 +135,14 @@ Web estática en Render, con Supabase para cuentas y datos y Stripe para la susc
 cd web && npm ci && npm run build
 ```
 
+- **Datos legales**: el titular, el NIF, el domicilio y el correo de contacto van en `legal`, dentro de `web/config.json`. Salen en la página de privacidad y en el alta. Si falta alguno, Render no publica y deja la versión anterior. La página promete borrar la lista de la beta como muy tarde al acabar 2027: hay que hacerlo a mano en `lista_beta`.
 - **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
 - **Supabase**: ejecuta `supabase/migrations/`, lanza la carga diaria para llenar el almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
 - **Datos diarios**: `.github/workflows/datos.yml` descarga, puntúa y sube los datos cada mañana desde GitHub, sin ningún ordenador encendido. No necesita claves: GitHub firma quién es y la función `carga` de Supabase le da enlaces temporales solo para esos ficheros. Si cambias de repositorio, actualiza su número en esa función. `web/sube.js` sube los cuatro archivos y `web/estado.js` guarda el histórico en el almacén privado `estado`. También se puede lanzar a mano desde Actions.
 - **Asistente con IA**: la función `asistente` lee la web de la empresa en el registro, elige contratos y resume pliegos con DeepSeek. Se enciende al poner el secreto `DEEPSEEK_API_KEY`; sin él, la web no enseña esas opciones. Los topes de uso están en `TOPE`, al principio de la función.
 - **Secretos de las funciones**, solo en Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITIO` y, si se activa Stripe Tax, `STRIPE_IMPUESTOS=1`.
 - **Stripe**: un precio mensual con la clave de búsqueda `equipo_mensual` y un webhook con los eventos `customer.subscription.*`.
-- **Prueba gratuita**: 5 días desde que se crea la empresa, sin tarjeta. La controla la base de datos.
+- **Beta de 2027**: todavía no está abierta. «Suscríbete a la beta» lleva a `/acceso/#registro`, que guarda el correo, la actividad y la zona en la tabla `lista_beta` de Supabase. Solo se ve y se exporta desde el panel de Supabase; al avisar a alguien, anota la fecha en `avisada`. Quien ya tiene cuenta entra como siempre, y los enlaces de invitación de los equipos siguen creando cuentas. Para abrirla: cambia en `acceso.html` el modo `beta` por `registro` y en la base de datos el valor inicial de `prueba_hasta`, que ahora da 5 días.
 - **Sectores**: `web/sectores.js` define las actividades (código CPV y palabras) y se añade al motor solo en la web. `carga/amplio.js` prepara los anuncios de todos los sectores; la versión de Irontec sigue recibiendo solo tecnología.
 - **Registro guiado**: `web/alta.js` pregunta por la empresa y `web/perfil.js` convierte las respuestas en criterios de puntuación. `/alta/?editar=1` las cambia después.
 - **Guías y noticias**: cada archivo de `web/contenido/` es una página. La primera línea lleva título, descripción, fecha y fuentes. El mapa del sitio se genera solo.
