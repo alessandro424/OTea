@@ -62,7 +62,7 @@ jobs:
       - name: Histórico de competidores
         continue-on-error: true
         # Solo trabaja cuando la fuente publica datos nuevos, una vez al mes más o menos. Si falla, la web sigue con el anterior.
-        timeout-minutes: 20
+        timeout-minutes: 40
         run: |
           python -m pip install -q --disable-pip-version-check duckdb==2.0.1
           python -u carga/historico.py historico historico/tmp

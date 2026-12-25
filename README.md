@@ -152,6 +152,7 @@ cd web && npm ci && npm run build
 | Pieza | Qué hace |
 | --- | --- |
 | `carga/historico.py` | Con los ficheros abiertos de Licit (datos de PLACSP) prepara una ficha por empresa adjudicataria y un índice. Solo trabaja cuando la fuente cambia |
+| `carga/contactos.py` | Correo, teléfono fijo, web y dirección de cada empresa, según los anuncios del diario oficial europeo |
 | `carga/amplio.js` | Añade cada día las adjudicaciones nuevas, con los enlaces a sus actas |
 | `web/sube.js` | Sube ambos a `datos/rivales/` en Supabase, a través de la función `carga` |
 | `web/rival.js` y `web/rival.css` | Buscador, empresas seguidas y ficha. Si falta el histórico, enseña solo las adjudicaciones recientes |
@@ -159,6 +160,9 @@ cd web && npm ci && npm run build
 - **Pérdidas**: son una deducción. Un organismo vuelve a sacar un contrato muy parecido y lo gana otra empresa.
 - **Lo que no se suma**: acuerdos marco e importes que no cuadran con el presupuesto. Los autónomos no se incluyen.
 - **Ofertas no ganadas**: solo salen en las actas. Se enlazan y no se descargan, porque el portal no admite lectura automática.
+- **Quién es la empresa**: domicilio, capital, cargos y grupo son del Registro Mercantil (ficheros de Licit). Se enlaza por el nombre y solo si una única sociedad se llama así.
+- **Datos personales**: de las personas solo se guarda nombre, cargo y fecha. Se descartan apoderados, socios particulares, correos con nombre de persona y móviles. La página de privacidad lo explica.
+- **Al cambiar lo que lleva la ficha**: sube `VER` en `carga/historico.py` y se rehará aunque la fuente sea la misma.
 - **Licencia**: Licit no indica con qué condiciones se pueden reutilizar sus ficheros. Falta pedirles permiso.
 
 La página pública de integraciones sale de `web/integraciones.js`. Al activar HubSpot o Claude, quita ahí su `pronto`.
@@ -229,6 +233,7 @@ cd web && npm ci && npm run build && cd ../pruebas/local && npm ci && cd ../..  
 node --test "pruebas/*.js"
 python pruebas/test_enviar.py
 python pruebas/test_placsp.py
+python pruebas/test_contactos.py
 ```
 
 Ejemplos de preguntas:

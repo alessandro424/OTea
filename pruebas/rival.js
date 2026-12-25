@@ -34,3 +34,17 @@ test("los concursos donde puede ir son los abiertos de su organismo o de su sect
   A.deepEqual(R.abiertos(V, L, HOY).map(x => x.l.id), ["1", "3"]);
 });
 test("los enlaces acortados vuelven a su dirección oficial", () => { A.equal(R.larga("~abc"), U + "abc"); A.equal(R.larga("https://ted.europa.eu/1"), "https://ted.europa.eu/1"); A.equal(R.larga(""), ""); });
+test("cada organismo sale una vez, con su dinero, sus fechas y lo próximo que termina", () => {
+  const largo = "Junta de Gobierno del Consorcio de Servicios Medioambientales y Abastecimiento de Agua de la Provincia de Toledo y Cuenca", V = R.junta([h({ o: largo, imp: 5000 }), h({ u: "~2", o: largo.slice(0, 110), f: "2024-01-01", fin: "2027-01-10", imp: 3000 }), h({ u: "~3", o: "Otro", marca: 1, imp: 9e6 })], []), C = R.clientes(V, HOY);
+  A.equal(C.length, 2); A.deepEqual([C[0].k, C[0].n, C[0].imp, C[0].de, C[0].u, C[0].fin, C[0].s], [largo, 2, 8000, "2024-01-01", "2026-06-01", "2027-01-10", "9091"]); A.equal(C[1].imp, 0, "un acuerdo marco no suma");
+});
+test("el cara a cara junta coincidencias, contratos quitados y perdidos, sin autónomos", () => {
+  const D = R.duelos([["B1", "Uno", 4], ["12345678Z", "Una persona", 9]], [{ nif: "B2", otro: "Dos" }], [{ nif: "B2", otro: "Dos" }, { nif: "B1", otro: "Uno" }]);
+  A.deepEqual(D.map(x => [x.k, x.c, x.g, x.p]), [["B1", 4, 1, 0], ["B2", 0, 1, 1]]);
+});
+test("el directorio filtra por sector, zona, tamaño y actividad y ordena", () => {
+  const E = [["A", "a", 5, 900, "2026-01-01", 50, 2, "90", "ES61"], ["B", "b", 9, 20, "2020-01-01", 0, 0, "90", "ES61"], ["C", "c", 2, 5000, "2026-05-01", 4000, 1, "72", "ES30"]], f = x => R.explora(E, { s: "", z: "", t: "", a: "0", o: "a12", ...x }).map(e => e[0]).join("");
+  A.equal(f(), "CAB"); A.equal(f({ a: "1" }), "CA"); A.equal(f({ s: "90", o: "k" }), "BA"); A.equal(f({ t: "c" }), "C"); A.equal(f({ t: "a" }), "A", "sin contratos en el año no hay tamaño"); A.equal(f({ z: "ES30" }), "C");
+});
+test("los nombres del Registro Mercantil se leen bien", () => { A.equal(R.propio("DE ANDRES CONDE MARIA DEL CARMEN"), "De Andres Conde Maria del Carmen"); A.equal(R.propio("ÁLVAREZ-ÑÍGUEZ JOSÉ"), "Álvarez-Ñíguez José"); });
+test("el peso del precio sale de los contratos que lo publican", () => { const V = R.junta([40, 50, 60, 70, 80].map((p, i) => [...h({ u: "~p" + i }), p, 100 - p]), []); A.equal(V[0].pp > 0, true); A.equal(R.resumen(V, {}, HOY).peso, 60); });
