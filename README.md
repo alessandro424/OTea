@@ -156,7 +156,14 @@ cd web && npm ci && npm run build
 | `carga/amplio.js` | Añade cada día las adjudicaciones nuevas, con los enlaces a sus actas |
 | `web/sube.js` | Sube ambos a `datos/rivales/` en Supabase, a través de la función `carga` |
 | `web/rival.js` y `web/rival.css` | Buscador, empresas seguidas y ficha. Si falta el histórico, enseña solo las adjudicaciones recientes |
+| `web/compara.js` | Comparación de hasta tres empresas (`#competencia/NIF~NIF`) y estudio de un grupo (`#competencia/~estudio`) |
+| `web/graficos.js` | Gráficos comunes: columnas, líneas, mapa, barras enfrentadas y tabla de color |
+| `web/informe.js` | Contenido de las descargas de ficha, comparación y estudio |
+| `web/pdf.js` y `web/excel.js` | Escriben los archivos en el navegador, sin programas externos |
 
+- **Fechas**: el periodo elegido recorta la ficha, la comparación, el estudio y sus descargas. Lo que termina pronto se cuenta siempre con todo el histórico.
+- **Estudio de un sector**: entran las empresas que tienen ese sector como principal. Puede faltar alguna que trabaje en él de forma secundaria, y el informe lo avisa.
+- **Apuntes del equipo**: no salen en ninguna descarga.
 - **Pérdidas**: son una deducción. Un organismo vuelve a sacar un contrato muy parecido y lo gana otra empresa.
 - **Lo que no se suma**: acuerdos marco e importes que no cuadran con el presupuesto. Los autónomos no se incluyen.
 - **Ofertas no ganadas**: solo salen en las actas. Se enlazan y no se descargan, porque el portal no admite lectura automática.
