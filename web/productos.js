@@ -39,13 +39,13 @@ const P = {
     f: [["¿La fecha es segura?", "Es una estimación. Sumamos la duración publicada a la fecha de inicio y no contamos las prórrogas."], ["¿Salen todos los contratos que terminan?", "No. Solo los adjudicados que publican su duración en las fuentes que leemos."]]
   },
   "competencia-y-precio": {
-    ti: "Quién gana las licitaciones y con qué rebaja",
-    n: "Competencia y precio", b: "Quién gana y con qué rebaja", h: "Pon tu precio sabiendo cómo se gana",
-    e: "Consulta quién gana contratos como los tuyos y qué rebaja suele hacer sobre el importe de salida.",
-    m: ["Ejemplo de precio orientativo", '<div class="prc"><p><small>Importe de salida</small><strong>120.000 €</strong></p><i><b style="width:100%"></b></i><p><small>Precio habitual para ganar</small><strong>103.200 €</strong></p><i><b class="az" style="width:86%"></b></i><p><small>Rebaja habitual</small><strong>14 %</strong></p></div>'],
-    q: ["Decide con datos, no a ojo", [["Un precio de partida", "Calculado con la rebaja habitual de contratos parecidos."], ["Quién suele ganar", "Las empresas con más contratos de tu actividad y los organismos que las eligen."], ["Qué hizo antes ese organismo", "Sus contratos anteriores parecidos, con ganador e importe."]]],
-    p: [["Abre un contrato", "Verás los parecidos ya adjudicados."], ["Prueba tu precio", "Te decimos cómo queda frente a lo habitual."], ["Guárdalo", "Tu equipo lo verá en la ficha."]],
-    f: [["¿Sale en todos los contratos?", "No. Solo cuando hay suficientes contratos parecidos con el precio publicado."], ["¿Me aseguráis ganar con ese precio?", "No. Es una orientación: también cuentan la calidad de tu oferta y lo que diga el pliego."]]
+    ti: "Radar de competidores en licitaciones públicas",
+    n: "Radar de competidores", b: "Qué ganan, qué pierden y a qué precio", h: "Mira qué hace tu competencia",
+    e: "Busca una empresa y consulta los contratos públicos que ha ganado, por cuánto, qué rebaja hizo, cuáles ha perdido y cuáles le terminan pronto.",
+    m: ["Ejemplo de ficha de un competidor", '<ul class="lmk res3"><li><div><small>Dinero ganado desde 2019</small><strong>4,2 millones de euros en 61 contratos</strong></div></li><li><div><small>Rebaja cuando tiene rivales</small><strong>12 %, frente al 9 % de su sector</strong></div></li><li><div><small>Contratos que conserva</small><strong>6 de cada 10 cuando vuelven a salir</strong></div></li><li><div><small>Le terminan este año</small><strong>8 contratos, por 510.000 €</strong></div></li></ul>'],
+    q: ["Conoce a tu rival antes de ofertar", [["Todo lo que ha ganado", "Año a año, con el organismo, las fechas, el presupuesto, el precio y cuántas empresas se presentaron."], ["Lo que pierde y lo que quita", "Contratos que tenía y ahora lleva otra empresa, y los que ha ganado a otras."], ["Dónde puedes adelantarte", "Los contratos que le terminan pronto y los concursos abiertos que le encajan."], ["Un precio de partida", "En cada contrato, la rebaja habitual para ganar otros parecidos."]]],
+    p: [["Busca por nombre o NIF", "Hay más de 130.000 empresas con contratos públicos."], ["Sigue a tus rivales", "Hasta 12, con sus novedades juntas."], ["Decide tu precio", "Sabiendo a quién te enfrentas y cómo gana."]],
+    f: [["¿Veo también las ofertas que no ganó?", "No todas. Los datos públicos dicen quién gana y cuántos se presentaron. El resto de empresas suele salir en las actas: cuando el anuncio las publica, te damos el enlace."], ["¿Cómo sabéis que ha perdido un contrato?", "Buscamos cuándo un organismo vuelve a sacar un contrato muy parecido y lo gana otra empresa. Es una deducción nuestra, no un dato oficial."], ["¿Cada cuánto se actualiza?", "Las adjudicaciones nuevas entran cada mañana. No aparecen las que el organismo no publica."], ["¿Me aseguráis ganar con el precio orientativo?", "No. También cuentan la calidad de tu oferta y lo que diga el pliego."]]
   },
   "mapa": {
     ti: "Mapa de licitaciones públicas en España",
@@ -107,4 +107,4 @@ ${cierre}</main>{{pie}}${v.mapa ? '<script src="/config.js"></script><script src
 }
 const indice = ico => `<!-- Software de licitaciones públicas para empresas | Buscador de contratos públicos, pipeline, requisitos, renovaciones, competencia, mapa y trabajo en equipo. Gratis en la beta de {{beta_año}}. -->
 {{cabecera}}<main><div class="an ind"><h1>Todo lo que necesitas para vender a la Administración</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo. Todo, menos lo marcado como «Próximamente», entra en la beta gratuita.</p>${lista(ico)}</div>${cierre}</main>{{pie}}`;
-module.exports = { P, pagina, indice, menu };
+module.exports = { P, pagina, indice, menu, cierre };

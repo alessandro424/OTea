@@ -82,6 +82,16 @@ test("la beta dice lo mismo en toda la web y no promete acceso antes de abrirse"
   A.match(fs.readFileSync(path.join(D, "acceso/index.html"), "utf8"), /apuntarse_beta/);
 });
 
+test("las integraciones separan lo que ya funciona de lo que está por llegar", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const { I } = require("../web/integraciones.js"), D = path.join(web, "dist"), lee = p => fs.readFileSync(path.join(D, p), "utf8"), t = lee("iconos.svg"), pg = lee("integraciones/index.html"), ini = lee("index.html");
+  for (const x of I) { A.ok(t.includes(`id="${x.id}"`), "falta el icono " + x.id); A.ok(pg.includes(x.n) && ini.includes(x.n), x.n); }
+  // Claude sigue como «Próximamente» mientras su página de producto también lo diga.
+  A.equal(!!I.find(x => x.n === "Claude").pronto, !!require("../web/productos.js").P["pregunta-a-claude"].pronto);
+  const corte = pg.indexOf("<h2>Próximamente</h2>"); for (const x of I) A.equal(pg.indexOf(x.c) > corte, !!x.pronto, x.n);
+  A.match(lee("sitemap.xml"), /\/integraciones\/</);
+});
+
 test("la privacidad y el alta dicen quién es el titular o avisan de que falta", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
   const { legal } = JSON.parse(fs.readFileSync(path.join(web, "config.json"), "utf8")), falta = Object.values(legal).some(v => !v.trim());
   A.deepEqual(Object.keys(legal), ["titular", "nif", "domicilio", "correo"]);
