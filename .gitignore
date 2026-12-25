@@ -9,3 +9,4 @@ web/datos/
 estado.tar.gz
 carga.log
 web/salida*/
+pruebas/local/node_modules/

@@ -25,4 +25,7 @@
 <symbol id="int-carpeta" viewBox="0 0 24 24"><path d="M3 19.5v-14h6l2.2 2.8H21v11.2ZM9.5 14h5M12.5 12l2 2-2 2"/></symbol>
 <symbol id="int-fuentes" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5ZM5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3 20.5h18M4 17.5h16"/></symbol>
 <symbol id="int-mcp" viewBox="0 0 24 24"><path d="M8.5 3v4.5M15.5 3v4.5M6 7.5h12v4a6 6 0 0 1-12 0ZM12 17.5V21"/></symbol>
+<symbol id="int-crm" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.2 8.2l3.6 7.5M16.8 8.2l-3.6 7.5"/></symbol>
+<symbol id="int-rayo" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6Z"/></symbol>
+<symbol id="int-api" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
 </svg>

@@ -147,9 +147,84 @@ cd web && npm ci && npm run build
 - **Registro guiado**: `web/alta.js` pregunta por la empresa y `web/perfil.js` convierte las respuestas en criterios de puntuación. `/alta/?editar=1` las cambia después.
 - **Guías y noticias**: cada archivo de `web/contenido/` es una página. La primera línea lleva título, descripción, fecha y fuentes. El mapa del sitio se genera solo.
 
+### Radar de competidores
+
+| Pieza | Qué hace |
+| --- | --- |
+| `carga/historico.py` | Con los ficheros abiertos de Licit (datos de PLACSP) prepara una ficha por empresa adjudicataria y un índice. Solo trabaja cuando la fuente cambia |
+| `carga/amplio.js` | Añade cada día las adjudicaciones nuevas, con los enlaces a sus actas |
+| `web/sube.js` | Sube ambos a `datos/rivales/` en Supabase, a través de la función `carga` |
+| `web/rival.js` y `web/rival.css` | Buscador, empresas seguidas y ficha. Si falta el histórico, enseña solo las adjudicaciones recientes |
+
+- **Pérdidas**: son una deducción. Un organismo vuelve a sacar un contrato muy parecido y lo gana otra empresa.
+- **Lo que no se suma**: acuerdos marco e importes que no cuadran con el presupuesto. Los autónomos no se incluyen.
+- **Ofertas no ganadas**: solo salen en las actas. Se enlazan y no se descargan, porque el portal no admite lectura automática.
+- **Licencia**: Licit no indica con qué condiciones se pueden reutilizar sus ficheros. Falta pedirles permiso.
+
+La página pública de integraciones sale de `web/integraciones.js`. Al activar HubSpot o Claude, quita ahí su `pronto`.
+
+### Conexiones: Excel, HubSpot, Odoo y otras
+
+Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al solicitar, la oportunidad se crea en el CRM; al cambiar de etapa, se actualiza esa misma.
+
+| Pieza | Qué hace |
+| --- | --- |
+| `web/excel.js` | Hace el `.xlsx` en el navegador. No necesita servidor: funciona en cuanto se publica la web |
+| `supabase/migrations/20261225130000_conexiones.sql` | Detecta cada cambio de etapa, lo pone en cola y avisa a la función. Decide qué datos salen (`datos_oportunidad`), los reintentos y los permisos |
+| `supabase/functions/conexiones/` | `hubspot.ts` y `odoo.ts` hablan con cada CRM, `red.ts` decide a qué direcciones se puede ir e `index.ts` reparte los envíos y firma los webhooks |
+| `supabase/functions/api/` | Consulta de solo lectura con la clave de cada empresa: `GET /functions/v1/api/oportunidades` |
+| `web/conexiones.html` y `web/conexiones.js` | El apartado y el botón de la ficha |
+
+- **Sin duplicados**: `enlaces_crm` guarda qué ficha del CRM es cada oportunidad. Si falta (un envío cortado, una conexión nueva), se busca por la línea «Identificador de Adjudio» antes de crear.
+- **Lo corregido a mano se respeta**: al actualizar solo van la etapa y lo que ha cambiado en el anuncio.
+- **Reintentos**: 1 minuto, 5, 30, 2 horas y 12 horas. Si el CRM retira el permiso, la cola espera hasta que alguien vuelva a conectar.
+- **Direcciones**: solo https públicas en el puerto habitual. Se mira a qué servidor llevan antes de cada envío y no se siguen redirecciones.
+- **Permisos y claves**: en `conexiones_privado`, que nadie con sesión puede leer. Al desconectar se borran, y el de HubSpot además se anula allí.
+- **Webhooks**: `X-Adjudio-Firma: t=HORA,v1=HMAC`, con HMAC-SHA256 de `HORA.CUERPO` y la clave de firma de la conexión.
+- **Topes por empresa**: un HubSpot, un Odoo, 5 webhooks, 5 claves, 1.000 envíos y 2.000 consultas al día. El registro se guarda 30 días.
+
+**Odoo.** Odoo Online solo permite conexiones en el plan Personalizado; ni el gratuito ni el Estándar. Con Odoo.sh o servidor propio vale desde Odoo 15, con dirección https pública. La API se elige sola: JSON-2 desde Odoo 19 y JSON-RPC en las anteriores (Odoo la retirará en la 22). La clave de API puede caducar a los pocos meses; la pantalla avisa y pide otra.
+
+#### Ponerlo en marcha
+
+1. **Base de datos.** En Supabase, abre SQL Editor, pega el archivo de la migración y ejecútalo una sola vez. Activa `pg_net` y `pg_cron`.
+2. **Funciones.** Con la sesión de Supabase iniciada (`npx supabase login`), ejecuta `npx supabase functions deploy conexiones --no-verify-jwt --use-api` y lo mismo con `api`. Usan `SITIO`, que ya existe y tiene que ser la dirección de `web/config.json`.
+3. **Comprobación.** `/functions/v1/conexiones` tiene que responder `{"activo":true,"hubspot":false}`.
+4. **Web.** Une la rama a `main`. La pestaña solo aparece si la función y las tablas responden. HubSpot sale como «Próximamente» hasta el apartado siguiente.
+5. **Prueba real.** Conecta un Odoo o un Zapier, solicita una licitación y mira «Últimos envíos». Si lo automático se queda «En espera», mira en SQL Editor `select status_code, error_msg from net._http_response order by id desc limit 5`: tiene que salir 202.
+
+Para parar todos los envíos automáticos: `alter table public.docs disable trigger envia_etapa`.
+
+#### Registrar la aplicación de HubSpot
+
+Lo hace el dueño de la cuenta, una vez. Las claves no se escriben en el repositorio ni en un chat.
+
+1. Entra en HubSpot con la cuenta que será dueña de la aplicación. En el ordenador: `npm install -g @hubspot/cli@latest` y `hs account auth`.
+2. `hs project create`, fuera de este repositorio. Elige **App**, distribución **Marketplace**, autenticación **OAuth** y ninguna función extra.
+3. En `src/app/app-hsmeta.json`, pon el nombre y el correo de soporte, y deja `auth` así. La dirección de vuelta es la de `sitio` en `web/config.json` más `/app/hubspot/`, con la barra final:
+
+   ```json
+   "auth": {
+     "type": "oauth",
+     "redirectUrls": ["SITIO/app/hubspot/"],
+     "requiredScopes": ["oauth", "crm.objects.deals.read", "crm.objects.deals.write"],
+     "optionalScopes": [],
+     "conditionallyRequiredScopes": []
+   }
+   ```
+
+4. `hs project upload`. En HubSpot, ve a Development › Projects › tu proyecto › la aplicación › **Auth**: ahí están el Client ID y el Client secret. Si HubSpot no admite `oauth` en la lista, quítalo: lo añade solo.
+5. En Supabase, Edge Functions › Secrets, crea `HUBSPOT_CLIENT_ID` y `HUBSPOT_CLIENT_SECRET` y pega cada valor. El botón pasa solo de «Próximamente» a «Conectar».
+6. Prueba primero con una cuenta de prueba de HubSpot: conectar, solicitar, cambiar de etapa y desconectar.
+
+Antes de publicarla en el catálogo de HubSpot, la aplicación admite 25 cuentas de clientes y HubSpot avisa de que no está verificada. En cada cliente la tiene que aceptar un superadministrador o alguien con permiso para instalar aplicaciones.
+
+**Si cambia la dirección de la web**: añade la nueva a `redirectUrls` y vuelve a subir el proyecto, cambia `sitio` en `web/config.json` y el secreto `SITIO`. Las conexiones hechas siguen funcionando.
+
 ## Pruebas
 
 ```
+cd web && npm ci && npm run build && cd ../pruebas/local && npm ci && cd ../..   # solo la primera vez
 node --test "pruebas/*.js"
 python pruebas/test_enviar.py
 python pruebas/test_placsp.py

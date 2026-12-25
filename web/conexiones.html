@@ -1,0 +1,37 @@
+<section id="v-conexiones" hidden>
+ <h2>Lleva tu pipeline a donde trabajas</h2>
+ <p class="sec" style="margin:6px 0 28px;max-width:72ch">Descárgalo en Excel o conéctalo con tu CRM. Una vez conectado, cuando pulsas «Solicitar» la oportunidad se crea sola en tu CRM, y cada cambio de etapa actualiza esa misma.</p>
+ <div class="crit"><div>
+  <p class="sec" id="cx-e" role="status" style="margin-bottom:12px">Comprobando tus conexiones…</p>
+  <p class="mal" id="cx-x" role="alert"></p>
+  <article class="cxc"><div class="cabh2"><h3>Excel</h3></div><p class="sec">Todo tu pipeline en un archivo, con las fechas y los importes listos para ordenar y sumar. Es la foto de hoy: no se actualiza solo.</p><div class="bot cxb"><button class="b" id="cx-xl">Descargar en Excel</button></div><p class="peq" id="cx-xm" role="status"></p></article>
+  <article class="cxc" id="cx-hubspot"></article>
+  <article class="cxc" id="cx-odoo"></article>
+  <div id="cx-r" hidden><div class="cabh2" style="margin-top:32px"><h3>Últimos envíos</h3><button class="lnk" id="cx-a">Actualizar</button></div><div id="cx-t"></div></div>
+ </div><div>
+  <h3 style="padding-bottom:8px">Qué se envía y qué no</h3><ul class="li"><li>Se envía: título, organismo, importe sin IVA, fecha límite, comunidad, etapa, puntuación, responsable, enlace oficial e identificador.</li><li>No se envían comentarios, notas, tareas ni vuestro precio.</li><li>Lo que corrijáis a mano en el CRM se respeta. Solo cambiamos la etapa y lo que haya cambiado en el anuncio.</li><li>Si el CRM no responde, lo volvemos a intentar varias veces durante unas 15 horas.</li></ul>
+  <h3 style="padding:26px 0 8px">Dónde queda cada dato en el CRM</h3><ul class="li"><li>El título, el importe y la etapa van a sus campos.</li><li>La fecha límite va a la fecha de cierre.</li><li>El resto va en la descripción al crear la oportunidad.</li></ul>
+ </div></div>
+ <details id="cx-o" hidden style="margin-top:36px;border-top:1px solid var(--lin);padding-top:12px"><summary>Otras conexiones: Zapier, Make y equipo técnico</summary>
+ <div class="crit" style="margin-top:12px"><div>
+  <h3>Enviar a otra plataforma</h3><p class="sec" style="margin:4px 0 12px">Para otros CRM, a través de Zapier, Make, n8n o cualquier plataforma que reciba webhooks.</p>
+  <div id="cx-l"></div>
+  <div id="cx-s" hidden></div>
+  <details id="cx-d" hidden><summary>Añadir otra conexión</summary>
+   <form id="cx-f" class="cxf"><label>1. Pega aquí la dirección que te da Zapier o Make<input id="cx-u" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2000" placeholder="https://" required></label>
+    <fieldset><legend>2. Elige las etapas que se envían</legend><div id="cx-et" class="cxe"></div></fieldset>
+    <div class="bot"><button class="b" id="cx-b">Conectar y enviar una prueba</button></div></form></details>
+ </div><div>
+  <h3 style="padding-bottom:8px">Cómo se conecta</h3>
+  <details class="cxg"><summary>Con Zapier</summary><ol class="li"><li>Crea un Zap. Como primer paso elige «Webhooks by Zapier» y el evento «Catch Hook».</li><li>En la pestaña «Test», copia la dirección. Pégala aquí y pulsa «Conectar y enviar una prueba».</li><li>Vuelve a Zapier y pulsa «Test trigger». Verás la oportunidad de prueba.</li><li>Añade tu CRM como segundo paso y elige qué dato va en cada campo.</li><li>Publica el Zap.</li></ol><p class="sec peq">«Webhooks by Zapier» necesita un plan de pago de Zapier.</p></details>
+  <details class="cxg"><summary>Con Make</summary><ol class="li"><li>Crea un escenario. Como primer módulo elige «Webhooks» y después «Custom webhook».</li><li>Pulsa «Create a webhook», guárdalo y copia la dirección.</li><li>Pulsa «Run once» para que Make se quede escuchando.</li><li>Pega la dirección aquí y pulsa «Conectar y enviar una prueba». Make aprende los campos solo.</li><li>Añade tu CRM como siguiente módulo, elige qué dato va en cada campo y activa el escenario.</li></ol></details>
+  <details class="cxg"><summary>Con n8n u otra plataforma</summary><p>Crea un webhook que acepte envíos «POST» y pega aquí su dirección. En n8n, usa la de producción («Production URL») y activa el flujo.</p></details>
+  <h3 style="padding:26px 0 8px">Para que no se repitan</h3><p>Cada oportunidad lleva siempre el mismo «id». Guárdalo en un campo de tu CRM. En Zapier o Make, busca primero por ese «id»: si ya existe, actualízala; si no, créala.</p>
+ </div></div>
+ <div id="cx-api" hidden>
+  <div class="crit" style="margin-top:12px"><div><h3>Consultar tus oportunidades</h3><p class="sec" style="margin:4px 0 12px">Una clave permite leer el pipeline desde otro programa. No permite cambiar nada.</p><div id="cx-k"></div>
+   <div id="cx-kn" hidden><div class="cod"><code id="cx-kc"></code><button class="lnk" data-cop>Copiar</button></div><p class="sec peq" style="margin-top:8px">Cópiala ahora: no se vuelve a mostrar. Trátala como una contraseña.</p></div>
+   <form id="cx-kf" class="fila2" style="margin-top:12px"><input id="cx-ki" maxlength="60" placeholder="Para qué es. Por ejemplo: informe semanal" aria-label="Nombre de la clave" required><button class="b">Crear clave</button></form><p class="mal peq" id="cx-kx" role="alert"></p>
+   <div class="cod"><code id="cx-ko"></code><button class="lnk" data-cop>Copiar</button></div><p class="sec peq" style="margin-top:8px">Filtros: «etapa», «desde» (fecha del último cambio), «limite» (hasta 100) y «pagina». Para ver una sola, añade su id al final: /oportunidades/ID</p></div>
+  <div><h3>Comprobar que el envío es nuestro</h3><p style="margin:4px 0 12px">Cada envío lleva la cabecera «X-Adjudio-Firma: t=…,v1=…». «v1» es el HMAC-SHA256, en hexadecimal, de la hora «t», un punto y el cuerpo tal como llega, calculado con la clave de firma de la conexión. Rechaza los que tengan más de cinco minutos.</p><p>«X-Adjudio-Envio» se repite en los reintentos: sirve para descartar uno que ya tengas.</p></div></div></div></details>
+</section>

@@ -185,7 +185,9 @@
     if (!I) c.innerHTML = `<h2>Competidores</h2><p class="sec" style="margin-top:10px" role="status">Cargando el histórico de empresas…</p>`;
     try { await carga(); if (t !== turno) return; if (!sel) return pintaRadar(); c.innerHTML = `<p><a href="#competencia">Todos los competidores</a></p><p class="sec" style="margin-top:14px" role="status">Cargando sus contratos…</p>`; const f = await ficha(sel); if (t !== turno) return;
       if (!f) c.innerHTML = `<p><a href="#competencia">Todos los competidores</a></p><p class="vac">No tenemos contratos de esta empresa. Puede ser un autónomo, que no mostramos, o que haya ganado con otro nombre.</p>`; else { pintaFicha(f); scrollTo({ top: 0 }); $("rv-h").focus({ preventScroll: true }); } }
-    catch (x) { console.error(x); if (t === turno) c.innerHTML = `<h2>Competidores</h2><p class="mal" style="margin:10px 0" role="alert">No se ha podido cargar el histórico de empresas.</p><button class="b" data-otra="1">Volver a intentarlo</button>`; }
+    catch (x) { console.error(x); if (t !== turno) return; const L = I ? [] : A.empresas().filter(x => x.c.length).slice(0, 20);
+      // Sin el histórico quedan las adjudicaciones recientes, que llegan con el resto de los datos.
+      c.innerHTML = `<h2>Competidores</h2><p class="mal" style="margin:10px 0" role="alert">El histórico de empresas no está disponible ahora mismo.${L.length ? " Mientras tanto, estas son las que más ganan en tus actividades." : ""}</p><p><button class="b" data-otra="1">Volver a intentarlo</button></p>${L.length ? `<ul class="tar" style="margin-top:24px;max-width:78ch">${L.map(x => `<li><span>${e(x.n)}</span><span>${ctos(x.c.length)}${x.total ? " · " + din(x.total) : ""}</span></li>`).join("")}</ul>` : ""}`; }
   };
   const repasa = async () => { const f = await ficha(sel).catch(() => null); if (f && $("rv-l")) $("rv-l").innerHTML = tabla(f); };
   async function exporta() {

@@ -23,6 +23,13 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
   }
 });
 
+test("Conexiones sigue oculta en la aplicación hasta que el servidor responde y solo se anuncia en Integraciones", { skip: !fs.existsSync(path.join(web, "dist/app/conexiones.js")) }, () => {
+  const s = fs.readFileSync(path.join(web, "dist/app/index.html"), "utf8"); A.match(s, /id="cx-n" hidden>Conexiones</); A.match(s, /<section id="v-conexiones" hidden>/); A.ok(s.indexOf("/app/pipeline.js") < s.indexOf("/app/conexiones.js"));
+  for (const f of ["precio/index.html", "productos/index.html"]) A.ok(!/zapier|webhook|hubspot|odoo/i.test(fs.readFileSync(path.join(web, "dist", f), "utf8")), f);
+  // La vuelta de HubSpot no se indexa ni carga nada: solo pasa el recado a la aplicación. El Excel no depende del servidor.
+  const v = fs.readFileSync(path.join(web, "dist/app/hubspot/index.html"), "utf8"); A.match(v, /noindex/); A.ok(!/src=|supabase/.test(v)); A.ok(!fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8").includes("/app/")); A.match(s, /<button class="lnk" data-xls>Descargar en Excel</); A.ok(s.indexOf("/app/excel.js") < s.indexOf("/app/pipeline.js"));
+});
+
 test("las respuestas del registro cambian la puntuación", { skip: !fs.existsSync(path.join(__dirname, "../app/licitaciones.json")) }, () => {
   const M = require("../app/motor.js"), hoy = new Date("2026-12-23T12:00:00"), D = JSON.parse(fs.readFileSync(path.join(__dirname, "../app/licitaciones.json"), "utf8"));
   const total = c => D.reduce((n, l) => n + M.puntuar(l, c, { hoy }).pt, 0), base = total({});
@@ -85,7 +92,7 @@ test("la beta dice lo mismo en toda la web y no promete acceso antes de abrirse"
 test("las integraciones separan lo que ya funciona de lo que está por llegar", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
   A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const { I } = require("../web/integraciones.js"), D = path.join(web, "dist"), lee = p => fs.readFileSync(path.join(D, p), "utf8"), t = lee("iconos.svg"), pg = lee("integraciones/index.html"), ini = lee("index.html");
-  for (const x of I) { A.ok(t.includes(`id="${x.id}"`), "falta el icono " + x.id); A.ok(pg.includes(x.n) && ini.includes(x.n), x.n); }
+  for (const x of I) { A.ok(t.includes(`id="${x.id}"`), "falta el icono " + x.id); A.ok(pg.includes(x.b) && (!x.p || ini.includes(x.b)), x.n); }
   // Claude sigue como «Próximamente» mientras su página de producto también lo diga.
   A.equal(!!I.find(x => x.n === "Claude").pronto, !!require("../web/productos.js").P["pregunta-a-claude"].pronto);
   const corte = pg.indexOf("<h2>Próximamente</h2>"); for (const x of I) A.equal(pg.indexOf(x.c) > corte, !!x.pronto, x.n);
