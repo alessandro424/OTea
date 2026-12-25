@@ -28,3 +28,9 @@
 @media(max-width:1080px){.pf{grid-template-columns:minmax(0,1fr)}.pfa{position:static}}
 @media(max-width:760px){.tb{grid-auto-columns:82vw;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 14px}.tjp select{min-height:44px}.ets{display:flex;overflow-x:auto;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}.ets button{flex:none;min-width:104px}
  .tas li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;padding:8px 0}.tas .ck{grid-column:1/-1}.tas input:not([type=checkbox]){border-color:var(--lin)}.req li{grid-template-columns:minmax(0,1fr) 36px}.req li>div{grid-column:1/-1}.fila2{flex-wrap:wrap}.fila2 input:first-child{flex:1 1 100%}.fila2 input[type=date]{flex:1}.emb div{grid-template-columns:120px minmax(0,1fr) 30px}}
+/* Conexiones */
+.cxf{display:grid;gap:20px;margin-top:8px}.cxf fieldset{border:0;padding:0;margin:0;min-width:0}.cxf legend{font-size:14px;font-weight:600;padding:0}.cxe{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 16px}
+.cxc{border:1px solid var(--lin);border-radius:10px;padding:16px 18px 12px;margin-bottom:14px}.cxb{align-items:center;gap:8px 14px;margin:6px 0}.cxc h3{overflow-wrap:anywhere;min-width:0}
+.cxr{list-style:none;padding:0;margin:0}.cxr li{border-top:1px solid var(--lin);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}.cxr a{font-weight:600}
+.cxg{border-top:1px solid var(--lin)}.cxg:last-of-type{border-bottom:1px solid var(--lin)}.cxg[open]{padding-bottom:14px}
+@media(min-width:1081px) and (max-width:1240px){.barra nav a{padding:12px 6px;font-size:14px}}

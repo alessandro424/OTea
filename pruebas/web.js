@@ -23,6 +23,11 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
   }
 });
 
+test("Conexiones sigue oculta hasta que el servidor responde y no se anuncia en las páginas públicas", { skip: !fs.existsSync(path.join(web, "dist/app/conexiones.js")) }, () => {
+  const s = fs.readFileSync(path.join(web, "dist/app/index.html"), "utf8"); A.match(s, /id="cx-n" hidden>Conexiones</); A.match(s, /<section id="v-conexiones" hidden>/); A.ok(s.indexOf("/app/pipeline.js") < s.indexOf("/app/conexiones.js"));
+  for (const f of ["index.html", "precio/index.html", "productos/index.html"]) A.ok(!/zapier|webhook/i.test(fs.readFileSync(path.join(web, "dist", f), "utf8")), f);
+});
+
 test("las respuestas del registro cambian la puntuación", { skip: !fs.existsSync(path.join(__dirname, "../app/licitaciones.json")) }, () => {
   const M = require("../app/motor.js"), hoy = new Date("2026-12-23T12:00:00"), D = JSON.parse(fs.readFileSync(path.join(__dirname, "../app/licitaciones.json"), "utf8"));
   const total = c => D.reduce((n, l) => n + M.puntuar(l, c, { hoy }).pt, 0), base = total({});

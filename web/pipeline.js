@@ -126,6 +126,7 @@
      <label>Responsable<input data-c="responsable" data-k="responsable" list="h-gente" value="${e(s.responsable || "")}" autocomplete="off"></label><label>Nuestro precio, sin IVA<input data-c="precio" data-k="precio" type="number" min="0" value="${e(s.precio || "")}"></label>${s.imp && +s.precio ? `<p class="sec peq">${+s.precio <= s.imp ? `Baja del ${((1 - s.precio / s.imp) * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %` : `<span class="mal">Supera el presupuesto</span>`}</p>` : ""}
      <label>Notas<textarea data-c="notas" data-k="notas">${e(s.notas || "")}</textarea></label>
      <div style="display:grid">${l ? `<a href="#radar/${encodeURIComponent(l.id)}">Ver puntuación y competencia</a>` : ""}${docs.map(([t, x]) => `<a href="${e(x)}" target="_blank" rel="noopener">${t}</a>`).join("")}</div>
+     ${window.CRM ? window.CRM.boton(i) : ""}
      <div><h3>Historial</h3><ul class="his">${H.slice(0, 12).map(h => `<li>${h.a ? `Pasa a <strong>${e(h.a)}</strong>` : "Sale del pipeline"}<span class="sec peq">${e(A.fch(h.f.slice(0, 10)))}${h.q ? ", " + e(h.q) : ""}</span></li>`).join("") || `<li class="sec">Sin cambios todavía</li>`}</ul></div>
      <button class="lnk" data-et="" style="color:var(--mal)">Quitar del pipeline</button></aside></div>`;
   }
@@ -151,6 +152,7 @@
   }
   async function pide(que, hace) { const i = abierta, K = i + que; if (W[K]) return; W[K] = 1; ER[K] = ""; pinta(true); try { await hace(i); } catch (e) { ER[K] = e.message || "No ha funcionado. Vuelve a intentarlo."; } delete W[K]; if (abierta === i) pinta(true); }
   const pon = async (i, p) => { const v = F[i] = { ...(F[i] || {}), ...p }; await A.db().doc("fichas/" + i).set(v); };
+  const hoyDice = i => { const l = A && i && lic(i); return l ? { pt: A.pt(l), imp: l.imp ?? null, lim: l.est === "Anuncio previo" ? null : l.lim || null, ccaa: l.ccaa || null } : null; };
   const idL = i => (lic(i) || S()[i] || {}).id || i, cambiaT = (k, p) => guarda(abierta, { tareas: (S()[abierta].tareas || []).map(t => t.k === k ? { ...t, ...p } : t) });
   async function resumen(i) { if (!RES[i]) RES[i] = await window.PLIEGO.resume(idL(i)); return RES[i]; }
   const HACE = {
@@ -185,7 +187,9 @@
     T.addEventListener("drop", v => { const c = v.target.closest(".co"); if (!coge || !c) return; v.preventDefault(); const i = coge; coge = null; quita(); mueve(i, c.dataset.col); pinta(true); });
   }
   window.PIPE = { ...PURO,
-    parche: (a, p, f) => parche(a, p, f, A ? yo() : ""),
+    // Al cambiar de etapa se anota lo que dice hoy el anuncio: es lo que viaja al CRM (ver Conexiones).
+    parche: (a, p, f, i) => { const q = parche(a, p, f, A ? yo() : ""), c = p.estado && p.estado !== (a || {}).estado && hoyDice(i); return c ? { ...q, crm: c } : q; },
+    async alDia(i) { const c = hoyDice(i); if (c) A.guarda(i, { crm: c }); await A.espera(i); },
     monta(api) { A = api; oye(); N.iaActiva().then(x => { ia = x; pinta(); }); },
     conecta(db) { db.doc("config/biblioteca").onSnapshot(s => { B = s.exists && Array.isArray(s.data().items) ? s.data().items : []; pinta(); }, () => { }); db.collection("fichas").onSnapshot(s => { F = {}; s.docs.forEach(d => { F[d.id] = d.data(); }); pinta(); }, () => { }); },
     abre(i) { const c = (i || null) !== abierta; abierta = i || null; if (c) { aviso = ""; pinta(true); scrollTo(0, 0); const h = $("pf-h"); if (h) h.focus({ preventScroll: true }); if (abierta && ia && !RES[abierta]) { const j = abierta; N.ia("pliego", { id: idL(j), solo: true }).then(r => { if (r.listo) RES[j] = r.listo; }, () => { }); } } },

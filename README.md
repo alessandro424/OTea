@@ -146,9 +146,36 @@ cd web && npm ci && npm run build
 - **Registro guiado**: `web/alta.js` pregunta por la empresa y `web/perfil.js` convierte las respuestas en criterios de puntuación. `/alta/?editar=1` las cambia después.
 - **Guías y noticias**: cada archivo de `web/contenido/` es una página. La primera línea lleva título, descripción, fecha y fuentes. El mapa del sitio se genera solo.
 
+### Conexiones: envío a un CRM
+
+Cada empresa pega en Conexiones la dirección de un webhook (Zapier, Make, n8n u otro) y elige qué etapas se envían. Lo ve todo el equipo; solo lo cambia quien creó la cuenta.
+
+| Pieza | Qué hace |
+| --- | --- |
+| `supabase/migrations/20261225120000_conexiones.sql` | Detecta cada cambio de etapa, lo pone en cola y avisa a la función. Decide qué datos salen (`datos_oportunidad`), los reintentos y los permisos |
+| `supabase/functions/conexiones/` | Comprueba la dirección, firma y entrega. También atiende «Enviar prueba» y «Enviar al CRM» |
+| `supabase/functions/api/` | Consulta de solo lectura con la clave de cada empresa: `GET /functions/v1/api/oportunidades` |
+| `web/conexiones.html` y `web/conexiones.js` | El apartado y el botón de la ficha |
+
+- **Reintentos**: 1 minuto, 5, 30, 2 horas y 12 horas. El número de envío (`X-Adjudio-Envio`) no cambia, y el `id` de la oportunidad es siempre el mismo.
+- **Firma**: `X-Adjudio-Firma: t=HORA,v1=HMAC`, con HMAC-SHA256 de `HORA.CUERPO` y la clave de firma de la conexión.
+- **Direcciones**: solo https públicas en el puerto habitual. Se mira a qué servidor llevan antes de cada envío y no se siguen redirecciones.
+- **Topes por empresa**: 5 conexiones, 5 claves, 1.000 envíos y 2.000 consultas al día. El registro se guarda 30 días.
+
+Para ponerlo en marcha, en este orden:
+
+1. **Base de datos.** En Supabase, abre SQL Editor, pega el archivo de la migración y ejecútalo una sola vez. Activa `pg_net` y `pg_cron`.
+2. **Funciones.** Con la sesión de Supabase iniciada (`npx supabase login`), ejecuta `npx supabase functions deploy conexiones --no-verify-jwt --use-api` y lo mismo con `api`. No necesitan secretos nuevos: usan `SITIO`, que ya existe y tiene que ser la dirección actual de la web.
+3. **Comprobación.** `/functions/v1/conexiones` tiene que responder `{"activo":true}`.
+4. **Web.** Une la rama a `main`. La pestaña solo aparece si la función y las tablas responden.
+5. **Prueba real.** Conecta Zapier o Make, solicita una licitación y mira «Últimos envíos». Si la prueba llega pero lo automático se queda «En espera», mira en SQL Editor `select status_code, error_msg from net._http_response order by id desc limit 5`: tiene que salir 202.
+
+Para parar todos los envíos automáticos: `alter table public.docs disable trigger envia_etapa`.
+
 ## Pruebas
 
 ```
+cd web && npm ci && npm run build && cd ../pruebas/local && npm ci && cd ../..   # solo la primera vez
 node --test "pruebas/*.js"
 python pruebas/test_enviar.py
 python pruebas/test_placsp.py
