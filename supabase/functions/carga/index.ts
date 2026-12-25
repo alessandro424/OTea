@@ -11,6 +11,8 @@ const PERMISOS: Record<string, string[]> = {
   "publico/portada.json": ["subir"],
   "estado/estado.tar.gz": ["subir", "bajar"], "estado/anterior.tar.gz": ["subir"],
 };
+// Radar de competidores: lo del día y el histórico, que alterna entre dos series para no dejar nunca la página a medias.
+const RIVALES = /^datos\/rivales\/(dia\.(json|bin)|indice\.json|[ab]\d\.bin)$/;
 const di = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -21,8 +23,8 @@ Deno.serve(async (req) => {
   } catch { return di({ error: "token no válido" }, 401); }
   try {
     const { fichero, modo } = await req.json();
-    if (!Object.hasOwn(PERMISOS, fichero) || !PERMISOS[fichero].includes(modo)) return di({ error: "fichero no permitido" }, 403);
-    const [cubo, nombre] = fichero.split("/"), A = createClient(env("SUPABASE_URL"), LLAVE, { auth: { persistSession: false } }).storage.from(cubo);
+    if (typeof fichero !== "string" || !(RIVALES.test(fichero) ? modo === "subir" : Object.hasOwn(PERMISOS, fichero) && PERMISOS[fichero].includes(modo))) return di({ error: "fichero no permitido" }, 403);
+    const [cubo, ...resto] = fichero.split("/"), nombre = resto.join("/"), A = createClient(env("SUPABASE_URL"), LLAVE, { auth: { persistSession: false } }).storage.from(cubo);
     const { data, error } = modo === "subir" ? await A.createSignedUploadUrl(nombre, { upsert: true }) : await A.createSignedUrl(nombre, 600);
     if (error) throw error;
     return di({ url: data.signedUrl });

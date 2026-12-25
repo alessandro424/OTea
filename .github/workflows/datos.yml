@@ -59,6 +59,14 @@ jobs:
         run: node web/portada.js web/salida publico
       - uses: actions/upload-artifact@v7
         with: { name: publico, path: publico, retention-days: 3 }
+      - name: Histórico de competidores
+        continue-on-error: true
+        # Solo trabaja cuando la fuente publica datos nuevos, una vez al mes más o menos. Si falla, la web sigue con el anterior.
+        timeout-minutes: 20
+        run: |
+          python -m pip install -q --disable-pip-version-check duckdb==2.0.1
+          python -u carga/historico.py historico historico/tmp
+          if [ -f historico/marca.json ]; then node web/sube.js historico historico && cp historico/marca.json datos/historico.json; fi
       - name: Guardar el estado
         if: always() && steps.baja.outcome == 'success'
         run: node web/estado.js guarda

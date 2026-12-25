@@ -7,7 +7,16 @@
   const activa = e => !!e && (["active", "trialing", "past_due"].includes(e.estado) || new Date(e.prueba_hasta) > new Date());
   // Deja pasar a la aplicación solo con sesión, empresa y prueba o suscripción en vigor.
   let paso; const entra = () => paso ??= (async () => { if (!await sesion()) return va("/acceso/"); const e = await empresa(); if (!e) return va("/alta/"); if (!activa(e)) return va("/cuenta/"); return e; })().catch(e => { paso = null; throw e; });
-  const datos = async f => { await entra(); const { data, error } = await sb.storage.from("datos").download(f); if (error) throw error;
+  // «dura» guarda el fichero en el navegador ese tiempo, para los que son grandes y cambian poco.
+  const baja = async (f, dura) => {
+    const K = C.url + "/guardado/" + f, caja = dura && window.caches ? await caches.open("datos").catch(() => null) : null, g = caja && await caja.match(K);
+    if (g && Date.now() - +g.headers.get("x-guardado") < dura) return g.blob();
+    const { data, error } = await sb.storage.from("datos").download(f); if (error) throw error;
+    if (caja) await caja.put(K, new Response(data, { headers: { "x-guardado": String(Date.now()) } })).catch(() => { }); return data; };
+  // Lee solo un trozo de un fichero: las fichas de los competidores van una detrás de otra en ficheros grandes.
+  const trozo = async (f, ini, n) => { await entra(); const s = await sesion(), r = await fetch(`${C.url}/storage/v1/object/authenticated/datos/${f}`, { headers: { apikey: C.clave, Authorization: "Bearer " + s.access_token, Range: `bytes=${ini}-${ini + n - 1}` } });
+    if (!r.ok) throw new Error("trozo " + r.status); const b = await r.arrayBuffer(); return r.status === 206 ? b : b.slice(ini, ini + n); };
+  const datos = async (f, dura) => { await entra(); const data = await baja(f, dura);
     // Los ficheros se suben comprimidos: se reconocen por sus dos primeros bytes.
     const b = new Uint8Array(await data.slice(0, 2).arrayBuffer()); return JSON.parse(await (b[0] === 31 && b[1] === 139 ? new Response(data.stream().pipeThrough(new DecompressionStream("gzip"))) : data).text()); };
   // Criterios de la empresa, para puntuar bien desde el primer momento.
@@ -18,5 +27,5 @@
   let hayIA; const iaActiva = () => hayIA ??= (async () => { try { const r = await fetch(C.url + "/functions/v1/asistente", { headers: { apikey: C.clave } }); return r.ok && !!(await r.json()).activo; } catch { return false; } })();
   const ia = async (accion, d) => { const { data, error } = await sb.functions.invoke("asistente", { body: { accion, ...d } }); if (!error) return data;
     let m = ""; try { m = (await error.context.json()).error; } catch { } throw Object.assign(new Error(m || "El asistente no responde. Vuelve a intentarlo."), { corte: !m }); };
-  window.NUBE = { iaActiva, ia, sb, va, sesion, empresa, activa, entra, datos, criterios, google, pago };
+  window.NUBE = { iaActiva, ia, sb, va, sesion, empresa, activa, entra, datos, trozo, criterios, google, pago };
 })();

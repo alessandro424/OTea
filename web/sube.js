@@ -10,9 +10,9 @@ function prepara(dir = D) {
     return [f, require("node:zlib").gzipSync(b)]; // nube.js los descomprime
   });
 }
-async function sube(almacen, F) {
+async function sube(almacen, F, contentType = "application/json") {
   for (const [f, b] of F) {
-    let e; for (let k = 0; k < 3; k++) { ({ error: e } = await almacen.upload(f, b, { contentType: "application/json" })); if (!e) break; await new Promise(r => setTimeout(r, 500 * 2 ** k)); }
+    let e; for (let k = 0; k < 3; k++) { ({ error: e } = await almacen.upload(f, b, { contentType })); if (!e) break; await new Promise(r => setTimeout(r, 500 * 2 ** k)); }
     if (e) throw new Error("No se ha podido subir " + f + ": " + e.message);
   }
   return F.length;
@@ -26,10 +26,20 @@ async function subePortada(almacen, dir = D) {
     return "Portada al día: " + r.n + " abiertas";
   } catch (e) { return "La portada no se ha actualizado: " + e.message; }
 }
-module.exports = { prepara, sube, subePortada, FICHEROS };
+// Radar de competidores: lo del día y, cuando se renueva, el histórico. Si falla, la página sigue con lo que tenía.
+async function subeRivales(almacen, dir = path.join(D, "rivales"), nombres = ["dia.bin", "dia.json"]) {
+  try {
+    const F = nombres.map(f => { const b = fs.readFileSync(path.join(dir, f)); if (b.length < 100) throw new Error(f + " está vacío"); return ["rivales/" + f.replace(".json.gz", ".json"), f.endsWith(".json") ? require("node:zlib").gzipSync(b) : b]; });
+    await sube(almacen, F, "application/octet-stream"); return "Competidores al día: " + F.length + " ficheros";
+  } catch (e) { return "Los competidores no se han actualizado: " + e.message; }
+}
+module.exports = { prepara, sube, subePortada, subeRivales, FICHEROS };
 
 if (require.main === module) (async () => {
   const almacen = require("./almacen.js");
+  // «historico <carpeta>» sube lo que deja carga/historico.py: primero las fichas y al final el índice que las señala.
+  if (process.argv[2] === "historico") { const d = process.argv[3], t = await subeRivales(almacen("datos"), d, [...fs.readdirSync(d).filter(f => /^[ab]\d\.bin$/.test(f)).sort(), "indice.json.gz"]); console.log(t); if (!t.startsWith("Competidores")) process.exitCode = 1; return; }
   console.log("Subidos", await sube(almacen("datos"), prepara()), "ficheros");
   console.log(await subePortada(almacen("publico")));
+  console.log(await subeRivales(almacen("datos")));
 })().catch(e => { console.error(e.message); process.exitCode = 1; });

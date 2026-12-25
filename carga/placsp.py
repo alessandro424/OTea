@@ -14,6 +14,7 @@ F=os.path.join(BASE,f'fondo_{feed}.json' if fondo else f'placsp_{feed}.json')
 INI={'643':'2026-12-21T13:44:48','1044':'2026-12-18T21:08:48'}
 CPV=re.compile(r'^(72|48|642|3255|3252|3241|3242|3243|3250|3258|3232|3235|3223|3512|3022|3023|3021|3020|3021|5031|5032|5033|5034|5061|5130|5131|5160|5161|7131|7135|7141|7951|7999|7941|7942|8053|8042|7971|7340|7330|7310|7320|7300)')
 KW=re.compile(r'telefon|centralit|voz ip|voip|contact center|call center|asterisk|ivoz|omnicanal|ciberseg|cibers|seguridad de la informaci|\bens\b|esquema nacional|\bsoc\b|pentest|nube|cloud|proxmox|vmware|virtualiz|kubernetes|contenedor(es)? de aplic|hiperconverg|servidor|backup|copias de seguridad|software|aplicaci[oó]n (web|m[oó]vil|inform)|desarrollo web|p[aá]gina web|portal|sede electr|inteligencia artificial|chatbot|asistente virtual|big data|anal[ií]tica|dato|videovigil|cctv|c[aá]maras|control de acceso|intrusi|megafon|interfon|wifi|red corporativa|electr[oó]nica de red|012|010|112|inform[aá]tic|open source|c[oó]digo abierto|nextcloud|zimbra|moodle|suitecrm|solr|digital',re.I)
+ACTA=re.compile(r'\bactas?\b|informe.{0,20}valoraci|apertura.{0,25}(oferta|sobre|proposici)|valoraci[oó]n.{0,20}oferta',re.I)
 L=lambda t:t.rsplit('}',1)[-1]
 def f(e,*path):
     for p in path:
@@ -71,8 +72,10 @@ def entry(e):
         for r in (c for c in cfs if L(c.tag)=='TenderResult'):
             n=tx(r,'WinningParty','PartyName','Name')
             if not n: continue
-            i=num(tx(r,'AwardedTenderedProject','LegalMonetaryTotal','TaxExclusiveAmount')); a=g.setdefault(n,[n[:120],0,tx(r,'AwardDate'),num(tx(r,'ReceivedTenderQuantity'))]); a[1]+=i or 0
+            i=num(tx(r,'AwardedTenderedProject','LegalMonetaryTotal','TaxExclusiveAmount')); a=g.setdefault(n,[n[:120],0,tx(r,'AwardDate'),num(tx(r,'ReceivedTenderQuantity')),tx(r,'WinningParty','PartyIdentification','ID'),num(tx(r,'LowerTenderAmount')),num(tx(r,'HigherTenderAmount'))]); a[1]+=i or 0
         d['adj']=list(g.values())[:6]
+        # Actas e informes de valoración: son los documentos que dicen quién se presentó y no ganó.
+        d['actas']=[[(tx(x,'FileName') or '')[:90],tx(x,'URI')] for x in alld(cfs,'ExternalReference') if ACTA.search(tx(x,'FileName') or '') and tx(x,'URI')][:4]
     return d
 def rel(d): return any(CPV.match(c) for c in d['cpv']) or bool(KW.search(d['titulo'] or ''))
 # Todos los sectores: anuncios vivos, y quién ganó los ya adjudicados.
@@ -87,7 +90,7 @@ def meteA(A,d):
     if A['act'].get(i,'')>d['act']: return
     A['act'][i]=d['act']; A['items'].pop(i,None)
     if d['estado'] in('PUB','PRE'): A['items'][i]=d
-    elif d.get('adj'): A['gana'][i]=dict(t=(d['titulo'] or '')[:220],o=d['organo'],nif=d['nif'],nuts=d['nuts'],lugar=d['lugar'],cpv=d['cpv'][:3],imp=d['pbl'] or d['valor'],dur=d['dur'],url=d['url'],act=d['act'][:10],adj=d['adj'])
+    elif d.get('adj'): A['gana'][i]=dict(t=(d['titulo'] or '')[:220],o=d['organo'],nif=d['nif'],nuts=d['nuts'],lugar=d['lugar'],cpv=d['cpv'][:3],imp=d['pbl'] or d['valor'],dur=d['dur'],url=d['url'],act=d['act'][:10],adj=d['adj'],**({'actas':d['actas']} if d.get('actas') else {}))
 def guardaA(A):
     h=D.date.today(); v=str(h-D.timedelta(1)); a=str(h-D.timedelta(120)); g=str(h-D.timedelta(400))
     A['items']={k:x for k,x in A['items'].items() if (x['limite'] or '9')>=v or x['estado']=='PRE' and x['act'][:10]>=str(h-D.timedelta(240))}

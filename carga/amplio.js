@@ -40,6 +40,14 @@ const gana = V.filter(x => !ya.has(x.id)).sort((a, b) => b.ini.localeCompare(a.i
 const tec = (J("venc.json", { mer: [] }).mer || []).map(({ base, ver, en, est, k, mio, ...x }) => x);
 const R = [...tec, ...vence, ...gana]; for (const x of R) for (const k in x) if (x[k] == null) delete x[k];
 
+// Para el radar de competidores: lo adjudicado que ya hemos leído, una ficha comprimida por empresa y un índice que dice dónde está cada una.
+// Completa el histórico de carga/historico.py, que se renueva de vez en cuando. Se busca por NIF y, si el anuncio no lo trajo, por nombre.
+const EMP = new Map(), fija = s => "~" + s.slice(80), corto = u => (u || "").startsWith("https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=") ? fija(u) : u, juridica = s => { s = String(s || "").toUpperCase().replace(/[\s.-]/g, ""); return /^([A-HJNP-SUVW]\d{7}[0-9A-J]|[A-Z]{2}[A-Z0-9]{7,13})$/.test(s) ? s : null; };
+for (const g of G) for (const a of g.adj) { const c = juridica(a[4]) || M.nomE(a[0]).replace(/ /g, ""); if (!c || a[4] && !juridica(a[4])) continue; const e = EMP.get(c) || EMP.set(c, []).get(c); if (e.length < 400) e.push([g.f, g.act, corta(g.t, 160), corta(g.o, 110), g.cpv[0] || "", (g.nuts || "").slice(0, 5), a[1] || null, g.uno ? g.imp || null : null, a[3] > 0 && a[3] < 500 ? a[3] : null, a[5] || null, a[6] || null, g.fin && g.fin > g.f ? g.fin : null, corto(g.url), corta(a[0], 90), g.adj.length, (g.actas || []).map(x => [x[0], x[1].replace(/^.*DocumentIdParam=/, "~")])]); }
+fs.mkdirSync(path.join(out, "rivales"), { recursive: true });
+const trozos = [], dondeE = {}; let posE = 0; for (const [c, L] of EMP) { const b = require("node:zlib").gzipSync(JSON.stringify(L.sort((x, y) => y[0].localeCompare(x[0])))); dondeE[c] = [posE, b.length, L.length]; trozos.push(b); posE += b.length; }
+fs.writeFileSync(path.join(out, "rivales/dia.bin"), Buffer.concat(trozos)); fs.writeFileSync(path.join(out, "rivales/dia.json"), JSON.stringify({ hasta: HOY, n: G.length, e: dondeE }));
+
 const w = (f, x) => fs.writeFileSync(path.join(out, f), JSON.stringify(x));
 w("licitaciones.json", L); w("competencia.json", C); w("vencimientos.json", R); w("meta.json", [meta(L, J("estado.json"), HOY, process.env.RADAR_HORA, nuevas, J("amplio_643.json", {}).fin && J("amplio_1044.json", {}).fin)]);
-console.log(JSON.stringify({ licitaciones: L.length, nuevas, competencia: C.length, renovaciones: tec.length + vence.length, adjudicados: gana.length }));
+console.log(JSON.stringify({ licitaciones: L.length, nuevas, competencia: C.length, renovaciones: tec.length + vence.length, adjudicados: gana.length, empresas: EMP.size }));

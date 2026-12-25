@@ -147,6 +147,22 @@ cd web && npm ci && npm run build
 - **Registro guiado**: `web/alta.js` pregunta por la empresa y `web/perfil.js` convierte las respuestas en criterios de puntuación. `/alta/?editar=1` las cambia después.
 - **Guías y noticias**: cada archivo de `web/contenido/` es una página. La primera línea lleva título, descripción, fecha y fuentes. El mapa del sitio se genera solo.
 
+### Radar de competidores
+
+| Pieza | Qué hace |
+| --- | --- |
+| `carga/historico.py` | Con los ficheros abiertos de Licit (datos de PLACSP) prepara una ficha por empresa adjudicataria y un índice. Solo trabaja cuando la fuente cambia |
+| `carga/amplio.js` | Añade cada día las adjudicaciones nuevas, con los enlaces a sus actas |
+| `web/sube.js` | Sube ambos a `datos/rivales/` en Supabase, a través de la función `carga` |
+| `web/rival.js` y `web/rival.css` | Buscador, empresas seguidas y ficha. Si falta el histórico, enseña solo las adjudicaciones recientes |
+
+- **Pérdidas**: son una deducción. Un organismo vuelve a sacar un contrato muy parecido y lo gana otra empresa.
+- **Lo que no se suma**: acuerdos marco e importes que no cuadran con el presupuesto. Los autónomos no se incluyen.
+- **Ofertas no ganadas**: solo salen en las actas. Se enlazan y no se descargan, porque el portal no admite lectura automática.
+- **Licencia**: Licit no indica con qué condiciones se pueden reutilizar sus ficheros. Falta pedirles permiso.
+
+La página pública de integraciones sale de `web/integraciones.js`. Al activar HubSpot o Claude, quita ahí su `pronto`.
+
 ### Conexiones: Excel, HubSpot, Odoo y otras
 
 Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al solicitar, la oportunidad se crea en el CRM; al cambiar de etapa, se actualiza esa misma.
