@@ -35,3 +35,4 @@
 .cxm{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:8px}.cxm label{font-weight:400}.cxm select{margin:0;width:100%}.cxc .cxf{margin:12px 0}
 .cxg{border-top:1px solid var(--lin)}.cxg:last-of-type{border-bottom:1px solid var(--lin)}.cxg[open]{padding-bottom:14px}
 @media(min-width:1081px) and (max-width:1240px){.barra nav a{padding:12px 6px;font-size:14px}}
+.cxc .cabh2{align-items:center;margin-bottom:6px}.lgo{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--lin);border-radius:8px;background:#fff;vertical-align:middle;margin-right:10px;flex:none}.lgo svg{width:22px;height:22px;display:block}.lgo svg.lgp{width:28px;height:auto}summary .lgo{width:32px;height:32px;margin-right:6px}summary .lgo svg{width:22px;height:22px}summary .lgo:last-of-type{margin-right:10px}

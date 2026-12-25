@@ -158,6 +158,7 @@ Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al solicitar, la opo
 | `supabase/functions/conexiones/` | `hubspot.ts` y `odoo.ts` hablan con cada CRM, `red.ts` decide a qué direcciones se puede ir e `index.ts` reparte los envíos y firma los webhooks |
 | `supabase/functions/api/` | Consulta de solo lectura con la clave de cada empresa: `GET /functions/v1/api/oportunidades` |
 | `web/conexiones.html` y `web/conexiones.js` | El apartado y el botón de la ficha |
+| `web/logos.js` | Los logotipos de cada plataforma, dentro de la web (trazos de Simple Icons, CC0; las marcas son de sus dueños) |
 
 - **Sin duplicados**: `enlaces_crm` guarda qué ficha del CRM es cada oportunidad. Si falta (un envío cortado, una conexión nueva), se busca por la línea «Identificador de Adjudio» antes de crear.
 - **Lo corregido a mano se respeta**: al actualizar solo van la etapa y lo que ha cambiado en el anuncio.
