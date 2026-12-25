@@ -1,5 +1,5 @@
 // Catálogo de funciones y una página para cada una. Solo se cuenta como disponible lo que ya funciona; lo demás lleva `pronto`.
-const CTA = '<div class="bot"><a class="b p" href="/acceso/#registro">Regístrate gratis</a><span class="peq">5 días de prueba. Sin tarjeta.</span></div>';
+const CTA = '<div class="bot"><a class="b p" href="/acceso/#registro">{{cta}}</a><span class="peq">{{cta_nota}}</span></div>';
 const f = (n, t, s, ex = "") => `<li><b class="pts${n < 68 ? " med" : ""}">${n}</b><div><strong>${t}</strong><small>${s}</small></div>${ex}</li>`;
 const P = {
   "buscador-de-contratos": {
@@ -91,20 +91,20 @@ const charla = () => `<div class="cha"><p class="yo" id="ch-q">${CHARLA[0][0]}</
 const PRONTO = '<span class="pro">Próximamente</span>';
 const lista = (ico, sin) => `<ul class="sec12 prod">${Object.entries(P).filter(([s]) => s !== sin).map(([s, v]) => `<li>${ico(s)}<h2><a href="/productos/${s}/">${v.n}</a>${v.pronto ? PRONTO : ""}</h2><p class="sec">${v.e}</p></li>`).join("")}</ul>`;
 const menu = ico => Object.entries(P).map(([s, v]) => `<li><a href="/productos/${s}/">${ico(s)}<span><strong>${v.n}</strong><small>${v.pronto ? "Próximamente" : v.b}</small></span></a></li>`).join("");
-const cierre = `<section id="precio"><div class="an ban"><div><h2>Todo por {{precio}} € al mes</h2><p class="sec ap">Más IVA, para hasta 10 personas. Pruébalo 5 días sin tarjeta.</p></div><div class="bot"><a class="b p" href="/acceso/#registro">Regístrate gratis</a><a class="b" href="/precio/">Ver el precio</a></div></div></section>`;
+const cierre = `<section id="precio"><div class="an ban"><div><h2>Suscríbete a la beta totalmente gratuita en {{beta_año}}</h2><p class="sec ap">Déjanos tu correo y te avisamos en cuanto se abra. Sin tarjeta y para toda tu empresa, hasta 10 personas.</p></div><div class="bot"><a class="b p" href="/acceso/#registro">{{cta}}</a><a class="b" href="/precio/">Qué incluye</a></div></div></section>`;
 function pagina(s, { ico, form, sitio }) {
   const v = P[s], otros = Object.keys(P), i = otros.indexOf(s), sig = [1, 2, 3].map(k => otros[(i + k) % otros.length]);
   const der = v.mapa ? '<div class="rad"><canvas id="rad" aria-hidden="true"></canvas><span id="eti" hidden></span></div>' : v.charla ? `<div class="mkt">${charla()}<p class="sec peq">Conversación de ejemplo, con datos inventados.</p></div>` : `<div class="mkt"><div class="mk" role="img" aria-label="${v.m[0]}">${v.m[1]}</div><p class="sec peq">Ejemplo con datos inventados.</p></div>`;
   const ld = [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Productos", sitio + "/productos/"], [v.n, `${sitio}/productos/${s}/`]].map(([name, item], j) => ({ "@type": "ListItem", position: j + 1, name, item })) }, { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: v.f.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
   return `<!-- ${v.ti} | ${v.e} -->
 {{cabecera}}<main>
-<div class="hero"><div class="an${v.mapa ? "" : " fun"}"><div class="hiz"><p class="mig"><a href="/productos/">Todos los productos</a></p><h1>${ico(s)}${v.h}</h1>${v.pronto ? `<p class="avi">${PRONTO}Los productos sin esta etiqueta ya se pueden usar.</p>` : ""}<p class="ent">${v.e}</p>${v.mapa ? form : CTA}</div>${der}</div></div>
+<div class="hero"><div class="an${v.mapa ? "" : " fun"}"><div class="hiz"><p class="mig"><a href="/productos/">Todos los productos</a></p><h1>${ico(s)}${v.h}</h1>${v.pronto ? `<p class="avi">${PRONTO}Los productos sin esta etiqueta entran en la beta.</p>` : ""}<p class="ent">${v.e}</p>${v.mapa ? form : CTA}</div>${der}</div></div>
 <section><div class="an dosc"><h2>${v.q[0]}</h2><dl class="ls">${v.q[1].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
 <section><div class="an"><h2>Cómo ${v.pronto ? "funcionará" : "funciona"}</h2><ol class="pasos">${v.p.map(([a, b]) => `<li><h3>${a}</h3><p class="sec">${b}</p></li>`).join("")}</ol></div></section>
 <section><div class="an dosc"><h2>Preguntas frecuentes</h2><div>${v.f.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
 <section><div class="an"><div class="cabs"><h2>Sigue con otro producto</h2><a href="/productos/">Ver todos</a></div><ul class="sect">${sig.map(x => `<li><a href="/productos/${x}/">${ico(x)}<strong>${P[x].n}</strong></a></li>`).join("")}</ul></div></section>
 ${cierre}</main>{{pie}}${v.mapa ? '<script src="/config.js"></script><script src="/puntos.js"></script><script src="/motor.js"></script><script src="/perfil.js"></script><script src="/radar.js"></script>' : ""}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
-const indice = ico => `<!-- Software de licitaciones públicas para empresas | Buscador de contratos públicos, pipeline, requisitos, renovaciones, competencia, mapa y trabajo en equipo. Todo en un solo precio. -->
-{{cabecera}}<main><div class="an ind"><h1>Todo lo que necesitas para vender a la Administración</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo. Todo entra en el mismo precio.</p>${lista(ico)}</div>${cierre}</main>{{pie}}`;
+const indice = ico => `<!-- Software de licitaciones públicas para empresas | Buscador de contratos públicos, pipeline, requisitos, renovaciones, competencia, mapa y trabajo en equipo. Gratis en la beta de {{beta_año}}. -->
+{{cabecera}}<main><div class="an ind"><h1>Todo lo que necesitas para vender a la Administración</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo. Todo, menos lo marcado como «Próximamente», entra en la beta gratuita.</p>${lista(ico)}</div>${cierre}</main>{{pie}}`;
 module.exports = { P, pagina, indice, menu };

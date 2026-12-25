@@ -80,3 +80,22 @@ test("cada comunidad tiene sus cifras y sus ejemplos enlazan al anuncio oficial"
   A.equal(r.n, 4); A.equal(r.z.Galicia.n, 3); A.equal(r.z.Galicia.semana, 1); A.equal(r.z.Galicia.orgs, 3); A.deepEqual(r.z.Galicia.sec, { "limpieza-y-medio-ambiente": [3, 100002] });
   A.deepEqual(r.z.Galicia.ej.map(x => x.u), ["https://ejemplo.es/1"]); A.equal(r.z["La Rioja"].n, 0); A.equal(r.z["La Rioja"].med, null);
 });
+
+test("la beta dice lo mismo en toda la web y no promete acceso antes de abrirse", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const D = path.join(web, "dist"), P = []; (function mira(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== "app") mira(p); } else if (e.name.endsWith(".html")) P.push(p); } })(D);
+  for (const p of P) { const s = fs.readFileSync(p, "utf8"), n = path.relative(D, p); A.ok(!/\{\{/.test(s), n + ": queda una marca sin sustituir"); A.ok(!/Regístrate|5 días (gratis|de prueba)|31 de diciembre de 2027|ya se pueden? usar/i.test(s), n + ": mensaje anterior a la beta"); if (/<nav aria-label="Principal">/.test(s)) A.ok(/Suscríbete a la beta/.test(s), n); }
+  for (const p of ["index.html", "precio/index.html", "productos/index.html"]) { const s = fs.readFileSync(path.join(D, p), "utf8"); A.match(s, /beta[^<]* totalmente gratuita/i, p); A.match(s, /Se abre en 2027/, p); }
+  A.match(fs.readFileSync(path.join(D, "acceso/index.html"), "utf8"), /apuntarse_beta/);
+});
+
+test("la privacidad y el alta dicen quién es el titular o avisan de que falta", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  const { legal } = JSON.parse(fs.readFileSync(path.join(web, "config.json"), "utf8")), falta = Object.values(legal).some(v => !v.trim());
+  A.deepEqual(Object.keys(legal), ["titular", "nif", "domicilio", "correo"]);
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const lee = p => fs.readFileSync(path.join(web, "dist", p, "index.html"), "utf8");
+  for (const p of ["legal", "acceso"]) A.doesNotMatch(lee(p), /\{\{|\[Falta/, p);
+  if (falta) { A.match(lee("legal"), /datos del titular de esta web y un correo de contacto se publicarán/); return A.match(lee("acceso"), /Usaremos tu correo solo para avisarte/); }
+  for (const v of Object.values(legal)) A.ok(lee("legal").includes(v.trim()), v);
+  for (const v of [legal.titular, legal.correo]) A.ok(lee("acceso").includes(v.trim()), v);
+});
