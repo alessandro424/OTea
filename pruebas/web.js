@@ -25,7 +25,9 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
 
 test("Conexiones sigue oculta hasta que el servidor responde y no se anuncia en las páginas públicas", { skip: !fs.existsSync(path.join(web, "dist/app/conexiones.js")) }, () => {
   const s = fs.readFileSync(path.join(web, "dist/app/index.html"), "utf8"); A.match(s, /id="cx-n" hidden>Conexiones</); A.match(s, /<section id="v-conexiones" hidden>/); A.ok(s.indexOf("/app/pipeline.js") < s.indexOf("/app/conexiones.js"));
-  for (const f of ["index.html", "precio/index.html", "productos/index.html"]) A.ok(!/zapier|webhook/i.test(fs.readFileSync(path.join(web, "dist", f), "utf8")), f);
+  for (const f of ["index.html", "precio/index.html", "productos/index.html"]) A.ok(!/zapier|webhook|hubspot|odoo/i.test(fs.readFileSync(path.join(web, "dist", f), "utf8")), f);
+  // La vuelta de HubSpot no se indexa ni carga nada: solo pasa el recado a la aplicación. El Excel no depende del servidor.
+  const v = fs.readFileSync(path.join(web, "dist/app/hubspot/index.html"), "utf8"); A.match(v, /noindex/); A.ok(!/src=|supabase/.test(v)); A.ok(!fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8").includes("/app/")); A.match(s, /<button class="lnk" data-xls>Descargar en Excel</); A.ok(s.indexOf("/app/excel.js") < s.indexOf("/app/pipeline.js"));
 });
 
 test("las respuestas del registro cambian la puntuación", { skip: !fs.existsSync(path.join(__dirname, "../app/licitaciones.json")) }, () => {

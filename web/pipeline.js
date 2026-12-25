@@ -180,12 +180,15 @@
       if (d.tx) return guarda(abierta, { tareas: S()[abierta].tareas.filter(t => t.k !== d.tx) }); if (d.rx) return guarda(abierta, { req: S()[abierta].req.filter(r => r.k !== d.rx) }); });
     V.addEventListener("change", v => { const d = v.target.dataset, x = v.target.value; if (d.mueve) return mueve(d.mueve, x); if (!abierta) return;
       if (d.th) cambiaT(d.th, { h: v.target.checked ? hoy() : "" }); else if (d.tq) cambiaT(d.tq, { q: x.trim() }); else if (d.tf) cambiaT(d.tf, { f: x }); else if (d.re) guarda(abierta, { req: S()[abierta].req.map(r => r.k === d.re ? { ...r, e: x } : r) }); else if (d.c) guarda(abierta, { [d.c]: x.trim() }); });
+    document.addEventListener("click", v => { if (v.target.closest("[data-xls]") && location.hash.startsWith("#seguimiento") && !excel()) $("dl-e").textContent = "Todavía no hay nada que descargar."; });
     const T = $("tablero"), quita = () => T.querySelectorAll(".sobre").forEach(c => c.classList.remove("sobre"));
     T.addEventListener("dragstart", v => { const t = v.target.closest && v.target.closest(".tj"); if (!t) return; coge = t.dataset.i; t.classList.add("va"); v.dataTransfer.effectAllowed = "move"; v.dataTransfer.setData("text/plain", coge); });
     T.addEventListener("dragend", () => { if (coge) { coge = null; quita(); T.querySelectorAll(".va").forEach(t => t.classList.remove("va")); } });
     T.addEventListener("dragover", v => { const c = v.target.closest(".co"); if (!coge || !c) return; v.preventDefault(); if (!c.classList.contains("sobre")) { quita(); c.classList.add("sobre"); } });
     T.addEventListener("drop", v => { const c = v.target.closest(".co"); if (!coge || !c) return; v.preventDefault(); const i = coge; coge = null; quita(); mueve(i, c.dataset.col); pinta(true); });
   }
+  // Descarga en Excel: se hace aquí mismo, sin servidor. Devuelve cuántas lleva.
+  function excel(todas) { const L = (todas ? Object.keys(S()).map(i => [i, vivo(i)]).filter(x => x[1].estado) : propias()).sort((a, b) => ETAPAS.indexOf(a[1].estado) - ETAPAS.indexOf(b[1].estado) || (a[1].lim || "9").localeCompare(b[1].lim || "9")); if (L.length) A.baja(`pipeline-${hoy()}.xlsx`, new Blob([window.EXCEL.pipeline(L.map(([i, s]) => [i, s, hoyDice(i)]))], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); return L.length; }
   window.PIPE = { ...PURO,
     // Al cambiar de etapa se anota lo que dice hoy el anuncio: es lo que viaja al CRM (ver Conexiones).
     parche: (a, p, f, i) => { const q = parche(a, p, f, A ? yo() : ""), c = p.estado && p.estado !== (a || {}).estado && hoyDice(i); return c ? { ...q, crm: c } : q; },
@@ -193,7 +196,7 @@
     monta(api) { A = api; oye(); N.iaActiva().then(x => { ia = x; pinta(); }); },
     conecta(db) { db.doc("config/biblioteca").onSnapshot(s => { B = s.exists && Array.isArray(s.data().items) ? s.data().items : []; pinta(); }, () => { }); db.collection("fichas").onSnapshot(s => { F = {}; s.docs.forEach(d => { F[d.id] = d.data(); }); pinta(); }, () => { }); },
     abre(i) { const c = (i || null) !== abierta; abierta = i || null; if (c) { aviso = ""; pinta(true); scrollTo(0, 0); const h = $("pf-h"); if (h) h.focus({ preventScroll: true }); if (abierta && ia && !RES[abierta]) { const j = abierta; N.ia("pliego", { id: idL(j), solo: true }).then(r => { if (r.listo) RES[j] = r.listo; }, () => { }); } } },
-    pinta, enlace,
+    pinta, enlace, excel,
     // Lo que sale en «Te toca»: plazos vencidos sin resolver y documentos a punto de caducar.
     avisos(mio) { const X = Object.keys(S()).map(i => [i, vivo(i)]).filter(([, s]) => VIVAS.slice(0, 3).includes(s.estado) && s.tipo !== "venc" && s.lim && entre(hoy(), s.lim) < 0 && mio(s)).map(([i, s]) => ({ i, s, d: entre(hoy(), s.lim), t: "El plazo terminó: di si presentasteis la oferta" }));
       return X.concat(B.filter(b => b.cad && entre(hoy(), b.cad) <= 30).map(b => ({ i: "", s: { t: b.n, responsable: "Documentos" }, d: entre(hoy(), b.cad), t: "Renovar un documento" }))); },

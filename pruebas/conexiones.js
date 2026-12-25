@@ -1,7 +1,7 @@
 // Envíos al CRM y API de consulta: permisos en un PostgreSQL de verdad y envíos contra un receptor que escucha en este ordenador.
 const { test, before, after } = require("node:test"), A = require("node:assert"), http = require("node:http"), crypto = require("node:crypto"), { hay, monta, carga } = require("./local/base.js");
 const ts = { skip: !process.features.typescript }, base = { skip: !hay || !process.features.typescript }, red = globalThis.fetch;
-const DATOS = { id: "L1", titulo: "Limpieza", etapa: "Nuevo" }, ENV = { id: "e-1", motivo: "etapa", datos: DATOS, intento: 1, nombre: "Zapier", url: "https://hooks.ejemplo.com/a/SECRETA", secreto: "adjs_prueba" };
+const DATOS = { id: "L1", titulo: "Limpieza", etapa: "Nuevo" }, ENV = { id: "e-1", tipo: "webhook", motivo: "etapa", datos: DATOS, intento: 1, nombre: "Zapier", url: "https://hooks.ejemplo.com/a/SECRETA", secreto: "adjs_prueba" };
 // Función con una base simulada: «cola» es lo que hay por enviar.
 async function simula({ cola = [ENV], fetch, dns } = {}) {
   const e = { pet: [], cierres: [] }, llama = async (f, a) => { if (f === "aviso_valido") return a.p_clave === "buena"; if (f === "toma_envios") return cola.splice(0); if (f === "cierra_envio") { e.cierres.push(a); return a.p_ok ? "enviado" : a.p_definitivo ? "fallido" : "pendiente"; } if (f === "pide_envio" || f === "pide_prueba") { e.pide = [f, a]; return { ids: ["e-1"] }; } };
@@ -33,7 +33,7 @@ test("conexiones: no sigue redirecciones y explica cada fallo sin jerga ni datos
 test("conexiones: solo atiende a la base de datos o a una persona con sesión", ts, async () => {
   const { e, avisa, pide, serv } = await simula(); A.equal((await avisa("mala"))[0], 401); A.equal((await pide({ accion: "enviar", op: "L1" }, "malo"))[0], 401); A.equal((await pide({ accion: "otra" }))[0], 400); A.equal((await pide({ accion: "prueba", id: "x' or 1=1" }))[0], 400); A.equal(e.pet.length, 0);
   const id = crypto.randomUUID(); await pide({ accion: "prueba", id }); A.deepEqual(e.pide, ["pide_prueba", { p_user: "u1", p_conexion: id }], "la persona sale de la sesión, no de lo que pide");
-  const g = await serv(new Request("https://f.test/conexiones")); A.deepEqual(await g.json(), { activo: true }); A.equal(g.headers.get("access-control-allow-origin"), "https://sitio.test");
+  const g = await serv(new Request("https://f.test/conexiones")); A.deepEqual(await g.json(), { activo: true, hubspot: false }); A.equal(g.headers.get("access-control-allow-origin"), "https://sitio.test");
 });
 test("api: solo consulta, y la clave va en la cabecera", ts, async () => {
   const T = "adj_" + "a".repeat(64); let v; const serv = await carga("api", { rpc: async (f, a) => { v = [f, a]; return { data: { estado: 200, hay_mas: false, oportunidades: a.p_id === "no" ? [] : [DATOS] }, error: null }; } }), va = async (r, h = { Authorization: "Bearer " + T }, method = "GET") => { const x = await serv(new Request("https://f.test/functions/v1/api" + r, { method, headers: h })); return [x.status, await x.json()]; };
