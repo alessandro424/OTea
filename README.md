@@ -154,7 +154,7 @@ Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al solicitar, la opo
 | Pieza | Qué hace |
 | --- | --- |
 | `web/excel.js` | Hace el `.xlsx` en el navegador. No necesita servidor: funciona en cuanto se publica la web |
-| `supabase/migrations/20261225120000_conexiones.sql` | Detecta cada cambio de etapa, lo pone en cola y avisa a la función. Decide qué datos salen (`datos_oportunidad`), los reintentos y los permisos |
+| `supabase/migrations/20261225130000_conexiones.sql` | Detecta cada cambio de etapa, lo pone en cola y avisa a la función. Decide qué datos salen (`datos_oportunidad`), los reintentos y los permisos |
 | `supabase/functions/conexiones/` | `hubspot.ts` y `odoo.ts` hablan con cada CRM, `red.ts` decide a qué direcciones se puede ir e `index.ts` reparte los envíos y firma los webhooks |
 | `supabase/functions/api/` | Consulta de solo lectura con la clave de cada empresa: `GET /functions/v1/api/oportunidades` |
 | `web/conexiones.html` y `web/conexiones.js` | El apartado y el botón de la ficha |
