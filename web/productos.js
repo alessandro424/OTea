@@ -8,7 +8,7 @@ const P = {
     e: "Reunimos los anuncios de contratos públicos y damos a cada uno de 0 a 100 puntos según lo que vendes, dónde trabajas y el tamaño que puedes asumir.",
     m: ["Ejemplo de lista ordenada por puntos", `<ul class="lmk">${f(94, "Limpieza de colegios municipales", "Sevilla · 180.000 € · quedan 19 días")}${f(81, "Limpieza de centros de salud", "Málaga · 260.000 € · quedan 12 días")}${f(57, "Limpieza de una estación de autobuses", "Murcia · 95.000 € · fuera de tu zona")}</ul>`],
     q: ["Deja de revisar portales uno a uno", [["Todo en una lista", "Juntamos la plataforma del Estado, el diario europeo TED y los anuncios de Euskadi, y quitamos los repetidos."], ["Sabes por qué encaja", "Cada contrato explica qué tienes a favor y qué en contra: actividad, importe, zona, competencia y plazo."], ["Buscas con tus palabras", "Filtra por actividad, comunidad, importe, plazo o palabra clave, y llévate la lista a Excel."]]],
-    p: [["Cuéntanos qué haces", "Ocho preguntas cortas sobre tu empresa."], ["Mira tu lista cada mañana", "Los contratos nuevos llegan ya puntuados."], ["Solicita los que quieras", "Pasan a tu pipeline con sus fechas."]],
+    p: [["Cuéntanos qué haces", "Unas preguntas cortas sobre tu empresa."], ["Mira tu lista cada mañana", "Los contratos nuevos llegan ya puntuados."], ["Solicita los que quieras", "Pasan a tu pipeline con sus fechas."]],
     f: [["¿Puedo cambiar cómo se puntúa?", "Sí. Puedes cambiar importes, comunidades, actividades y cuánto pesa cada factor. Todo se vuelve a ordenar al momento."], ["¿Me avisáis por correo de cada contrato nuevo?", "No. La lista se pone al día cada mañana y la ves al entrar en tu cuenta. Las fechas de lo que elijas sí las puedes llevar a tu calendario."], ["¿Y si un contrato no aparece?", "Puedes puntuar a mano una licitación que hayas visto en otro sitio y guardarla en tu pipeline."]],
     g: ["como-presentarse-a-una-licitacion", "procedimiento-abierto-simplificado"]
   },
@@ -83,12 +83,11 @@ const P = {
   },
   "pregunta-a-claude": {
     ti: "Consultar licitaciones públicas con Claude",
-    n: "Pregunta a Claude", b: "Pide lo que necesites con tus palabras", h: "Pregunta a Claude por tus licitaciones, como a un compañero", pronto: true, charla: true,
+    n: "Pregunta a Claude", b: "Pide lo que necesites con tus palabras", h: "Pregunta por tus contratos como a un compañero", pronto: true, charla: true,
     e: "Si usas Claude, el asistente de Anthropic, podrás preguntarle por tus licitaciones. Escribes como hablas y te contesta con los datos de tu empresa.",
     q: ["Respuestas sin buscar en menús", [["Conoce tu situación", "Mira tus contratos puntuados, las renovaciones y tu pipeline."], ["Te ahorra preparar informes", "Pídele un resumen para la reunión o la lista de lo que va con retraso."], ["Solo mira, no toca", "No cambia nada, no presenta ofertas y no lee los comentarios del equipo."]]],
     p: [["Crea tu enlace personal", "Con un botón, dentro de tu cuenta."], ["Pégalo en Claude", "En Ajustes, en el apartado Conectores."], ["Pregunta lo que quieras", "No hace falta saber de informática."]],
-    f: [["¿Necesito una cuenta de Claude?", "Sí, una tuya. Claude es un servicio de Anthropic y no está incluido en nuestro precio."], ["¿Es seguro?", "Tu enlace funciona como una contraseña: quien lo tenga puede leer tus datos. Puedes cambiarlo o quitarlo cuando quieras. Lo que preguntes pasa a tu cuenta de Claude, con las condiciones de Anthropic."], ["¿Cuándo estará disponible?", "Ya está construido y falta activarlo. Aún no tiene fecha."]],
-    g: ["como-presentarse-a-una-licitacion", "plazos-de-una-licitacion"]
+    f: [["¿Necesito una cuenta de Claude?", "Sí, una tuya. Claude es un servicio de Anthropic y no está incluido en nuestro precio."], ["¿Es seguro?", "Tu enlace funciona como una contraseña: quien lo tenga puede leer tus datos. Puedes cambiarlo o quitarlo cuando quieras. Lo que preguntes pasa a tu cuenta de Claude, con las condiciones de Anthropic."], ["¿Cuándo estará disponible?", "Ya está construido y falta activarlo. Aún no tiene fecha."]]
   }
 };
 const CHARLA = [
@@ -110,7 +109,7 @@ function pagina(s, { ico, form, sitio, lista: guias, guia }) {
 <section><div class="an dosc"><h2>${v.q[0]}</h2><dl class="ls">${v.q[1].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
 <section><div class="an"><h2>Cómo ${v.pronto ? "funcionará" : "funciona"}</h2><ol class="pasos">${v.p.map(([a, b]) => `<li><h3>${a}</h3><p class="sec">${b}</p></li>`).join("")}</ol></div></section>
 <section><div class="an dosc"><h2>Preguntas frecuentes</h2><div>${v.f.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
-<section><div class="an"><div class="cabs"><h2>Guías relacionadas</h2><a href="/guias/">Ver todas las guías</a></div>${guias(v.g.map(guia))}</div></section>
+<section><div class="an"><div class="cabs"><h2>Guías relacionadas</h2><a href="/guias/">Ver todas las guías</a></div>${guias((v.g || ["como-presentarse-a-una-licitacion", "plazos-de-una-licitacion"]).map(guia))}</div></section>
 <section><div class="an"><div class="cabs"><h2>Sigue con otro producto</h2><a href="/productos/">Ver todos</a></div><ul class="sect">${sig.map(x => `<li><a href="/productos/${x}/">${ico(x)}<strong>${P[x].n}</strong></a></li>`).join("")}</ul></div></section>
 </main>{{pie}}${v.mapa ? '<script src="/config.js"></script><script src="/puntos.js"></script><script src="/motor.js"></script><script src="/perfil.js"></script><script src="/radar.js"></script>' : ""}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
