@@ -231,7 +231,7 @@ Lo hace el dueño de la cuenta, una vez. Las claves no se escriben en el reposit
 
 Antes de publicarla en el catálogo de HubSpot, la aplicación admite 25 cuentas de clientes y HubSpot avisa de que no está verificada. En cada cliente la tiene que aceptar un superadministrador o alguien con permiso para instalar aplicaciones.
 
-**Si cambia la dirección de la web**: añade la nueva a `redirectUrls` y vuelve a subir el proyecto, cambia `sitio` en `web/config.json` y el secreto `SITIO`. Las conexiones hechas siguen funcionando.
+**Si cambia la dirección de la web**: añade la nueva a `redirectUrls` y vuelve a subir el proyecto, cambia `sitio` en `web/config.json` (y pon la anterior en `antes`, para que lleve a la nueva), el secreto `SITIO` y las direcciones de Supabase Auth. Las conexiones hechas siguen funcionando.
 
 ## Pruebas
 

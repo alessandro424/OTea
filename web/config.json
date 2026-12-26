@@ -1,2 +1,2 @@
-{ "nombre": "Adjudio", "marca": ["Adju", "dio"], "sitio": "https://liciradar-ewer.onrender.com", "supabase": "https://inqhkjplqgwwbrfipcqv.supabase.co", "clave": "sb_publishable_VZ3BcTmKHjRsXGqIeCLmhw_x3LfDB9n", "precio": 20, "beta": 2027,
+{ "nombre": "Adjudio", "marca": ["Adju", "dio"], "sitio": "https://adjudio.es", "antes": "liciradar-ewer.onrender.com", "supabase": "https://inqhkjplqgwwbrfipcqv.supabase.co", "clave": "sb_publishable_VZ3BcTmKHjRsXGqIeCLmhw_x3LfDB9n", "precio": 20, "beta": 2027,
   "legal": { "titular": "", "nif": "", "domicilio": "", "correo": "" } }

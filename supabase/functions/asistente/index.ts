@@ -48,7 +48,7 @@ async function limitado(r: Response, max: number) { const T: Uint8Array[] = []; 
 async function pagina(u: URL): Promise<[URL, string]> {
   for (let i = 0; i < 5; i++) {
     await resuelve(u.hostname);
-    const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { "User-Agent": "Mozilla/5.0 (compatible; LiciRadar)", Accept: "text/html", "Accept-Language": "es" } });
+    const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { "User-Agent": "Mozilla/5.0 (compatible; Adjudio)", Accept: "text/html", "Accept-Language": "es" } });
     const a = r.headers.get("location"); if (r.status >= 300 && r.status < 400 && a) { await r.body?.cancel(); u = publica(new URL(a, u).href); continue; }
     if (!r.ok || !/html/.test(r.headers.get("content-type") ?? "html")) { await r.body?.cancel(); throw new Error("sin página " + r.status); }
     const b = await limitado(r, 3e6), c = /charset=["']?(iso-8859-1|windows-1252|latin1)/i.test((r.headers.get("content-type") ?? "") + new TextDecoder("latin1").decode(b.slice(0, 2000)));
@@ -101,7 +101,7 @@ async function elige(sb: X, e: X, ids: unknown) {
 
 // ---------- pliegos ----------
 async function sube(u: string, t0: number) {
-  const r = await fetch(publica(u), { signal: AbortSignal.timeout(60000), headers: { "User-Agent": "Mozilla/5.0 (compatible; LiciRadar)" } }); if (!r.ok) { await r.body?.cancel(); throw new Error("documento " + r.status); }
+  const r = await fetch(publica(u), { signal: AbortSignal.timeout(60000), headers: { "User-Agent": "Mozilla/5.0 (compatible; Adjudio)" } }); if (!r.ok) { await r.body?.cancel(); throw new Error("documento " + r.status); }
   const b = await limitado(r, 25e6), s = [...b.slice(0, 4)].map((x) => x.toString(16).padStart(2, "0")).join(""), ext = s === "25504446" ? "pdf" : s === "d0cf11e0" ? "doc" : s === "504b0304" ? "docx" : "";
   if (!ext) throw new Error("no es un documento: " + s);
   const f = new FormData(); f.append("purpose", "text_recognition"); f.append("file", new Blob([b]), "pliego." + ext);

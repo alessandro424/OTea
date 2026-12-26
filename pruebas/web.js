@@ -23,6 +23,13 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
   }
 });
 
+test("la dirección antigua solo aparece para llevar a la misma página de la nueva", { skip: !fs.existsSync(path.join(web, "dist/index.html")) }, () => {
+  const C = JSON.parse(fs.readFileSync(path.join(web, "config.json"), "utf8")), T = fs.readdirSync(path.join(web, "dist"), { recursive: true }).filter(f => /\.(html|js|xml|txt)$/.test(f));
+  for (const f of T) { const s = fs.readFileSync(path.join(web, "dist", f), "utf8"); A.equal(s.split(C.antes).length - 1, f.endsWith(".html") ? 1 : 0, f); }
+  const js = /<script>(if\(location\.hostname.*?)<\/script>/.exec(fs.readFileSync(path.join(web, "dist/acceso/index.html"), "utf8"))[1], va = h => { let a = ""; new Function("location", js)({ hostname: h, pathname: "/acceso/", search: "?invitacion=1", hash: "#type=recovery", replace: u => { a = u; } }); return a; };
+  A.equal(va(C.antes), C.sitio + "/acceso/?invitacion=1#type=recovery"); A.equal(va(new URL(C.sitio).hostname), ""); A.equal(va("localhost"), "");
+});
+
 test("Conexiones sigue oculta en la aplicación hasta que el servidor responde y solo se anuncia en Integraciones", { skip: !fs.existsSync(path.join(web, "dist/app/conexiones.js")) }, () => {
   const s = fs.readFileSync(path.join(web, "dist/app/index.html"), "utf8"); A.match(s, /id="cx-n" hidden>Conexiones</); A.match(s, /<section id="v-conexiones" hidden>/); A.ok(s.indexOf("/app/pipeline.js") < s.indexOf("/app/conexiones.js"));
   for (const f of ["precio/index.html", "productos/index.html"]) A.ok(!/zapier|webhook|hubspot|odoo/i.test(fs.readFileSync(path.join(web, "dist", f), "utf8")), f);
