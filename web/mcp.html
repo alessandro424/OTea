@@ -1,18 +1,41 @@
 <section id="v-mcp" hidden>
- <h2>Pregunta por tus licitaciones desde Claude</h2>
- <p class="sec" style="margin:6px 0 28px;max-width:72ch">Conecta Adjudio a Claude con un enlace tuyo. Escribes la pregunta con tus palabras y responde con las licitaciones puntuadas para tu empresa y con tu pipeline.</p>
+ <h2>Pregunta por tus licitaciones desde Claude, ChatGPT o Gemini</h2>
+ <p class="sec" style="margin:6px 0 28px;max-width:72ch">Conecta Adjudio a tu asistente de IA con un enlace tuyo. Escribes la pregunta con tus palabras y responde con las licitaciones puntuadas para tu empresa y con tu pipeline.</p>
  <div class="crit"><div>
   <h3 style="padding-bottom:8px">1. Crea tu enlace</h3>
   <div id="mc-e" role="status"><p class="sec">Comprobando si ya tienes uno…</p></div>
-  <div id="mc-u" hidden><div class="cod"><code id="mc-c"></code><button class="lnk" data-cop>Copiar</button></div><p class="sec peq" style="margin-top:8px">Cópialo ahora: no se vuelve a mostrar. Trátalo como una contraseña, porque quien lo tenga puede leer tus licitaciones y tu pipeline.</p></div>
+  <div id="mc-u" hidden><div class="cod"><code id="mc-c"></code><button class="lnk" data-cop>Copiar</button></div><p class="sec peq" style="margin-top:8px">Cópialo ahora: no se vuelve a mostrar. El mismo enlace vale para los tres asistentes. Trátalo como una contraseña, porque quien lo tenga puede leer tus licitaciones y tu pipeline.</p></div>
   <div class="bot" style="margin-top:14px"><button class="b p" id="mc-b" hidden>Crear mi enlace</button><button class="lnk" id="mc-q" hidden>Desconectar</button></div><p class="mal peq" id="mc-x" role="alert"></p>
-  <h3 style="padding:28px 0 8px">2. Añádelo en Claude</h3>
-  <ol class="li"><li>En Claude, abre Ajustes y entra en Conectores.</li><li>Pulsa «Añadir conector personalizado».</li><li>Ponle de nombre Adjudio, pega tu enlace y guarda.</li><li>Abre una conversación nueva y pregunta por tus licitaciones.</li></ol>
-  <p style="margin:18px 0 8px">En Claude Code, ejecuta esta orden con tu enlace:</p><div class="cod"><code id="mc-o">claude mcp add --transport http adjudio TU_ENLACE</code><button class="lnk" data-cop>Copiar</button></div>
+  <h3 style="padding:28px 0 8px">2. Añádelo en tu asistente</h3>
+  <div class="tabs" id="mc-t" role="group" aria-label="Elige tu asistente"><button type="button" class="b" data-as="claude" aria-pressed="true">Claude</button><button type="button" class="b" data-as="chatgpt" aria-pressed="false">ChatGPT</button><button type="button" class="b" data-as="gemini" aria-pressed="false">Gemini</button></div>
+  <div id="mc-claude">
+   <p style="margin-bottom:12px"><strong>Qué plan necesitas:</strong> vale cualquiera. El gratuito admite un solo conector propio.</p>
+   <ol class="li"><li>En el ordenador, abre los <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">conectores de Claude</a>.</li><li>Pulsa «Añadir» y después «Añadir conector personalizado».</li><li>Pega tu enlace, continúa y ponle de nombre Adjudio.</li><li>En el método de inicio de sesión, elige «Sin inicio de sesión» y pulsa «Añadir».</li><li>Abre una conversación nueva, activa Adjudio en el botón «+», en «Conectores», y pregunta.</li></ol>
+   <p class="sec peq" style="margin-top:12px">En los planes Team y Enterprise solo puede añadirlo un propietario de la organización. Si lo hace con su enlace, los compañeros que se conecten verán los datos de tu empresa en Adjudio.</p>
+   <p style="margin:18px 0 8px">En Claude Code, ejecuta esta orden con tu enlace:</p><div class="cod"><code data-orden="claude mcp add --transport http adjudio "></code><button class="lnk" data-cop>Copiar</button></div>
+  </div>
+  <div id="mc-chatgpt" hidden>
+   <p style="margin-bottom:12px"><strong>Qué plan necesitas:</strong> Plus o Pro en la aplicación de ordenador. Business, Enterprise o Edu, también en la web. No funciona en el móvil ni con el plan gratuito.</p>
+   <h4 style="padding-bottom:6px">En la aplicación de ordenador</h4>
+   <ol class="li"><li>Abre los ajustes («Settings») y entra en «MCP servers».</li><li>Pulsa «Add server», ponle de nombre Adjudio y elige «Streamable HTTP».</li><li>Pega tu enlace como dirección del servidor y guarda.</li><li>Pulsa «Restart», abre una conversación nueva y pregunta.</li></ol>
+   <h4 style="padding:18px 0 6px">En la web, con Business, Enterprise o Edu</h4>
+   <ol class="li"><li>Abre los <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener">plugins de ChatGPT</a>. Tienes que ser administrador o tener su permiso.</li><li>Pulsa «+» y después «Add custom MCP server».</li><li>Ponle de nombre Adjudio y pega tu enlace en «Server URL».</li><li>En la autenticación, elige «No authentication». Lee el aviso, acéptalo y pulsa «Create as a plugin».</li><li>Instálalo desde tus plugins, abre una conversación nueva, escribe @ y elige Adjudio.</li></ol>
+   <p class="sec peq" style="margin-top:12px">No lo publiques para toda la organización: quien lo use verá los datos de tu empresa en Adjudio con tu enlace. Los nombres de los botones pueden salir en español.</p>
+   <p style="margin:18px 0 8px">En Codex, ejecuta esta orden con tu enlace:</p><div class="cod"><code data-orden="codex mcp add adjudio --url "></code><button class="lnk" data-cop>Copiar</button></div>
+  </div>
+  <div id="mc-gemini" hidden>
+   <p style="margin-bottom:12px"><strong>Qué necesitas:</strong> Antigravity, la aplicación de Google para ordenador, que usa Gemini y tiene un plan gratuito. O Gemini Enterprise, si tu empresa lo tiene.</p>
+   <p class="avi" style="margin-bottom:16px">La aplicación de Gemini, en la web y en el móvil, todavía no sirve: Google solo deja añadir conectores en Estados Unidos.</p>
+   <h4 style="padding-bottom:6px">En Antigravity</h4>
+   <ol class="li"><li>Instala <a href="https://antigravity.google/" target="_blank" rel="noopener">Antigravity</a> y entra con tu cuenta personal de Google.</li><li>Abre «Plugins», entra en «Installed» y busca «MCP Servers». Si no aparece, elige «Software Engineering» en «Settings», «General», «Interface Layout».</li><li>Pulsa «+» y después «+ Custom».</li><li>Pega tu enlace en «Server URL», continúa, ponle de nombre Adjudio y pulsa «Add».</li><li>Abre una conversación nueva y pregunta.</li></ol>
+   <h4 style="padding:18px 0 6px">En Gemini Enterprise</h4>
+   <p>Lo añade quien administra Google Cloud: en la aplicación, un almacén de datos nuevo de tipo «Custom MCP Server», con tu enlace y «No authentication». Después tiene que activar las acciones. Quien use esa aplicación verá los datos de tu empresa en Adjudio.</p>
+   <p style="margin:18px 0 8px">En la línea de órdenes de Antigravity, ejecuta esto con tu enlace:</p><div class="cod"><code data-orden="agy mcp add --type http adjudio "></code><button class="lnk" data-cop>Copiar</button></div>
+  </div>
  </div><div>
   <h3 style="padding-bottom:8px">Prueba con estas preguntas</h3>
   <ul class="ejs"><li><span>Dame las diez licitaciones que mejor encajan con nosotros y cierran en los próximos 15 días, con importe y enlace.</span><button class="lnk" data-cop>Copiar</button></li><li><span>Abre la mejor de Andalucía: qué tenemos a favor, qué en contra y qué solvencia piden.</span><button class="lnk" data-cop>Copiar</button></li><li><span>¿Qué contratos de otros proveedores terminan antes del verano y nos convendría ganar?</span><button class="lnk" data-cop>Copiar</button></li><li><span>Repasa nuestro pipeline: qué tareas van tarde y qué ofertas cierran esta semana.</span><button class="lnk" data-cop>Copiar</button></li><li><span>Prepara un resumen de una página de esta oportunidad para la reunión del lunes.</span><button class="lnk" data-cop>Copiar</button></li></ul>
-  <h3 style="padding:26px 0 8px">Qué puede ver y qué no</h3><ul class="li"><li>Consulta licitaciones, renovaciones, competencia y tu pipeline, con sus tareas, requisitos y notas.</li><li>No cambia nada, no presenta ofertas y no ve los comentarios del equipo.</li><li>Lo que consulte pasa a tu cuenta de Claude, con las condiciones de Anthropic.</li><li>También sirve en otras aplicaciones que admiten conectores MCP por enlace.</li></ul>
+  <h3 style="padding:26px 0 8px">Qué puede ver y qué no</h3><ul class="li"><li>Consulta licitaciones, renovaciones, competencia y tu pipeline, con sus tareas, requisitos y notas.</li><li>No cambia nada, no presenta ofertas y no ve los comentarios del equipo.</li><li>Puedes cambiar o quitar tu enlace cuando quieras. El anterior deja de funcionar al momento.</li></ul>
+  <h3 style="padding:26px 0 8px">A quién llegan los datos</h3><p id="mc-d"></p>
  </div></div>
 </section>
-

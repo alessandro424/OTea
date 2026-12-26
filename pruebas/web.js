@@ -113,8 +113,13 @@ test("las integraciones separan lo que ya funciona de lo que está por llegar", 
   A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const { I } = require("../web/integraciones.js"), D = path.join(web, "dist"), lee = p => fs.readFileSync(path.join(D, p), "utf8"), t = lee("iconos.svg"), pg = lee("integraciones/index.html"), ini = lee("index.html");
   for (const x of I) { A.ok(t.includes(`id="${x.id}"`), "falta el icono " + x.id); A.ok(pg.includes(x.b) && (!x.p || ini.includes(x.b)), x.n); }
-  // Claude sigue como «Próximamente» mientras su página de producto también lo diga.
-  A.equal(!!I.find(x => x.n === "Claude").pronto, !!require("../web/productos.js").P["pregunta-a-claude"].pronto);
+  // Los tres asistentes y su página de producto dicen lo mismo. De Gemini y ChatGPT se cuenta en qué versión funcionan.
+  const { P } = require("../web/productos.js"), pas = "pregunta-a-tu-asistente", pp = lee(`productos/${pas}/index.html`), ap = lee("app/index.html"), mc = /<section id="v-mcp" hidden>[\s\S]*?<\/section>/.exec(ap)[0];
+  for (const n of ["Claude", "ChatGPT", "Gemini"]) { const x = I.find(x => x.n === n); A.equal(!!x.pronto, !!P[pas].pronto, n); A.equal(x.u, `/productos/${pas}/`); A.ok(pp.includes(n) && mc.includes(`data-as="${n.toLowerCase()}"`) && mc.includes(`id="mc-${n.toLowerCase()}"`), n); }
+  for (const s of [pg, pp, mc]) { A.match(s, /Antigravity/); A.match(s, /Google solo deja añadir conectores en Estados Unidos/); A.match(s, /Business, Enterprise o Edu/); }
+  A.doesNotMatch(pp.replace(/<header>[\s\S]*?<\/header>/, ""), /Próximamente/); A.ok(I.find(x => x.n === "HubSpot").pronto);
+  const vieja = lee("productos/pregunta-a-claude/index.html"); A.match(vieja, /noindex/); A.match(vieja, new RegExp(`url=/productos/${pas}/`)); A.ok(!lee("sitemap.xml").includes("pregunta-a-claude"));
+  for (const e of ["Anthropic", "OpenAI", "Google"]) A.ok(lee("legal/index.html").includes(e), e);
   const corte = pg.indexOf("<h2>Próximamente</h2>"); for (const x of I) A.equal(pg.indexOf(x.c) > corte, !!x.pronto, x.n);
   A.match(lee("sitemap.xml"), /\/integraciones\/</);
 });
@@ -128,4 +133,41 @@ test("la privacidad y el alta dicen quién es el titular o avisan de que falta",
   if (falta) { A.match(lee("legal"), /datos del titular de esta web y un correo de contacto se publicarán/); return A.match(lee("acceso"), /Usaremos tu correo y tu teléfono solo para avisarte/); }
   for (const v of Object.values(legal)) A.ok(lee("legal").includes(v.trim()), v);
   for (const v of [legal.titular, legal.correo]) A.ok(lee("acceso").includes(v.trim()), v);
+});
+
+test("el pie es útil en todas las páginas y no inventa datos de contacto", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const { legal } = JSON.parse(fs.readFileSync(path.join(web, "config.json"), "utf8")), lee = p => fs.readFileSync(path.join(web, "dist", p), "utf8");
+  const urls = [...lee("sitemap.xml").matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]), prop = new Set();
+  for (const u of [...urls, "404.html"]) {
+    const s = lee(u.endsWith(".html") ? u : u + "index.html"), pies = s.match(/<footer>[\s\S]*?<\/footer>/g) || []; A.equal(pies.length, 1, u + ": un pie"); const p = pies[0];
+    A.deepEqual([...p.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => m[1]), ["Producto", "Licitaciones por sector", "Aprende a licitar", "Adjudio", "Licitaciones por comunidad"], u);
+    A.equal(p.split('href="/acceso/#registro"').length - 1, 1, u + ": una sola llamada a la beta en el pie"); A.equal((p.match(/<h2/g) || []).length, 1, u);
+    A.equal((p.match(/href="\/licitaciones\/[^"]+"/g) || []).length, 12 + 17, u); for (const h of ["/legal/", "/precio/", "/acceso/"]) A.ok(p.includes(`href="${h}"`), u + " → " + h);
+    // Contacto y titular solo salen cuando están en config.json. Sin redes ni teléfono inventados.
+    A.equal(/mailto:/.test(p), !!legal.correo.trim(), u); A.ok(!/tel:|https?:\/\//.test(p), u);
+    if (/^licitaciones\/.+/.test(u)) prop.add(/<h2[^>]*>(.*?)<\/h2>/.exec(p)[1]);
+  }
+  A.equal(prop.size, 12 + 17, "cada sector y cada comunidad tiene su propia llamada en el pie");
+});
+
+test("cada página de aterrizaje tiene su caso, su botón y los encabezados en orden", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const D = path.join(web, "dist"), urls = [...fs.readFileSync(path.join(D, "sitemap.xml"), "utf8").matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]);
+  for (const u of urls) {
+    const s = fs.readFileSync(path.join(D, u, "index.html"), "utf8"), h = [...s.matchAll(/<h([1-6])[ >]/g)].map(m => +m[1]), ids = [...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+    A.equal(h[0], 1, u); h.forEach((n, i) => A.ok(!i || n <= h[i - 1] + 1, `${u}: salta de h${h[i - 1]} a h${n}`)); A.equal(new Set(ids).size, ids.length, u + ": id repetido");
+    const cuerpo = s.replace(/<header>[\s\S]*?<\/header>/, "").replace(/<footer>[\s\S]*$/, "").replace(/<form id="ini"/, '<a href="/acceso/#registro"'); // el buscador también lleva a la beta
+    if (!/^(guias|noticias|licitaciones|productos)\/$/.test(u)) A.ok(cuerpo.includes('href="/acceso/#registro"'), u + ": falta el botón de la beta antes del pie");
+  }
+  const { V } = require("../web/verticales.js"), S = Object.values(V); A.equal(S.length, 12);
+  for (const c of ["n", "t", "d", "e"]) A.equal(new Set(S.map(v => v[c])).size, 12, "repetido entre sectores: " + c); A.equal(new Set(S.map(v => v.a[1])).size, 12);
+  for (const [k, v] of Object.entries(V)) { A.equal(v.r.length, 3, k); for (const r of v.r) A.ok(V[r] && r !== k, k + " → " + r); }
+});
+
+test("el botón del buscador lleva a la beta también sin elegir actividad", () => {
+  const s = fs.readFileSync(path.join(web, "radar.js"), "utf8"), l = s.split("\n").find(x => x.includes("q.length < 2") && x.includes("!k && !base.length"));
+  A.ok(l && l.includes('location.href = "/acceso/#registro"') && !l.includes('$("er")'));
+  // Cabecera, barra del móvil y pie también recuerdan la actividad y la zona elegidas.
+  A.match(s, /querySelectorAll\('a\[href="\/acceso\/#registro"\]'\)[^\n]*apunta\(""\)/);
 });

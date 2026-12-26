@@ -160,6 +160,26 @@ En este orden. La web va la última porque ya manda los datos nuevos.
 5. **Comprobación.** `/functions/v1/aviso-beta` tiene que responder `{"activo":true,"correo":true}`.
 6. **Web.** Une la rama a `main`, apúntate con un correo tuyo y mira si llega el aviso. Si no llega: `select * from avisos_beta where enviado is null`.
 
+### Conector para asistentes de IA (MCP)
+
+Cada persona crea un enlace en el apartado MCP y lo pega en su asistente. La función `mcp` responde solo a consultas, comprueba la clave por su cuenta y admite 500 consultas al día por empresa.
+
+- **Desplegar**: `node web/construye.js && node web/mcp.js` y después `npx supabase functions deploy mcp --no-verify-jwt --use-api`. Sin `--no-verify-jwt`, Supabase contesta 401 antes de llegar a la función y ningún asistente puede entrar. La migración es `20261224200000_mcp.sql`.
+- **Comprobar**: `GET /functions/v1/mcp` tiene que dar 405. Es lo que mira la aplicación antes de ofrecer enlaces.
+- **La clave va en la dirección** porque ChatGPT y Gemini no dejan poner claves en una cabecera. Las direcciones quedan en los registros de Supabase: no los compartas. Quien pueda, puede mandarla como `Authorization: Bearer lr_…`.
+- **Dónde funciona** (revisado el 26/12/2026; cambia a menudo, y lo cuentan `web/mcp.html`, `web/productos.js` y `web/integraciones.js`):
+
+| Asistente | Dónde | Plan | Fuente |
+| --- | --- | --- | --- |
+| Claude | Web, ordenador, móvil y Claude Code | Todos; el gratuito, un solo conector propio | [Ayuda de Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), [conectores](https://claude.com/docs/connectors/custom/add-unlisted) |
+| ChatGPT, web | chatgpt.com, no en el móvil | Business, Enterprise y Edu. OpenAI no confirma Plus ni Pro | [Ayuda de OpenAI](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), [guía](https://developers.openai.com/api/docs/guides/developer-mode) |
+| ChatGPT, ordenador, y Codex | Ajustes, «MCP servers» | Plus, Pro, Business, Enterprise y Edu | [MCP](https://learn.chatgpt.com/docs/extend/mcp), [planes](https://learn.chatgpt.com/docs/pricing) |
+| Aplicación de Gemini | Solo en Estados Unidos, en inglés y con cuenta personal | No dice si admite un enlace sin OAuth | [Ayuda de Gemini](https://support.google.com/gemini/answer/17209137?hl=en&co=GENIE.Platform%3DDesktop), [requisitos](https://developers.google.com/connected-apps/mcp/oauth) |
+| Antigravity | Ordenador y línea de órdenes | También el gratuito, con cuenta personal | [MCP](https://antigravity.google/docs/mcp), [planes](https://antigravity.google/docs/plans) |
+| Gemini Enterprise | Lo añade quien administra Google Cloud | No dice qué edición hace falta | [Google Cloud](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server) |
+
+Admite las versiones del protocolo de 2025-03-26 a 2025-11-25. A un cliente que empiece con la de [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) le contesta un 400 para que siga con una anterior.
+
 ### Radar de competidores
 
 | Pieza | Qué hace |
