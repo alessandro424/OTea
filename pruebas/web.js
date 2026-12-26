@@ -153,4 +153,6 @@ test("cada página de aterrizaje tiene su caso, su botón y los encabezados en o
 test("el botón del buscador lleva a la beta también sin elegir actividad", () => {
   const s = fs.readFileSync(path.join(web, "radar.js"), "utf8"), l = s.split("\n").find(x => x.includes("q.length < 2") && x.includes("!k && !base.length"));
   A.ok(l && l.includes('location.href = "/acceso/#registro"') && !l.includes('$("er")'));
+  // Cabecera, barra del móvil y pie también recuerdan la actividad y la zona elegidas.
+  A.match(s, /querySelectorAll\('a\[href="\/acceso\/#registro"\]'\)[^\n]*apunta\(""\)/);
 });
