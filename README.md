@@ -135,7 +135,7 @@ Web estática en Render, con Supabase para cuentas y datos y Stripe para la susc
 cd web && npm ci && npm run build
 ```
 
-- **Datos legales**: el titular, el NIF, el domicilio y el correo de contacto van en `legal`, dentro de `web/config.json`. Salen en la página de privacidad y en el alta. Mientras falte alguno, esas páginas dicen que se publicarán antes de abrir la beta: hay que rellenarlos antes. La página promete borrar la lista de la beta como muy tarde al acabar 2027: hay que hacerlo a mano en `lista_beta`.
+- **Datos legales**: el titular, el NIF, el domicilio y el correo de contacto van en `legal`, dentro de `web/config.json`. Salen en la página de privacidad y en el alta. Mientras falte alguno, esas páginas dicen que se publicarán antes de abrir la beta: hay que rellenarlos antes. La página promete borrar la lista de la beta como muy tarde al acabar 2027: hay que hacerlo a mano en `lista_beta` y en los avisos que llegan a `info@adjudio.es`. Lo mismo si alguien pide que se borren sus datos.
 - **Render**: sitio estático. `render.yaml` tiene la orden de construcción, la carpeta y las cabeceras de seguridad.
 - **Supabase**: ejecuta `supabase/migrations/`, lanza la carga diaria para llenar el almacén privado `datos` y despliega las funciones `pago` y `stripe-webhook` sin verificación JWT (comprueban la sesión y la firma por su cuenta).
 - **Datos diarios**: `.github/workflows/datos.yml` descarga, puntúa y sube los datos cada mañana desde GitHub, sin ningún ordenador encendido. No necesita claves: GitHub firma quién es y la función `carga` de Supabase le da enlaces temporales solo para esos ficheros. Si cambias de repositorio, actualiza su número en esa función. `web/sube.js` sube los cuatro archivos y `web/estado.js` guarda el histórico en el almacén privado `estado`. También se puede lanzar a mano desde Actions.
@@ -143,10 +143,43 @@ cd web && npm ci && npm run build
 - **Secretos de las funciones**, solo en Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITIO` y, si se activa Stripe Tax, `STRIPE_IMPUESTOS=1`.
 - **Stripe**: un precio mensual con la clave de búsqueda `equipo_mensual` y un webhook con los eventos `customer.subscription.*`.
 - **Correos de acceso**: confirmar la cuenta, cambiar la contraseña y otros cuatro. Los envía Supabase Auth desde `info@adjudio.es` (`smtp.dondominio.com`, puerto 587; la contraseña solo está en Supabase). Los textos están en `supabase/correos.js`: al cambiarlos, ejecuta `node supabase/correos.js` y pega cada archivo de `supabase/correos/` en Authentication, Emails.
-- **Beta de 2027**: todavía no está abierta. «Suscríbete a la beta» lleva a `/acceso/#registro`, que guarda el correo, la actividad y la zona en la tabla `lista_beta` de Supabase. Solo se ve y se exporta desde el panel de Supabase; al avisar a alguien, anota la fecha en `avisada`. Quien ya tiene cuenta entra como siempre, y los enlaces de invitación de los equipos siguen creando cuentas. Para abrirla: cambia en `acceso.html` el modo `beta` por `registro` y en la base de datos el valor inicial de `prueba_hasta`, que ahora da 5 días.
+- **Beta de 2027**: todavía no está abierta. «Suscríbete a la beta» lleva a `/acceso/#registro`, que guarda el correo, el teléfono y los sectores (opcionales), la actividad y la zona en la tabla `lista_beta` de Supabase. Los sectores son los de `SECTORES`, en `web/portada.js`; si cambian, hay que cambiarlos también en `lista_beta` y en la función `aviso-beta` (lo comprueba `pruebas/beta.js`). Solo se ve y se exporta desde el panel de Supabase; al avisar a alguien, anota la fecha en `avisada`. Quien ya tiene cuenta entra como siempre, y los enlaces de invitación de los equipos siguen creando cuentas. Para abrirla: cambia en `acceso.html` el modo `beta` por `registro` y en la base de datos el valor inicial de `prueba_hasta`, que ahora da 5 días.
+- **Aviso de cada alta**: la base de datos lo pone en cola (`avisos_beta`) y la función `aviso-beta` lo envía a `info@adjudio.es` por el correo de DonDominio (puerto 465; Supabase bloquea el 25 y el 587). Si falla, el motivo queda en `fallo` y se reintenta a los 5 minutos, 30, 2 horas y cada 12. Como mucho 10 correos por hora y 40 al día: si hay más altas, van juntas.
 - **Sectores**: `web/sectores.js` define las actividades (código CPV y palabras) y se añade al motor solo en la web. `carga/amplio.js` prepara los anuncios de todos los sectores; la versión de Irontec sigue recibiendo solo tecnología.
-- **Registro guiado**: `web/alta.js` pregunta por la empresa y `web/perfil.js` convierte las respuestas en criterios de puntuación. `/alta/?editar=1` las cambia después.
+- **Registro guiado**: `web/alta.js` hace cuatro preguntas, crea la empresa y enseña los contratos; otras cuatro son opcionales (`/alta/?afinar=1`). `web/perfil.js` convierte las respuestas en criterios de puntuación, `web/hallazgos.js` cuenta los contratos y escribe los motivos, y `web/alta.css` lleva los estilos. `/alta/?editar=1` cambia una respuesta suelta.
+- **Primera entrada**: `web/primeros.js` pone en «Hoy» una lista de primeros pasos y los textos de cuando no hay contratos. Guarda en `config/primeros` qué preguntas opcionales están respondidas y qué pasos ha hecho cada persona. Las empresas sin ese documento no ven la lista. Los correos y la medición propuestos están en `propuestas/onboarding.md`.
 - **Guías y noticias**: cada archivo de `web/contenido/` es una página. La primera línea lleva título, descripción, fecha y fuentes. El mapa del sitio se genera solo.
+
+#### Poner en marcha el aviso de la beta
+
+En este orden. La web va la última porque ya manda los datos nuevos.
+
+1. **Buzón.** En DonDominio, crea el buzón `info@adjudio.es`. Tiene que ser un buzón, no un alias.
+2. **Base de datos.** En Supabase, SQL Editor, ejecuta una sola vez `supabase/migrations/20261226100000_beta_avisos.sql`. La web publicada sigue funcionando.
+3. **Función.** `npx supabase functions deploy aviso-beta --no-verify-jwt --use-api`.
+4. **Secreto.** En Supabase, Edge Functions › Secrets, crea `CORREO_CLAVE` con la contraseña del buzón. Si envía otro buzón, pon su dirección en `CORREO_USUARIO`. Hasta entonces los avisos esperan en la cola.
+5. **Comprobación.** `/functions/v1/aviso-beta` tiene que responder `{"activo":true,"correo":true}`.
+6. **Web.** Une la rama a `main`, apúntate con un correo tuyo y mira si llega el aviso. Si no llega: `select * from avisos_beta where enviado is null`.
+
+### Conector para asistentes de IA (MCP)
+
+Cada persona crea un enlace en el apartado MCP y lo pega en su asistente. La función `mcp` responde solo a consultas, comprueba la clave por su cuenta y admite 500 consultas al día por empresa.
+
+- **Desplegar**: `node web/construye.js && node web/mcp.js` y después `npx supabase functions deploy mcp --no-verify-jwt --use-api`. Sin `--no-verify-jwt`, Supabase contesta 401 antes de llegar a la función y ningún asistente puede entrar. La migración es `20261224200000_mcp.sql`.
+- **Comprobar**: `GET /functions/v1/mcp` tiene que dar 405. Es lo que mira la aplicación antes de ofrecer enlaces.
+- **La clave va en la dirección** porque ChatGPT y Gemini no dejan poner claves en una cabecera. Las direcciones quedan en los registros de Supabase: no los compartas. Quien pueda, puede mandarla como `Authorization: Bearer lr_…`.
+- **Dónde funciona** (revisado el 26/12/2026; cambia a menudo, y lo cuentan `web/mcp.html`, `web/productos.js` y `web/integraciones.js`):
+
+| Asistente | Dónde | Plan | Fuente |
+| --- | --- | --- | --- |
+| Claude | Web, ordenador, móvil y Claude Code | Todos; el gratuito, un solo conector propio | [Ayuda de Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), [conectores](https://claude.com/docs/connectors/custom/add-unlisted) |
+| ChatGPT, web | chatgpt.com, no en el móvil | Business, Enterprise y Edu. OpenAI no confirma Plus ni Pro | [Ayuda de OpenAI](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), [guía](https://developers.openai.com/api/docs/guides/developer-mode) |
+| ChatGPT, ordenador, y Codex | Ajustes, «MCP servers» | Plus, Pro, Business, Enterprise y Edu | [MCP](https://learn.chatgpt.com/docs/extend/mcp), [planes](https://learn.chatgpt.com/docs/pricing) |
+| Aplicación de Gemini | Solo en Estados Unidos, en inglés y con cuenta personal | No dice si admite un enlace sin OAuth | [Ayuda de Gemini](https://support.google.com/gemini/answer/17209137?hl=en&co=GENIE.Platform%3DDesktop), [requisitos](https://developers.google.com/connected-apps/mcp/oauth) |
+| Antigravity | Ordenador y línea de órdenes | También el gratuito, con cuenta personal | [MCP](https://antigravity.google/docs/mcp), [planes](https://antigravity.google/docs/plans) |
+| Gemini Enterprise | Lo añade quien administra Google Cloud | No dice qué edición hace falta | [Google Cloud](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server) |
+
+Admite las versiones del protocolo de 2025-03-26 a 2025-11-25. A un cliente que empiece con la de [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) le contesta un 400 para que siga con una anterior.
 
 ### Radar de competidores
 
