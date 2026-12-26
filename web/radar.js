@@ -54,7 +54,7 @@
   }
   chis.forEach(b => b.onclick = () => elige(k === b.dataset.k ? null : b.dataset.k)); zo.onchange = () => { sobre = ""; pinta(); };
   // La página de la beta recuerda lo elegido, también si se llega desde la cabecera, la barra del móvil o el pie.
-  const apunta = q => { const a = k || base[0]; try { sessionStorage.setItem("busqueda", JSON.stringify({ t: D ? $("viv").textContent : "", a: k ? P.LIN.find(x => x[0] === k)[1] : nom || q, s: a ? window.MOTOR.LINEAS[a].g : "", z: zo.value })); } catch { } };
+  const apunta = q => { const L = k ? [k] : base.length ? base : ["propia"]; try { sessionStorage.setItem("busqueda", JSON.stringify({ t: D ? $("viv").textContent : "", a: k ? P.LIN.find(x => x[0] === k)[1] : nom || q, s: window.MOTOR.LINEAS[L[0]].g, z: zo.value })); } catch { } };
   document.querySelectorAll('a[href="/acceso/#registro"]').forEach(a => a.addEventListener("click", () => { if (k || base.length || zo.value) apunta(""); }));
   f.onsubmit = e => { e.preventDefault(); const q = inp ? inp.value.trim() : ""; if (inp && !k && q.length > 1) { const x = (P.busca(q) || []).filter(y => y !== "propia" && y !== "otros"); if (x.length) k = x[0]; }
     if (!k && !base.length && q.length < 2) { if (zo.value) apunta(""); else try { sessionStorage.removeItem("busqueda"); } catch { } location.href = "/acceso/#registro"; return; } // El botón lleva a la beta aunque no se haya elegido actividad.
