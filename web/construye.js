@@ -11,7 +11,9 @@ for (const k in LEGAL) BETA["{{" + k + "}}"] = C.legal[k].trim();
 const beta = s => { s = s.replace(/\{\{con_titular\}\}([\s\S]*?)\{\{sin_titular\}\}([\s\S]*?)\{\{fin\}\}/g, (_, con, sin) => FALTA.length ? sin : con); for (const k in BETA) s = s.replaceAll(k, BETA[k]); return s; };
 // Quien llega por la dirección antigua de la web pasa a la misma página en la nueva.
 const MUDA = C.antes ? `<script>if(location.hostname==="${C.antes}")location.replace("${C.sitio}"+location.pathname+location.search+location.hash)</script>` : "";
-const pon = (f, s) => { const p = path.join(D, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, f.endsWith(".html") ? s.replace(/<meta charset="utf-8">/i, m => m + MUDA) : s); };
+// Los correos que se envían desde el panel de Supabase vuelven a la portada: se pasa a la página que pide la contraseña.
+const LLEGA = `<script>if(/[#&]type=(invite|recovery)(&|$)/.test(location.hash))location.replace("/acceso/"+location.hash)</script>`;
+const pon = (f, s) => { const p = path.join(D, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, f.endsWith(".html") ? s.replace(/<meta charset="utf-8">/i, m => m + MUDA + (f === "index.html" ? LLEGA : "")) : s); };
 const cambia = (s, L, f) => { for (const [a, b] of L) { const re = a instanceof RegExp; if (re ? !a.test(s) : !s.includes(a)) throw new Error(f + ": ya no aparece «" + String(a).slice(0, 80) + "»"); s = re ? s.replace(a, typeof b === "function" ? b : () => b) : s.split(a).join(b); } return s; };
 
 const motor = () => lee(path.join(__dirname, "sectores.js")).replace(/^/, () => cambia(lee(path.join(A, "motor.js")), [

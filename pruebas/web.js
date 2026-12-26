@@ -171,3 +171,10 @@ test("el botón del buscador lleva a la beta también sin elegir actividad", () 
   // Cabecera, barra del móvil y pie también recuerdan la actividad y la zona elegidas.
   A.match(s, /querySelectorAll\('a\[href="\/acceso\/#registro"\]'\)[^\n]*apunta\(""\)/);
 });
+
+test("el enlace del correo de alta acaba en la página que pide la contraseña", { skip: !fs.existsSync(path.join(web, "dist/index.html")) }, () => {
+  const lee = f => fs.readFileSync(path.join(web, "dist", f), "utf8"), js = /<script>(if\(\/\[#&\]type=.*?)<\/script>/.exec(lee("index.html"))[1], va = hash => { let a = ""; new Function("location", js)({ hash, replace: u => { a = u; } }); return a; };
+  for (const h of ["#access_token=x&type=invite", "#access_token=x&type=recovery&a=1"]) A.equal(va(h), "/acceso/" + h);
+  for (const h of ["", "#registro", "#type=invitex", "#type=signup"]) A.equal(va(h), "");
+  A.ok(!lee("acceso/index.html").includes('location.replace("/acceso/"'), "sin bucle"); A.match(lee("acceso/index.html"), /Crea tu contraseña/);
+});
