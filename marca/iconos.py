@@ -37,3 +37,9 @@ if __name__ == "__main__":
     cuadra(im, 180, .14, (255, 255, 255, 255)).convert("RGB").save(AQUI / "icono-180.png", optimize=True)
     t = [cuadra(im, n, 0) for n in (48, 32, 16)]
     t[0].save(AQUI / "favicon.ico", sizes=[(n, n) for n in (48, 32, 16)], append_images=t[1:], bitmap_format="bmp")
+    # En la imagen de compartir solo cambia el dibujo: el fondo ahí es liso; el texto y el mapa se quedan.
+    c = Image.open(AQUI / "compartir.png").convert("RGB")
+    c.paste(c.getpixel((0, 0)), (60, 50, 145, 130))
+    m = cuadra(im, 60, 0)
+    c.paste(m, (73, 66), m)
+    c.save(AQUI / "compartir.png", optimize=True)
