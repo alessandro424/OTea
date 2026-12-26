@@ -68,6 +68,7 @@ test("un perfil guardado vuelve igual después de editarlo sin cambiar nada", ()
 test("el buscador de actividades entiende frases normales y oficios, sin cambiar lo que ya encontraba", () => {
   const L = { limp: { n: "Limpieza", d: "Edificios y colegios" }, obra: { n: "Obras", d: "Reformas y cerrajería" }, trad: { n: "Traducción", d: "Para empresas" } }, PA = Object.fromEntries(Object.keys(L).map(k => [k, { f: [], m: [], c: {} }])), P = carga(["perfil.js"], { MOTOR: { LINEAS: L, PALABRAS: PA } }).PERFIL, b = q => { const x = P.busca(q); return x && [...x].join(); };
   A.equal(b("limpieza"), "limp"); A.equal(b("empresa de limpieza"), "limp"); A.equal(b("Somos una empresa de reformas"), "obra"); A.equal(b("cerrajero"), "obra"); A.equal(b("empresa"), "trad");
+  A.equal(b("limpieza de oficinas"), "limp"); A.equal(b("cerrajería para colegios"), "obra", "manda la primera palabra");
   A.equal(b(""), null); A.equal(b("drones submarinos"), ""); A.equal(b("hacemos servicios para la"), "");
 });
 
