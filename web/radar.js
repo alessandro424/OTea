@@ -54,8 +54,9 @@
   }
   chis.forEach(b => b.onclick = () => elige(k === b.dataset.k ? null : b.dataset.k)); zo.onchange = () => { sobre = ""; pinta(); };
   f.onsubmit = e => { e.preventDefault(); const q = inp ? inp.value.trim() : ""; if (inp && !k && q.length > 1) { const x = (P.busca(q) || []).filter(y => y !== "propia" && y !== "otros"); if (x.length) k = x[0]; }
-    if (!k && !base.length && q.length < 2) { $("er").textContent = "Escribe a qué se dedica tu empresa o elige una actividad."; inp.focus(); return; }
+    if (!k && !base.length && q.length < 2) { try { sessionStorage.removeItem("busqueda"); } catch { } location.href = "/acceso/#registro"; return; } // El botón lleva a la beta aunque no se haya elegido actividad.
     const a = P.lee(), L = k ? [k] : base.length ? base : ["propia"]; P.guarda({ ...a, lineas: L, propias: L[0] === "propia" ? [q.slice(0, 59)] : a.propias || [], zonas: zo.value ? [zo.value] : [] }); pinta(); try { sessionStorage.setItem("busqueda", JSON.stringify({ t: D ? $("viv").textContent : "", a: k ? P.LIN.find(x => x[0] === k)[1] : nom || q, z: zo.value })); } catch { } location.href = "/acceso/#registro"; };
   const u = new URLSearchParams(location.search).get("a"), b = P.lee(); if (u && P.LIN.some(x => x[0] === u)) { k = u; if (inp) inp.value = P.LIN.find(x => x[0] === u)[1]; } if (f.dataset.zona) zo.value = f.dataset.zona; else if (b.zonas && b.zonas.length === 1) zo.value = b.zonas[0];
+  document.querySelectorAll("[data-a]").forEach(x => x.addEventListener("click", e => { e.preventDefault(); elige(x.dataset.a); f.scrollIntoView({ block: "center", behavior: quieto.matches ? "auto" : "smooth" }); chis.find(b => b.dataset.k === x.dataset.a)?.focus({ preventScroll: true }); }));
   mide(); baja("/portada.json").then(() => baja(window.CONFIG.url + "/storage/v1/object/public/publico/portada.json"));
 })();
