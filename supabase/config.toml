@@ -13,3 +13,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.api]
 verify_jwt = false
+[functions.aviso-beta]
+verify_jwt = false
