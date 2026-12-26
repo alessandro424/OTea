@@ -113,8 +113,13 @@ test("las integraciones separan lo que ya funciona de lo que está por llegar", 
   A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const { I } = require("../web/integraciones.js"), D = path.join(web, "dist"), lee = p => fs.readFileSync(path.join(D, p), "utf8"), t = lee("iconos.svg"), pg = lee("integraciones/index.html"), ini = lee("index.html");
   for (const x of I) { A.ok(t.includes(`id="${x.id}"`), "falta el icono " + x.id); A.ok(pg.includes(x.b) && (!x.p || ini.includes(x.b)), x.n); }
-  // Claude sigue como «Próximamente» mientras su página de producto también lo diga.
-  A.equal(!!I.find(x => x.n === "Claude").pronto, !!require("../web/productos.js").P["pregunta-a-claude"].pronto);
+  // Los tres asistentes y su página de producto dicen lo mismo. De Gemini y ChatGPT se cuenta en qué versión funcionan.
+  const { P } = require("../web/productos.js"), pas = "pregunta-a-tu-asistente", pp = lee(`productos/${pas}/index.html`), ap = lee("app/index.html"), mc = /<section id="v-mcp" hidden>[\s\S]*?<\/section>/.exec(ap)[0];
+  for (const n of ["Claude", "ChatGPT", "Gemini"]) { const x = I.find(x => x.n === n); A.equal(!!x.pronto, !!P[pas].pronto, n); A.equal(x.u, `/productos/${pas}/`); A.ok(pp.includes(n) && mc.includes(`data-as="${n.toLowerCase()}"`) && mc.includes(`id="mc-${n.toLowerCase()}"`), n); }
+  for (const s of [pg, pp, mc]) { A.match(s, /Antigravity/); A.match(s, /Google solo deja añadir conectores en Estados Unidos/); A.match(s, /Business, Enterprise o Edu/); }
+  A.doesNotMatch(pp.replace(/<header>[\s\S]*?<\/header>/, ""), /Próximamente/); A.ok(I.find(x => x.n === "HubSpot").pronto);
+  const vieja = lee("productos/pregunta-a-claude/index.html"); A.match(vieja, /noindex/); A.match(vieja, new RegExp(`url=/productos/${pas}/`)); A.ok(!lee("sitemap.xml").includes("pregunta-a-claude"));
+  for (const e of ["Anthropic", "OpenAI", "Google"]) A.ok(lee("legal/index.html").includes(e), e);
   const corte = pg.indexOf("<h2>Próximamente</h2>"); for (const x of I) A.equal(pg.indexOf(x.c) > corte, !!x.pronto, x.n);
   A.match(lee("sitemap.xml"), /\/integraciones\/</);
 });

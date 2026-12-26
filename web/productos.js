@@ -81,13 +81,13 @@ const P = {
     f: [["¿Cuándo estará disponible?", "Estamos terminando de probarlo. Aún no tiene fecha."], ["¿Sustituye a leer el pliego?", "No. Sirve para decidir rápido. Antes de ofertar, lee el pliego: es lo que manda."]],
     g: ["solvencia-economica-y-tecnica", "como-presentarse-a-una-licitacion"]
   },
-  "pregunta-a-claude": {
-    ti: "Consultar licitaciones públicas con Claude",
-    n: "Pregunta a Claude", b: "Pide lo que necesites con tus palabras", h: "Pregunta por tus contratos como a un compañero", pronto: true, charla: true,
-    e: "Si usas Claude, el asistente de Anthropic, podrás preguntarle por tus licitaciones. Escribes como hablas y te contesta con los datos de tu empresa.",
+  "pregunta-a-tu-asistente": {
+    ti: "Consultar licitaciones con Claude, ChatGPT y Gemini",
+    n: "Pregunta a tu asistente de IA", b: "Con Claude, ChatGPT o Gemini", h: "Pregunta por tus contratos como a un compañero", charla: true,
+    e: "Conecta tus licitaciones a Claude, a ChatGPT o a Gemini desde Antigravity. Escribes como hablas y te contesta con los datos de tu empresa.",
     q: ["Respuestas sin buscar en menús", [["Conoce tu situación", "Mira tus contratos puntuados, las renovaciones y tu pipeline."], ["Te ahorra preparar informes", "Pídele un resumen para la reunión o la lista de lo que va con retraso."], ["Solo mira, no toca", "No cambia nada, no presenta ofertas y no lee los comentarios del equipo."]]],
-    p: [["Crea tu enlace personal", "Con un botón, dentro de tu cuenta."], ["Pégalo en Claude", "En Ajustes, en el apartado Conectores."], ["Pregunta lo que quieras", "No hace falta saber de informática."]],
-    f: [["¿Necesito una cuenta de Claude?", "Sí, una tuya. Claude es un servicio de Anthropic y no está incluido en nuestro precio."], ["¿Es seguro?", "Tu enlace funciona como una contraseña: quien lo tenga puede leer tus datos. Puedes cambiarlo o quitarlo cuando quieras. Lo que preguntes pasa a tu cuenta de Claude, con las condiciones de Anthropic."], ["¿Cuándo estará disponible?", "Ya está construido y falta activarlo. Aún no tiene fecha."]]
+    p: [["Crea tu enlace personal", "Con un botón, dentro de tu cuenta. El mismo vale para los tres."], ["Pégalo en tu asistente", "Te enseñamos los pasos de Claude, ChatGPT y Gemini."], ["Pregunta lo que quieras", "No hace falta saber de informática."]],
+    f: [["¿Qué plan necesito en Claude?", "Cualquiera, también el gratuito, que admite un solo conector propio. En los planes Team y Enterprise lo añade un propietario de la organización."], ["¿Y en ChatGPT?", "Con Plus o Pro, en la aplicación de ordenador. Con Business, Enterprise o Edu, también en la web. En el móvil y en el plan gratuito no funciona."], ["¿Puedo usarlo en la aplicación de Gemini?", "Todavía no: Google solo deja añadir conectores en Estados Unidos. Sí puedes usarlo en Antigravity, la aplicación de Google para ordenador, que usa Gemini y tiene un plan gratuito, y en Gemini Enterprise."], ["¿El asistente está incluido en el precio?", "No. Necesitas tu propia cuenta de Claude, de ChatGPT o de Google. Cada una tiene sus condiciones y sus precios."], ["¿Es seguro?", "Tu enlace funciona como una contraseña: quien lo tenga puede leer tus datos. Puedes cambiarlo o quitarlo cuando quieras. Lo que preguntes pasa a tu cuenta del asistente, con las condiciones de Anthropic, OpenAI o Google."]]
   }
 };
 const CHARLA = [
