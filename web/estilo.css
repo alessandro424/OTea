@@ -109,3 +109,4 @@ main section.jun{padding-top:28px}.ap{margin-top:14px;max-width:56ch}.ejs{list-s
 .inp h3{font-size:22px;letter-spacing:-.02em;line-height:1.25;margin:0}.inp h3 a{color:var(--ink)}main .pega{padding-top:0}
 @media(max-width:860px){.inte{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.inte{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(max-width:1060px){.cor{display:inline}}@media(max-width:480px){.an.ind:has(+.pega){padding-left:16px;padding-right:16px}}
+#mb{display:grid;gap:18px}#mb .peq{margin-top:4px}
