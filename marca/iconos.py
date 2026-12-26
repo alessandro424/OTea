@@ -42,4 +42,4 @@ if __name__ == "__main__":
     c.paste(c.getpixel((0, 0)), (60, 50, 145, 130))
     m = cuadra(im, 60, 0)
     c.paste(m, (73, 66), m)
-    c.save(AQUI / "compartir.png", optimize=True)
+    c.quantize(256, dither=Image.Dither.NONE).save(AQUI / "compartir.png", optimize=True)
