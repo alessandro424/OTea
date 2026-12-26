@@ -178,3 +178,10 @@ test("el enlace del correo de alta acaba en la página que pide la contraseña",
   for (const h of ["", "#registro", "#type=invitex", "#type=signup"]) A.equal(va(h), "");
   A.ok(!lee("acceso/index.html").includes('location.replace("/acceso/"'), "sin bucle"); A.match(lee("acceso/index.html"), /Crea tu contraseña/);
 });
+// «con» marca en Oportunidades que hay una ficha abierta. Un estilo suelto con ese nombre en otra hoja deja la ficha debajo de toda la lista.
+test("ninguna hoja de la aplicación pisa los estilos con los que se abre una ficha", () => {
+  const app = fs.readFileSync(path.join(web, "../app/index.html"), "utf8"), marcas = new Set([...app.matchAll(/classList\.\w+\("([\w-]+)"/g)].map(m => m[1]).concat("duo", "izq", "det", "cab", "fila"));
+  A.ok(marcas.has("con"));
+  for (const f of ["rival.css", "pipeline.css", "alta.css"]) for (const [, s] of fs.readFileSync(path.join(web, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const x of s.split(",")) {
+    const c = /^\s*\.([\w-]+)/.exec(x); A.ok(!c || !marcas.has(c[1]), `${f}: «${x.trim()}» afecta también a Oportunidades`); }
+});
