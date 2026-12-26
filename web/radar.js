@@ -38,7 +38,7 @@
     chis.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k))); barre(); sobre = "-"; rotula(""); ejemplos(A, z);
   }
   function ejemplos(A, z) { const u = $("ejs"); if (!u) return; const M = +u.dataset.max || 3, B = A.length ? A : ["limp", "insta", "cate", "tran"], L = []; for (let i = 0; i < 6; i++) for (const a of B) { const x = D.act[a].ej[i]; if (x && x.l >= hoy) L.push(x); }
-    const S = (z ? [...L.filter(x => x.z === z), ...L.filter(x => x.z !== z)] : L).slice(0, M); u.closest("section").hidden = !S.length; u.innerHTML = S.map(x => `<li><strong>${P.e(x.t)}</strong><span>${P.e(x.o)} · ${x.z === "Estatal" ? "Toda España" : x.z}</span><b>${mil(x.i)} €</b><small>Cierra el ${dia(x.l)}</small></li>`).join(""); }
+    const S = (z ? [...L.filter(x => x.z === z), ...L.filter(x => x.z !== z)] : L).slice(0, M); u.closest("[data-ejs],section").hidden = !S.length; u.innerHTML = S.map(x => `<li><strong>${P.e(x.t)}</strong><span>${P.e(x.o)} · ${x.z === "Estatal" ? "Toda España" : x.z}</span><b>${mil(x.i)} €</b><small>Cierra el ${dia(x.l)}</small></li>`).join(""); }
   const cifras = () => { document.querySelectorAll("[data-s]").forEach(x => { if (D.sec[x.dataset.s]) x.textContent = mil(D.sec[x.dataset.s].n); }); document.querySelectorAll("[data-n]").forEach(x => { if (D.act[x.dataset.n]) x.textContent = mil(D.act[x.dataset.n].n); }); };
   const baja = u => fetch(u, { signal: AbortSignal.timeout(9000) }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.act && d.z && (!D || d.fecha > D.fecha)) { D = d; pinta(); cifras(); } }).catch(() => { });
 
