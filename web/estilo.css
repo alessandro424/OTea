@@ -127,7 +127,7 @@ footer{background:var(--sup);border-top:1px solid var(--lin);margin-top:40px;fon
 /* Portada: ritmo de secciones, fondos alternos y subapartados. Todo cuelga de .por para no cambiar otras páginas. */
 .por section{padding:76px 0}.por #sectores{padding-top:36px}.por .fon{background:var(--sup)}
 .por section h2{font-size:clamp(30px,3.6vw,46px);line-height:1.08;font-weight:500;letter-spacing:-.035em;max-width:26ch;text-wrap:balance}.por .cabs h2{max-width:none}.por .ap{font-size:18px}
-.sub{font-size:21px;line-height:1.3;letter-spacing:-.015em;margin:0 0 14px}.por .pasos h3{font-size:21px}
+.por .sub{font-size:21px;line-height:1.3;letter-spacing:-.015em;margin:0 0 14px}.por .pasos h3{font-size:21px}
 .por .ejs{margin-top:0}.por [data-ejs]{margin-top:36px}.pord{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:40px 56px;margin-top:52px}.por .sect{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}.por .sect a{padding:13px 0}.por .sect span{font-size:18px}.por .com{margin-top:0;border-top:1px solid var(--lin);padding-top:8px;gap:0 24px}.pord .com{display:block;columns:2;column-gap:12px;font-size:16px}.pord .com li{break-inside:avoid}.por .com a{padding:5px 0}
 .por .pasos{counter-reset:p;margin-top:40px}.por .pasos li{counter-increment:p;border-top:0;padding:0 0 0 64px;position:relative}.por .pasos li::before{content:counter(p);position:absolute;left:0;top:-4px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--ver);color:var(--verink);font-size:21px;font-weight:600}
 .por #como .sub{margin-top:56px}.por .tab{margin-top:0}.por .fon .tab>div{background:var(--gri)}.por .tab+p{margin-top:12px}
