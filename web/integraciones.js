@@ -21,10 +21,10 @@ const PRONTO = '<span class="pro">Próximamente</span>';
 const ficha = (ico, h) => x => `<li>${ico(x.id)}<${h}>${x.u ? `<a href="${x.u}">${x.n}</a>` : x.n}${x.pronto ? PRONTO : ""}</${h}><p>${x.b}</p>${h === "h3" ? `<p class="sec">${x.c}</p>` : ""}</li>`;
 // Resumen para la portada.
 const portada = ico => `<section id="integraciones"><div class="an"><div class="cabs"><h2>Funciona con lo que ya usas</h2><a href="/integraciones/">Ver todas las integraciones</a></div><ul class="inte">${I.filter(x => x.p).map(ficha(ico, "strong")).join("")}</ul></div></section>`;
-const pagina = ({ ico, cierre }) => `<!-- Integraciones con Excel, calendario, Odoo y Zapier | Lleva tus licitaciones a Excel, a tu calendario y a tu CRM con Odoo, Zapier o Make, y recibe cada mañana los anuncios oficiales. -->
-{{cabecera}}<main><div class="an ind"><h1>Integraciones</h1><p class="ent">Usa {{nombre}} con tus hojas de cálculo, tu calendario y tu CRM. No tienes que cambiar de herramientas.</p></div>
+const pagina = ({ ico }) => `<!-- Integraciones con Excel, calendario, Odoo y Zapier | Qué puedes conectar en la beta, qué datos se envían a tu CRM y qué está por llegar. Excel, calendario, Odoo, Zapier, Make, n8n y API. -->
+{{cabecera}}<main><div class="an ind"><h1>Lleva tus licitaciones a Excel, a tu calendario y a tu CRM</h1><p class="ent">{{nombre}} funciona con los programas que ya usas. No tienes que cambiar de herramientas.</p><div class="bot" style="margin-top:22px"><a class="b p" href="/acceso/#registro">{{cta}}</a></div><p class="sec peq" style="margin-top:12px">{{cta_nota}}</p></div>
 <section class="pega"><div class="an"><h2>Disponibles en la beta</h2><ul class="sec12 inp">${I.filter(x => !x.pronto).map(ficha(ico, "h3")).join("")}</ul></div></section>
 <section><div class="an"><h2>Próximamente</h2><p class="sec ap">Ya están construidas y falta activarlas. Aún no tienen fecha.</p><ul class="sec12 inp">${I.filter(x => x.pronto).map(ficha(ico, "h3")).join("").replaceAll(PRONTO, "")}</ul></div></section>
 <section><div class="an dosc"><h2>Preguntas frecuentes</h2><div>${F.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
-${cierre}</main>{{pie}}<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
+</main>{{pie}}<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
 module.exports = { I, pagina, portada };
