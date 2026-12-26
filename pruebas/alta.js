@@ -65,6 +65,12 @@ test("un perfil guardado vuelve igual después de editarlo sin cambiar nada", ()
   const c = P.criterios({ lineas: k, zonas: [], min: 15000, ute: 200000 }); A.equal(c.factura, 0); A.equal(c.nueva, false); A.equal(c.sola, false); A.equal(c.certs.length, 0);
 });
 
+test("el buscador de actividades entiende frases normales y oficios, sin cambiar lo que ya encontraba", () => {
+  const L = { limp: { n: "Limpieza", d: "Edificios y colegios" }, obra: { n: "Obras", d: "Reformas y cerrajería" }, trad: { n: "Traducción", d: "Para empresas" } }, PA = Object.fromEntries(Object.keys(L).map(k => [k, { f: [], m: [], c: {} }])), P = carga(["perfil.js"], { MOTOR: { LINEAS: L, PALABRAS: PA } }).PERFIL, b = q => { const x = P.busca(q); return x && [...x].join(); };
+  A.equal(b("limpieza"), "limp"); A.equal(b("empresa de limpieza"), "limp"); A.equal(b("Somos una empresa de reformas"), "obra"); A.equal(b("cerrajero"), "obra"); A.equal(b("empresa"), "trad");
+  A.equal(b(""), null); A.equal(b("drones submarinos"), ""); A.equal(b("hacemos servicios para la"), "");
+});
+
 test("los estados vacíos dicen por qué no hay nada y qué hacer", () => {
   const monta = (R, campos = {}) => { const V = i => ({ value: campos[i] || "" }), g = carga(["hallazgos.js", "primeros.js"], { NUBE: {}, PIPE: { VIVAS: ["Nuevo"] }, CAMPOS: { ...Object.fromEntries(["f-lin", "f-ccaa", "f-imp", "f-mom", "q"].map(i => [i, V(i)])), busca: { before() { } } } }); g.PRIMEROS.monta({ esc: String, R: () => new Map(R), segui: () => ({}), clave: l => l.id }); return g.PRIMEROS; };
   const am = [{ id: "a" }, { ver: "ambar", dias: 5 }], pasado = [{ id: "b" }, { ver: "ambar", dias: -1 }], ve = [{ id: "c" }, { ver: "verde", dias: 5 }];
