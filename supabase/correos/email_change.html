@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Confirma tu nuevo correo en Adjudio</title></head>
+<body style="margin:0;padding:0;background:#f3f8ff;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f8ff;"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;"><tr><td style="padding:32px;font-family:'Hanken Grotesk',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1b2f4e;font-size:17px;line-height:1.55;">
+<p style="margin:0 0 28px;font-size:22px;letter-spacing:-0.5px;">Adju<strong>dio</strong></p>
+<h1 style="margin:0 0 12px;font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-0.5px;">Confirma el cambio de correo</h1>
+<p style="margin:0 0 12px;">Has pedido cambiar el correo de tu cuenta de {{ .Email }} a {{ .NewEmail }}.</p>
+<p style="margin:0 0 12px;">El cambio no se hace hasta que lo confirmes.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 24px;"><tr><td style="background:#2a6df5;border-radius:24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;font-family:'Hanken Grotesk',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17px;font-weight:600;color:#ffffff;text-decoration:none;">Confirmar el cambio</a></td></tr></table>
+<p style="margin:0 0 20px;font-size:15px;color:#52647e;">¿No funciona el botón? Copia esta dirección en tu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#1f5bd6;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #e2ebf6;font-size:15px;color:#52647e;">Si no lo has pedido tú, no hagas nada: tu cuenta sigue igual.</p>
+</td></tr></table>
+<p style="margin:20px 0 0;font-family:'Hanken Grotesk',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;color:#52647e;">Adjudio · <a href="https://adjudio.es/" style="color:#52647e;">adjudio.es</a></p>
+</td></tr></table>
+</body></html>
