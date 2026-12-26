@@ -51,7 +51,7 @@
     // Lo que no es de su actividad no va a encajar por cambiar la zona o el tamaño: así solo se repasan unos pocos.
     const X = b.todo.filter(([, q]) => q.en >= .6).map(x => x[0]), V = [];
     if ((c.zonas || []).length) V.push({ k: "zona", t: "Buscar en toda España", c: { ...c, zonas: [] } });
-    const mas = (tallas || []).find(t => t.ute > c.ute); if (mas) V.push({ k: "tamano", t: "Subir el tamaño: " + mas.t[0].toLowerCase() + mas.t.slice(1), c: { ...c, ute: mas.ute, max: c.sola ? mas.ute : Math.max(c.max || 0, mas.ute * 3) } });
+    const mas = (tallas || []).find(t => t.ute > c.ute); if (mas) V.push({ k: "tamano", t: "Subir el tamaño: " + mas.t[0].toLowerCase() + mas.t.slice(1), c: { ...c, ute: mas.ute, max: c.sola ? mas.ute : mas.ute * 3 } });
     return V.map(v => ({ ...v, n: puntua(M, X, C, v.c, hoy).si.length })).filter(v => v.n > b.si.length).sort((x, y) => y.n - x.n);
   }
   // Palabras que de verdad salen en los anuncios abiertos de su zona: así una empresa de Sevilla no ve «neteja» entre las sugerencias.

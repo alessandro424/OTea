@@ -65,6 +65,16 @@ test("un perfil guardado vuelve igual después de editarlo sin cambiar nada", ()
   const c = P.criterios({ lineas: k, zonas: [], min: 15000, ute: 200000 }); A.equal(c.factura, 0); A.equal(c.nueva, false); A.equal(c.sola, false); A.equal(c.certs.length, 0);
 });
 
+test("el importe máximo es el triple del que marca la empresa, o ese mismo si va siempre sola", () => {
+  const P = carga(["perfil.js"], { MOTOR: M }).PERFIL, k = Object.keys(M.LINEAS)[0], c = (ute, sola) => P.criterios({ lineas: [k], min: 15000, ute, sola });
+  for (const u of [60000, 200000, 600000, 3000000, 20000000]) { A.equal(c(u).max, u * 3); A.equal(c(u, true).max, u); }
+  // Un contrato sin lotes por encima del triple ya no encaja, aunque sea justo de su actividad.
+  const [cpv] = Object.keys(M.PALABRAS[k].c), l = imp => ({ id: "x", t: [M.PALABRAS[k].f[0]].flat()[0], cpv: [cpv.padEnd(8, "0")], ccaa: "Madrid", imp, est: "Abierta", lim: "2027-01-20" }), v = (imp, lotes) => M.puntuar({ ...l(imp), lotes }, c(60000), { hoy, intel: () => undefined });
+  A.equal(v(50000).tope, ""); A.match(v(181000).tope, /demasiado grande/); A.notEqual(v(181000).ver, "verde"); A.doesNotMatch(v(179000).tope, /demasiado grande/);
+  // Si está repartido en lotes puede ir a uno: el límite sube a tres veces más.
+  A.doesNotMatch(v(500000, ["Lote 1", "Lote 2"]).tope, /demasiado grande/); A.match(v(541000, ["Lote 1", "Lote 2"]).tope, /demasiado grande/);
+});
+
 test("el buscador de actividades entiende frases normales y oficios, sin cambiar lo que ya encontraba", () => {
   const L = { limp: { n: "Limpieza", d: "Edificios y colegios" }, obra: { n: "Obras", d: "Reformas y cerrajería" }, trad: { n: "Traducción", d: "Para empresas" } }, PA = Object.fromEntries(Object.keys(L).map(k => [k, { f: [], m: [], c: {} }])), P = carga(["perfil.js"], { MOTOR: { LINEAS: L, PALABRAS: PA } }).PERFIL, b = q => { const x = P.busca(q); return x && [...x].join(); };
   A.equal(b("limpieza"), "limp"); A.equal(b("empresa de limpieza"), "limp"); A.equal(b("Somos una empresa de reformas"), "obra"); A.equal(b("cerrajero"), "obra"); A.equal(b("empresa"), "trad");

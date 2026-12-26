@@ -20,8 +20,8 @@
   const lee = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
   const guarda = p => { try { localStorage.setItem(K, JSON.stringify(p)); } catch { } };
   const olvida = () => { try { localStorage.removeItem(K); } catch { } };
-  // De respuestas a criterios de puntuación, y al revés.
-  const criterios = p => ({ lineas: Object.fromEntries(LIN.map(([k]) => [k, p.lineas.includes(k) ? 1 : 0])), propias: p.propias || [], zonas: p.zonas || [], norte: false, min: p.min, ute: p.ute, max: p.sola ? p.ute : Math.max(3000000, p.ute * 3), certs: p.certs || [], factura: p.factura || 0, nueva: !!p.nueva, sola: !!p.sola, desc: p.desc || "" });
+  // De respuestas a criterios de puntuación, y al revés. Con otra empresa se llega, como mucho, al triple de lo que se puede en solitario.
+  const criterios = p => ({ lineas: Object.fromEntries(LIN.map(([k]) => [k, p.lineas.includes(k) ? 1 : 0])), propias: p.propias || [], zonas: p.zonas || [], norte: false, min: p.min, ute: p.ute, max: p.sola ? p.ute : p.ute * 3, certs: p.certs || [], factura: p.factura || 0, nueva: !!p.nueva, sola: !!p.sola, desc: p.desc || "" });
   const respuestas = (c, nombre) => ({ nombre, lineas: Object.keys(c.lineas || {}).filter(k => c.lineas[k] && L[k]), propias: c.propias || [], zonas: c.zonas || [], min: c.min, ute: c.ute, certs: c.certs || [], factura: c.factura || 0, nueva: !!c.nueva, sola: !!c.sola, desc: c.desc || "" });
   window.PERFIL = { LIN, GRUPOS, busca, CCAA, e, opciones, lee, guarda, olvida, criterios, respuestas };
 })();

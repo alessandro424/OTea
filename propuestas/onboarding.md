@@ -155,14 +155,20 @@ Sumas por día en el servidor propio, sin identificador, dirección IP ni cookie
 
 Con menos de 100 registros, los porcentajes engañan. Es más útil ver a cinco personas de pymes hacer el registro y preguntarles al final: «¿Por qué crees que te sale este contrato?».
 
-## Por decidir: el importe máximo casi no cambia el resultado
+## Decidido: el importe máximo es el triple del que marca la empresa
 
-Quien marca «Hasta 60.000 €» recibe como «encaja» contratos de hasta 3 millones, porque se supone que podría ir con otra empresa (`criterios` en `web/perfil.js`). Medido con los anuncios del 24/12/2026:
+Quien marcaba «Hasta 60.000 €» recibía como «encaja» contratos de hasta 3 millones, porque se suponía que podría ir con otra empresa. El 26/12/2026 se decidió limitarlo al triple (`criterios` en `web/perfil.js`). Quien dice que va siempre sola tiene como límite el importe que marca, igual que antes. Medido con los mismos anuncios, antes y después:
 
-| Empresa que marca «Hasta 60.000 €» | Encajan hoy | De ellos, por encima de 180.000 € | Encajarían con un tope del triple |
-| --- | --- | --- | --- |
-| Limpieza, Andalucía | 37 | 20 | 19 |
-| Obras, Galicia | 41 | 25 | 16 |
-| Jardinería, Madrid | 3 | 1 | 2 |
+| Empresa | Marca | Límite ahora | Encajaban | Encajan ahora | De ellos, por encima del límite |
+| --- | --- | --- | --- | --- | --- |
+| Limpieza, Andalucía | Hasta 60.000 € | 180.000 € | 37 | 19 | 2 |
+| Obras, Galicia | Hasta 60.000 € | 180.000 € | 41 | 16 | 0 |
+| Jardinería, Madrid | Hasta 60.000 € | 180.000 € | 3 | 2 | 0 |
+| Limpieza, Andalucía | Hasta 200.000 € | 600.000 € | 37 | 32 | 2 |
+| Obras, Galicia | Hasta 200.000 € | 600.000 € | 41 | 33 | 0 |
+| Jardinería, Madrid | Hasta 200.000 € | 600.000 € | 3 | 3 | 1 |
 
-La propuesta es cambiar `Math.max(3000000, p.ute * 3)` por `p.ute * 3`. **No está hecho**, porque cambia la puntuación. Las empresas ya creadas conservarían su tope hasta que editen el perfil.
+- Los que siguen por encima del límite están divididos en lotes: la empresa puede ir solo a uno. Es una regla anterior del motor (`app/motor.js`), que los admite hasta tres veces el límite, y no se ha tocado.
+- Los que dejan de encajar no desaparecen: pasan a «revisar», con el motivo.
+- Con las opciones de 3 millones o más no cambia nada.
+- Las empresas ya creadas conservan su límite hasta que cambien o completen sus respuestas en el registro guiado. Entonces se recalcula, aunque lo hubieran ajustado a mano en «Criterios».
