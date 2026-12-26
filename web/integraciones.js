@@ -1,5 +1,5 @@
 // Integraciones: solo se cuenta como disponible lo que ya funciona en la aplicación; lo demás lleva `pronto`.
-// `p`: sale también en el resumen de la portada. El estado de HubSpot y Claude depende de sus claves en Supabase (ver README).
+// `p`: sale también en el resumen de la portada. El estado de HubSpot depende de sus claves en Supabase (ver README). De Claude, ChatGPT y Gemini se dice en qué versión funcionan: cambia a menudo (ver README, «Conector para asistentes de IA»).
 const I = [
   { id: "int-excel", n: "Excel", p: 1, b: "Descarga tu pipeline con sus fechas e importes, listo para ordenar y sumar.", c: "También puedes bajar en CSV los contratos, las renovaciones y los competidores, y abrirlos en Google Sheets o LibreOffice." },
   { id: "int-calendario", n: "Tu calendario", p: 1, b: "Lleva los cierres de plazo y las tareas a la agenda que ya usas.", c: "Descargas un archivo y lo abres en Google Calendar, Outlook o el calendario de Apple. Si cambia una fecha, descárgalo otra vez." },
@@ -8,9 +8,10 @@ const I = [
   { id: "int-carpeta", n: "Tus carpetas en la nube", b: "Enlaza cada certificado o documento desde donde ya lo guardas.", c: "Pega el enlace de Google Drive, OneDrive, SharePoint o Dropbox. El archivo no se mueve de tu carpeta." },
   { id: "int-api", n: "API", b: "Consulta tu pipeline desde tus propios programas.", c: "Con una clave de tu empresa que solo permite leer. Puedes anularla cuando quieras." },
   { id: "int-fuentes", n: "Portales oficiales", b: "Los anuncios llegan solos cada mañana, sin configurar nada.", c: "Leemos la Plataforma de Contratación del Sector Público, el diario europeo TED y los anuncios de Euskadi. Cada contrato enlaza con su anuncio oficial." },
-  { id: "int-crm", n: "HubSpot", p: 1, pronto: true, b: "Cada contrato que solicites creará un negocio en tu HubSpot.", c: "Elegirás el pipeline y la etapa que corresponde a cada una de las tuyas." },
-  { id: "pregunta-a-claude", n: "Claude", p: 1, pronto: true, b: "Pregunta por tus contratos, tu pipeline y tus competidores con tus palabras.", c: "Se conectará con un enlace personal desde los ajustes de Claude. Solo consulta: no cambia nada.", u: "/productos/pregunta-a-claude/" },
-  { id: "int-mcp", n: "Otros asistentes de IA", pronto: true, b: "El mismo enlace servirá en otras aplicaciones que admitan conectores MCP.", c: "MCP es un estándar abierto para que un asistente consulte datos de otro programa." }
+  { id: "int-mcp", n: "Claude", p: 1, b: "Pregunta por tus contratos, tu pipeline y tus competidores con tus palabras.", c: "Con cualquier plan, también el gratuito. Se conecta con un enlace personal y solo consulta: no cambia nada.", u: "/productos/pregunta-a-tu-asistente/" },
+  { id: "int-mcp", n: "ChatGPT", p: 1, b: "Las mismas preguntas desde ChatGPT en el ordenador, con un plan de pago.", c: "Con Plus o Pro, en la aplicación de ordenador. Con Business, Enterprise o Edu, también en la web. En el móvil no funciona.", u: "/productos/pregunta-a-tu-asistente/" },
+  { id: "int-mcp", n: "Gemini", p: 1, b: "Desde Antigravity, la aplicación gratuita de Google, o con Gemini Enterprise.", c: "La aplicación de Gemini aún no sirve: Google solo deja añadir conectores en Estados Unidos.", u: "/productos/pregunta-a-tu-asistente/" },
+  { id: "int-crm", n: "HubSpot", p: 1, pronto: true, b: "Cada contrato que solicites creará un negocio en tu HubSpot.", c: "Elegirás el pipeline y la etapa que corresponde a cada una de las tuyas." }
 ];
 const F = [
   ["¿Se conecta con mi CRM?", "Con Odoo, de forma directa. HubSpot está por llegar. Con otros puedes usar Zapier, Make o n8n, que tienen sus propios precios."],
@@ -24,7 +25,7 @@ const portada = ico => `<section id="integraciones"><div class="an"><div class="
 const pagina = ({ ico, cierre }) => `<!-- Integraciones con Excel, calendario, Odoo y Zapier | Lleva tus licitaciones a Excel, a tu calendario y a tu CRM con Odoo, Zapier o Make, y recibe cada mañana los anuncios oficiales. -->
 {{cabecera}}<main><div class="an ind"><h1>Integraciones</h1><p class="ent">Usa {{nombre}} con tus hojas de cálculo, tu calendario y tu CRM. No tienes que cambiar de herramientas.</p></div>
 <section class="pega"><div class="an"><h2>Disponibles en la beta</h2><ul class="sec12 inp">${I.filter(x => !x.pronto).map(ficha(ico, "h3")).join("")}</ul></div></section>
-<section><div class="an"><h2>Próximamente</h2><p class="sec ap">Ya están construidas y falta activarlas. Aún no tienen fecha.</p><ul class="sec12 inp">${I.filter(x => x.pronto).map(ficha(ico, "h3")).join("").replaceAll(PRONTO, "")}</ul></div></section>
+<section><div class="an"><h2>Próximamente</h2><p class="sec ap">Ya está construida y falta activarla. Aún no tiene fecha.</p><ul class="sec12 inp">${I.filter(x => x.pronto).map(ficha(ico, "h3")).join("").replaceAll(PRONTO, "")}</ul></div></section>
 <section><div class="an dosc"><h2>Preguntas frecuentes</h2><div>${F.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
 ${cierre}</main>{{pie}}<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: F.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>`;
 module.exports = { I, pagina, portada };
