@@ -24,7 +24,7 @@ function monta() {
 // Carga una función de Supabase en Node, con un cliente simulado. Devuelve cómo pedirle algo.
 let n = 0; async function carga(nombre, sb, env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fun-")), k = "__sb" + ++n, de = path.join(RAIZ, "supabase/functions", nombre); globalThis[k] = sb; let serv;
-  for (const f of fs.readdirSync(de).filter(f => f.endsWith(".ts"))) fs.writeFileSync(path.join(dir, f.replace(/ts$/, "mts")), fs.readFileSync(path.join(de, f), "utf8").replace(/^import .*supabase-js.*$/m, `const createClient = (..._: any[]) => (globalThis as any).${k};`).replace(/(from "\.\/\w+\.)ts"/g, '$1mts"'));
+  for (const f of fs.readdirSync(de).filter(f => f.endsWith(".ts"))) fs.writeFileSync(path.join(dir, f.replace(/ts$/, "mts")), fs.readFileSync(path.join(de, f), "utf8").replace(/^import .*supabase-js.*$/m, `const createClient = (..._: any[]) => (globalThis as any).${k};`).replace(/^import nodemailer.*$/m, "const nodemailer = (globalThis as any).__correo;").replace(/(from "\.\/\w+\.)ts"/g, '$1mts"'));
   globalThis.Deno = { env: { get: x => env[x] }, serve: h => { serv = h; }, resolveDns: async (h, t) => (globalThis.__dns?.(h, t)) ?? (t === "A" ? ["93.184.216.34"] : []) };
   await import(pathToFileURL(path.join(dir, "index.mts"))); fs.rmSync(dir, { recursive: true }); return serv;
 }

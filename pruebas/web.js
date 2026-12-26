@@ -99,6 +99,16 @@ test("la beta dice lo mismo en toda la web y no promete acceso antes de abrirse"
   A.match(fs.readFileSync(path.join(D, "acceso/index.html"), "utf8"), /apuntarse_beta/);
 });
 
+test("el formulario de la beta pide correo, teléfono opcional y los sectores de la web", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const s = fs.readFileSync(path.join(web, "dist/acceso/index.html"), "utf8"), { SECTORES } = require("../web/portada.js"), { LINEAS } = require("../app/motor.js"), l = fs.readFileSync(path.join(web, "dist/legal/index.html"), "utf8");
+  A.deepEqual([...s.matchAll(/name="se" value="([^"]+)" data-n="([^"]+)"/g)].map(x => [x[1], x[2]]), Object.entries(SECTORES)); A.match(s, /<fieldset><legend>Sectores que te interesan \(opcional\)</);
+  A.match(s, /<label>Teléfono \(opcional\)<input id="te" type="tel" autocomplete="tel" maxlength="30" aria-describedby="tn"><\/label>/); A.match(s, /p_telefono:.*p_sectores:/); A.ok(!s.includes("info@adjudio.es"), "el destinatario del aviso no sale en la web");
+  // El buscador guarda el grupo de la actividad: tiene que llamarse igual que el sector para dejarlo marcado.
+  for (const [k, x] of Object.entries(LINEAS)) A.ok(x.g === "Otros" || Object.values(SECTORES).includes(x.g), k); A.match(fs.readFileSync(path.join(web, "dist/radar.js"), "utf8"), /s: window\.MOTOR\.LINEAS\[L\[0\]\]\.g/);
+  for (const d of ["teléfono", "sectores", "DonDominio"]) A.ok(l.includes(d), "la privacidad no cita: " + d);
+});
+
 test("las integraciones separan lo que ya funciona de lo que está por llegar", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
   A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const { I } = require("../web/integraciones.js"), D = path.join(web, "dist"), lee = p => fs.readFileSync(path.join(D, p), "utf8"), t = lee("iconos.svg"), pg = lee("integraciones/index.html"), ini = lee("index.html");
@@ -115,7 +125,7 @@ test("la privacidad y el alta dicen quién es el titular o avisan de que falta",
   A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const lee = p => fs.readFileSync(path.join(web, "dist", p, "index.html"), "utf8");
   for (const p of ["legal", "acceso"]) A.doesNotMatch(lee(p), /\{\{|\[Falta/, p);
-  if (falta) { A.match(lee("legal"), /datos del titular de esta web y un correo de contacto se publicarán/); return A.match(lee("acceso"), /Usaremos tu correo solo para avisarte/); }
+  if (falta) { A.match(lee("legal"), /datos del titular de esta web y un correo de contacto se publicarán/); return A.match(lee("acceso"), /Usaremos tu correo y tu teléfono solo para avisarte/); }
   for (const v of Object.values(legal)) A.ok(lee("legal").includes(v.trim()), v);
   for (const v of [legal.titular, legal.correo]) A.ok(lee("acceso").includes(v.trim()), v);
 });
