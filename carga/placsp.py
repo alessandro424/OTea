@@ -8,6 +8,7 @@ FEEDS={'643':'https://contrataciondelestado.es/sindicacion/sindicacion_643/licit
        '1044':'https://contrataciondelestado.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores.atom'}
 feed=sys.argv[1]; modo=sys.argv[2] if len(sys.argv)>3 else None; fondo=sys.argv[3] if len(sys.argv)>3 else None
 import os,datetime as D
+from organismos import correo,telefono,documentos
 BASE=os.environ.get('RADAR_DATOS') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','datos')
 if os.environ.get('RADAR_PLACSP'): FEEDS={k:u.replace('https://contrataciondelestado.es',os.environ['RADAR_PLACSP']) for k,u in FEEDS.items()}
 F=os.path.join(BASE,f'fondo_{feed}.json' if fondo else f'placsp_{feed}.json')
@@ -53,8 +54,11 @@ def entry(e):
     dur=f(pp,'PlannedPeriod','DurationMeasure') if pp is not None else None
     dl=f(tp,'TenderSubmissionDeadlinePeriod') if tp is not None else None
     res=f(cfs,'TenderResult')
+    # Contacto de la oficina, ya filtrado: lo que es de una persona no llega a guardarse. El nombre de contacto repite siempre el del órgano.
+    con=f(lcp,'Party','Contact') if lcp is not None else None; org=tx(lcp,'Party','PartyName','Name') if lcp is not None else None
+    ref=lambda x:(tx(x,'DocumentTypeCode'),tx(x,'Attachment','ExternalReference','FileName') or tx(x,'ID'),tx(x,'Attachment','ExternalReference','URI'))
     d=dict(id=tx(e,'id').rsplit('/',1)[-1],feed=feed,url=link,titulo=title,exp=tx(cfs,'ContractFolderID'),estado=st,act=tx(e,'updated'),
-      organo=tx(lcp,'Party','PartyName','Name') if lcp is not None else None,
+      organo=org,tel=telefono(tx(con,'Telephone')),mail=correo(tx(con,'ElectronicMail'),org),docs=documentos(ref(x) for x in alld(cfs,'GeneralDocumentDocumentReference')+alld(cfs,'AdditionalDocumentReference')),
       nif=next((tx(p,'ID') for p in alld(lcp,'PartyIdentification') if f(p,'ID') is not None and f(p,'ID').get('schemeName')=='NIF'),None),
       padres=parent(lcp) if lcp is not None else [],
       tipo=tx(pp,'TypeCode'),valor=num(tx(pp,'BudgetAmount','EstimatedOverallContractAmount')),pbl=num(tx(pp,'BudgetAmount','TaxExclusiveAmount')),
@@ -80,6 +84,7 @@ def entry(e):
 def rel(d): return any(CPV.match(c) for c in d['cpv']) or bool(KW.search(d['titulo'] or ''))
 # Todos los sectores: anuncios vivos, y quién ganó los ya adjudicados.
 FA=os.path.join(BASE,f'amplio_{feed}.json')
+VER=2 # al cambiar lo que se guarda de cada anuncio, se sube para volver a leer los que ya estaban
 def leeA():
     try: a=json.load(open(FA,encoding='utf-8'))
     except FileNotFoundError: a={}
@@ -168,15 +173,16 @@ def recorre(root,I,A=None):
     return last,n
 sig=lambda r:next((c.get('href') for c in r if L(c.tag)=='link' and c.get('rel')=='next'),None)
 if modo=='amplio':
-    A=leeA()
-    if A.get('fin'): print('FIN ya completo'); sys.exit()
-    pag=0
-    for url,r in cadena(A.get('sig') or FEEDS[feed]):
+    # Si ya estaba completo con una versión anterior, se relee sin perder nada: lo de antes sigue sirviendo mientras tanto.
+    A=leeA(); S='resig' if A.get('fin') else 'sig'
+    if A.get('fin') and A.get('v')==VER: print('FIN ya completo'); sys.exit()
+    pag=0; listo=False
+    for url,r in cadena(A.get(S) or FEEDS[feed]):
         if r is None: print('CORTE',url); sys.exit(2)
-        last,n=recorre(r,None,A); A['sig']=sig(r); pag+=1
-        if (last or '9')[:10]<fondo or not A['sig']: A['fin']=True
+        last,n=recorre(r,None,A); A[S]=sig(r); pag+=1
+        if (last or '9')[:10]<fondo or not A[S]: listo=A['fin']=True; A['v']=VER; A.pop('resig',None)
         guardaA(A); print(pag,last,n,len(A['items']),len(A['gana']),flush=True)
-        if A.get('fin'): break
+        if listo: break
     print('FIN'); sys.exit()
 S=lee(); I=S['items']
 if fondo:

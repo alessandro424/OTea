@@ -493,6 +493,20 @@ async function claude_d() { try { baj = await window.claude?.use?.("downloads");
 /* ---------- detalle ---------- */
 const pal = s => new Set(sinT(s).split(/[^a-z0-9]+/).filter(w => w.length > 4 && !/^(servicio|contrat|suministr|ayuntam|mantenim)/.test(w)));
 function previos(l, it) { const a = pal(l.t); return (it.prev || []).map(p => { const b = pal(p[0]); let n = 0; a.forEach(w => { if (b.has(w)) n++; }); return { p, s: a.size ? n / a.size : 0 }; }).sort((x, y) => y.s - x.s || y.p[4].localeCompare(x.p[4])).slice(0, 5); }
+// Quién decide y a quién preguntar: solo oficinas, nunca personas. Lo que falta no se enseña.
+const DOCU = "https://contrataciondelestado.es/wps/wcm/connect/PLACE_es/Site/area/docAccCmpnt?srv=cmpnt&cmpntname=GetDocumentsById&source=library&DocumentIdParam=";
+function quienH(l) {
+  const f = (t, x) => x ? `<div><dt>${t}</dt><dd>${x}</dd></div>` : "", D = l.docs || {}, u = x => url(x && x[0] === "~" ? DOCU + x.slice(1) : x), en = (t, x) => u(x) ? `<a href="${u(x)}" target="_blank" rel="noopener">${t}</a>` : "";
+  const [pd, ph] = (l.preg || "").split(" "), pasado = pd && M.dias(pd, new Date()) < 0, A = D.a || [], dom = (/^https:\/\/(?:www\.)?([^/]+)/.exec(l.url || "") || [])[1];
+  const docs = [en("Memoria justificativa", D.m), en("Composición de la mesa", D.c), ...A.map((x, i) => en(A.length > 1 ? "Acta " + (i + 1) : "Acta de la mesa", x))].filter(Boolean);
+  return `<section class="bl" id="quien"><h3>Quién decide y a quién preguntar</h3><dl class="dat">
+  ${f("Quién decide", esc(l.dec ? l.dec + ", " + l.o : l.o) + (l.cl ? `<span class="meta" style="display:block;font-weight:400">${l.cl === 1 ? "Es un cargo: decide la persona que lo ocupa." : "Es un órgano colegiado: deciden varias personas."}</span>` : ""))}
+  ${f("Depende de", esc(l.dep))}${f("Unidad de contacto", esc(l.uni))}
+  ${f("Teléfono", l.tel && `<a href="tel:+34${esc(l.tel)}">${esc(l.tel.replace(/(\d{3})(?=\d)/g, "$1 "))}</a>`)}${f("Correo", l.mail && `<a href="mailto:${esc(l.mail)}">${esc(l.mail).replace("@", "@<wbr>")}</a>`)}
+  ${l.tel || l.mail || !url(l.url) ? "" : f("A quién preguntar", `<a href="${url(l.url)}" target="_blank" rel="noopener">Míralo en el anuncio original</a><span class="meta" style="display:block;font-weight:400">${esc(dom)}</span>`)}
+  ${f("Preguntas hasta", pd && (pasado ? "El plazo terminó el " + fch(pd) : fch(pd) + (ph ? ", " + esc(ph) : "")))}${f("Dónde se recurre", esc(l.rec))}</dl>
+  ${docs.length ? `<p>Documentos del expediente: ${docs.join(", ")}.</p>` : ""}</section>`;
+}
 function pintaDet() {
   const l = idx[abierto], D = $("det"); $("duo").classList.toggle("con", !!abierto); $("cab").classList.toggle("con-det", !!abierto);
   if (!l) { D.innerHTML = abierto ? `<a class="lnk volver" href="#radar">Volver a la lista</a><p class="vac">Esta licitación ya no está en los datos cargados. Si la seguías, sus notas siguen en Cartera.</p>` : `<p class="vac">Elige una licitación para ver por qué encaja, quién compite y decidir go o no-go.</p>`; return; }
@@ -517,6 +531,7 @@ function pintaDet() {
   <p class="meta">Fuente: ${esc([l.src, ...(l.otras || [])].join(", "))}${l.pub ? ". Publicada el " + fch(l.pub) : ""}${l.src === "Licit" && licitViejo() ? ". Comprueba su estado en PLACSP: Licit no se actualiza desde el " + fch(meta.licit) : ""}</p>
   <section class="bl" id="seg-f"><h3>Decisión</h3><div id="seg-c"></div><div id="seg-mas"></div></section>
   <section class="bl"><h3>Por qué tiene ${r.pt} puntos</h3>${r.tope ? `<p class="mal" style="margin-top:6px">Suma ${r.suma} puntos, pero se queda en ${r.pt}: ${esc(r.tope)}.</p>` : ""}<div class="fac">${Object.keys(nom).map(k => `<div><div class="pun"><span>${nom[k]}</span><i><b style="width:${P[k] ? Math.round(r.s[k] / P[k] * 100) : 0}%"></b></i><span>${Math.round(r.s[k])} de ${P[k]}</span></div><ul>${(r.por[k].length ? r.por[k] : [[0, { encaje: "No aparece ninguna palabra ni código de las líneas de Irontec", territorio: "Fuera del norte y de Madrid, y aún no es cliente", competencia: "Sin datos de competencia: puntuación media" }[k] || "Sin datos"]]).map(([ok, x]) => `<li class="${ok ? "" : "no"}"><i aria-hidden="true">${ok ? "+" : "–"}</i><span>${esc(x)}</span></li>`).join("")}</ul></div>`).join("")}</div>${lista("Requisitos detectados", r.req)}<p><a href="#criterios">Ver todos los criterios</a></p></section>
+  ${l.src === "Manual" ? "" : quienH(l)}
   ${precioH(l, it)}
   ${l.crit && l.crit.length ? `<section class="bl"><h3>Criterios de adjudicación</h3><ul class="li">${l.crit.slice(0, 12).map(c => `<li>${esc(c[0])}${c[1] ? ": " + M.num(c[1]) : ""}</li>`).join("")}</ul></section>` : ""}
   ${comp}
