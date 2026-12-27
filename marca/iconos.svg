@@ -18,6 +18,7 @@
 <symbol id="competencia-y-precio" viewBox="0 0 24 24"><path d="M3 20.5h18M5 20.5V14h4v6.5M10 20.5v-14h4v14M15 20.5V11h4v9.5"/></symbol>
 <symbol id="mapa" viewBox="0 0 24 24"><path d="M12 21.5s7.5-6.4 7.5-12a7.5 7.5 0 0 0-15 0c0 5.6 7.5 12 7.5 12Z"/><circle cx="12" cy="9.5" r="2.7"/></symbol>
 <symbol id="trabajo-en-equipo" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c0-3.7 2.8-6.2 6.5-6.2s6.5 2.5 6.5 6.2M15.7 4.9a3.4 3.4 0 0 1 0 6.2M17.7 14.2c2.4.8 3.8 3 3.8 5.8"/></symbol>
+<symbol id="documentacion-con-ia" viewBox="0 0 24 24"><path d="M12 21H5V3h8l5 5v2.500M13 3v5h5M8.500 12H12M8.500 15.500H11M17 12.500l1.150 2.850L21 16.500l-2.850 1.150L17 20.500l-1.150-2.850L13 16.500l2.850-1.150Z"/></symbol>
 <symbol id="resumen-de-pliegos" viewBox="0 0 24 24"><path d="M5.5 3H14l4.5 4.5V21h-13ZM14 3v4.5h4.5M9 11.5h6M9 14.7h6M9 18h3.5"/></symbol>
 <symbol id="pregunta-a-tu-asistente" viewBox="0 0 24 24"><path d="M3.5 4.5h17V16h-8.3L7.5 20.5V16h-4ZM8 9h8M8 12h5"/></symbol>
 <symbol id="int-excel" viewBox="0 0 24 24"><path d="M3.5 4.5h17v15h-17ZM3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></symbol>
