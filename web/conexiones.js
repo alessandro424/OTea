@@ -64,7 +64,7 @@
 
   /* CRM directos */
   const lleva = async () => { const { ir } = await llama({ accion: "hubspot" }); if (!/^https:\/\/app\.hubspot\.com\/oauth\//.test(ir || "")) throw new Error("No se ha podido abrir HubSpot. Vuelve a intentarlo."); location.href = ir; await new Promise(() => { }); };
-  $("cx-xl").onclick = () => { const n = P.excel(true); $("cx-xm").textContent = n ? `Descargado con ${n} ${n === 1 ? "oportunidad" : "oportunidades"}.` : "Todavía no hay nada en tu pipeline."; };
+  $("cx-xl").onclick = () => { const n = P.excel(true); $("cx-xm").textContent = n ? `Descargado con ${n} ${n === 1 ? "oportunidad" : "oportunidades"}.` : "Todavía no tienes ofertas en marcha."; };
   for (const tipo of ["hubspot", "odoo"]) {
     const D = $("cx-" + tipo);
     D.addEventListener("click", v => { const b = v.target.closest("[data-a]"); if (!b) return; const { a, id } = b.dataset; if (a === "clave" || a === "noclave") { formO = a === "clave"; delete dicho[id]; pinta(); return $("cx-of")?.elements[0].focus(); }

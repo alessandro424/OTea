@@ -31,7 +31,7 @@ test("la dirección antigua solo aparece para llevar a la misma página de la nu
 });
 
 test("Conexiones sigue oculta en la aplicación hasta que el servidor responde y solo se anuncia en Integraciones", { skip: !fs.existsSync(path.join(web, "dist/app/conexiones.js")) }, () => {
-  const s = fs.readFileSync(path.join(web, "dist/app/index.html"), "utf8"); A.match(s, /id="cx-n" hidden>Conexiones</); A.match(s, /<section id="v-conexiones" hidden>/); A.ok(s.indexOf("/app/pipeline.js") < s.indexOf("/app/conexiones.js"));
+  const s = fs.readFileSync(path.join(web, "dist/app/index.html"), "utf8"); A.match(s, /<a id="cx-n" hidden href="#conexiones" data-v="conexiones"><strong>Conexiones</); A.match(s, /<section id="v-conexiones" hidden>/); A.ok(s.indexOf("/app/pipeline.js") < s.indexOf("/app/conexiones.js"));
   for (const f of ["precio/index.html", "productos/index.html"]) A.ok(!/zapier|webhook|hubspot|odoo/i.test(fs.readFileSync(path.join(web, "dist", f), "utf8")), f);
   // La vuelta de HubSpot no se indexa ni carga nada: solo pasa el recado a la aplicación. El Excel no depende del servidor.
   const v = fs.readFileSync(path.join(web, "dist/app/hubspot/index.html"), "utf8"); A.match(v, /noindex/); A.ok(!/src=|supabase/.test(v)); A.ok(!fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8").includes("/app/")); A.match(s, /<button class="lnk" data-xls>Descargar en Excel</); A.ok(s.indexOf("/app/excel.js") < s.indexOf("/app/pipeline.js"));
@@ -188,7 +188,7 @@ test("los estilos de Competidores no cambian los botones del pipeline", () => {
 test("ninguna hoja de la aplicación pisa los estilos con los que se abre una ficha", () => {
   const app = fs.readFileSync(path.join(web, "../app/index.html"), "utf8"), marcas = new Set([...app.matchAll(/classList\.\w+\("([\w-]+)"/g)].map(m => m[1]).concat("duo", "izq", "det", "cab", "fila"));
   A.ok(marcas.has("con"));
-  for (const f of ["rival.css", "pipeline.css", "alta.css"]) for (const [, s] of fs.readFileSync(path.join(web, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const x of s.split(",")) {
+  for (const f of ["rival.css", "pipeline.css", "alta.css", "panel.css"]) for (const [, s] of fs.readFileSync(path.join(web, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const x of s.split(",")) {
     const c = /^\s*\.([\w-]+)/.exec(x); A.ok(!c || !marcas.has(c[1]), `${f}: «${x.trim()}» afecta también a Oportunidades`); }
 });
 

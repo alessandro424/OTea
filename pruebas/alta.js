@@ -84,7 +84,7 @@ test("el buscador de actividades entiende frases normales y oficios, sin cambiar
 });
 
 test("los estados vacíos dicen por qué no hay nada y qué hacer", () => {
-  const monta = (R, campos = {}) => { const V = i => ({ value: campos[i] || "" }), g = carga(["hallazgos.js", "primeros.js"], { NUBE: {}, PIPE: { VIVAS: ["Nuevo"] }, CAMPOS: { ...Object.fromEntries(["f-lin", "f-ccaa", "f-imp", "f-mom", "q"].map(i => [i, V(i)])), busca: { before() { } } } }); g.PRIMEROS.monta({ esc: String, R: () => new Map(R), segui: () => ({}), clave: l => l.id }); return g.PRIMEROS; };
+  const monta = (R, campos = {}) => { const V = i => ({ value: campos[i] || "" }), g = carga(["hallazgos.js", "primeros.js"], { NUBE: {}, PIPE: { VIVAS: ["Nuevo"] }, CAMPOS: { ...Object.fromEntries(["f-lin", "f-ccaa", "f-imp", "f-mom", "q"].map(i => [i, V(i)])), "h-prm": { append() { } } } }); g.PRIMEROS.monta({ esc: String, R: () => new Map(R), segui: () => ({}), clave: l => l.id }); return g.PRIMEROS; };
   const am = [{ id: "a" }, { ver: "ambar", dias: 5 }], pasado = [{ id: "b" }, { ver: "ambar", dias: -1 }], ve = [{ id: "c" }, { ver: "verde", dias: 5 }];
   let s = monta([am, pasado]).hoy(); A.match(s, /ningún contrato encaja del todo/); A.match(s, /Revisar el que se acerca/); A.match(s, /href="\/alta\/\?editar=1"/);
   s = monta([ve]).hoy(); A.match(s, /Ya has decidido sobre todos/); A.ok(!/data-prm="revisa"/.test(s));

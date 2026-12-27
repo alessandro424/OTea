@@ -172,7 +172,7 @@
     else if (m.ia) { const s = { lee: "leer el pliego", lista: "ver qué hay que presentar", compara: "comparar lo que piden con vuestra empresa", escribe: m.porEscribir === 1 ? "escribir el borrador que falta" : `escribir los ${m.porEscribir} borradores que faltan`, repasa: "repasar la oferta" }[m.ahora]; h = ER[j + "para"] ? "La habéis parado" : "Se quedó a medias"; c = `<p>Lo hecho está guardado. Queda ${s}.</p><div class="bot">${b("cadena", "Seguir", 1)}</div>`; }
     else if (m.ahora === "decide") { h = "Os toca decidir: ¿seguís con esta oferta?"; c = decide(j, m); }
     else if (m.ahora === "presenta") { h = m.revisar || m.juntar ? "Os toca a vosotros" : "Lista para presentar"; c = os(j, m, b); }
-    else { h = "Oferta presentada"; c = `<p>Está en vuestro pipeline, en «${e(P.s(j).estado || "")}». Los documentos siguen aquí por si los necesitáis.</p>`; }
+    else { h = "Oferta presentada"; c = `<p>Está en vuestras ofertas, en «${e(P.s(j).estado || "")}». Los documentos siguen aquí por si los necesitáis.</p>`; }
     return `<section class="hilo${v ? " va" : ""}" id="of-hilo"><div class="hia"><h3 tabindex="-1" id="of-hi">${h}</h3>${c}</div><ol class="hpa" aria-label="Pasos de la oferta">${window.GUIA.PASOS.map(([k, n, x]) => { const y = m.hecho[k], q = window.GUIA.cuenta(k, m); return `<li class="${y ? "ya" : k === m.ahora ? v ? "va" : "aq" : ""}"${k === m.ahora ? ' aria-current="step"' : ""}><strong>${y ? '<span class="sr">Hecho: </span>' : ""}${n}</strong><small>${q || (x ? "La IA" : "Vosotros")}</small></li>`; }).join("")}</ol></section>`;
   }
   // La parada antes de escribir: lo que no cumplen, lo que falta por confirmar y lo que la IA debe saber.
@@ -183,7 +183,7 @@
       ${fa.length ? `<h4>¿Lo tenéis?</h4><p class="sec peq">Contestad lo que sepáis. La IA lo usará en los borradores. Se puede dejar vacío.</p>${fa.map((x, n) => `<label class="hre"><span>${e(x.t)}${don(x)}</span><input data-re="${n}" data-k="re${n}" maxlength="400" value="${e(R[x.t] || "")}" placeholder="Sí, tenemos…"></label>`).join("")}` : ""}
       <label class="hre"><span>¿Algo que la IA deba tener en cuenta?</span><textarea data-nota data-k="nota" rows="2" maxlength="600" placeholder="Queremos destacar la limpieza con productos ecológicos">${e(o.nota || "")}</textarea></label><p class="sec peq">Se envía a DeepSeek: no pongáis datos personales ni vuestro precio.</p>
       <div class="bot"><button class="b${no.length ? "" : " p"}" data-a="sigue" data-k="hisigue"${P.ia() ? "" : " disabled"}>${q.length ? q.length === 1 ? "Seguir y escribir el borrador" : `Seguir y escribir los ${q.length} borradores` : "Seguir"}</button><button class="b" data-a="deja" data-k="hideja">No nos presentamos</button></div>
-      <p class="sec peq">Al seguir pasa a «Preparando oferta» en vuestro pipeline. No se envía nada al organismo.</p>`;
+      <p class="sec peq">Al seguir pasa a «Preparando oferta» en vuestras ofertas. No se envía nada al organismo.</p>`;
   }
   // Lo que queda para la persona, en orden, y cada cosa lleva a su sitio.
   function os(j, m, b) {
@@ -200,7 +200,7 @@
     const z = $("of"); if (!z || !P || !P.A()) return; z.hidden = i == null; if (i == null) return; const act = document.activeElement, dentro = z.contains(act), k = dentro && act.dataset.k; if (dentro && (act.dataset.re || act.dataset.nota !== undefined) || !fuerza && dentro && /^(INPUT|TEXTAREA)$/.test(act.tagName)) return;
     const j = i, s = P.s(j), o = O[j], sel = k && act.selectionStart != null && act.type !== "number" ? [act.selectionStart, act.selectionEnd] : null, med = [...z.querySelectorAll("form [name]")].map(x => [x.dataset.k, x.value]), y = scrollY; if (o === undefined) { trae(j); }
     const cab = `<div class="ofv"><a class="lnk" href="#ofertas">Todas las ofertas</a><a class="lnk" href="${e(P.enlace(j))}">Ficha, tareas y equipo</a></div><header><h2 tabindex="-1" id="of-h">${e(s.t || "Oferta")}</h2><p class="sec" style="margin-top:6px">${[e(s.o || ""), s.lim ? `Hasta el ${e(P.A().fch(s.lim))}` : ""].filter(Boolean).join(" · ")}</p></header>${s.corto ? `<p class="ojo">El pliego era muy largo y solo hemos guardado la primera parte. Mirad el resto a mano.</p>` : ""}`;
-    if (!s.t && P.A().ok()) z.innerHTML = `<a class="lnk" href="#ofertas">Todas las ofertas</a><p class="vac">Esta oferta no está en vuestro pipeline.</p>`;
+    if (!s.t && P.A().ok()) z.innerHTML = `<a class="lnk" href="#ofertas">Todas las ofertas</a><p class="vac">Esta oferta no está en vuestras ofertas.</p>`;
     else if (o === undefined && !CAD[j]) z.innerHTML = cab + `<p class="${falla ? "mal" : "sec"}" role="status">${falla ? e(falla) + ` <button class="lnk" data-a="recarga">Volver a cargar</button>` : "Cargando los documentos…"}</p>`;
     else if (!o) z.innerHTML = cab + hilo(j);
     else { const T = o.docs.filter(d => !d.si || o["t_" + d.k]), n = T.length, h = T.filter(d => listo(j, d)).length, m = mira(j), q = sinHacer(j).length, hay = o.docs.some(d => o["t_" + d.k]);
