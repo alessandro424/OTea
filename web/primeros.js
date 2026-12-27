@@ -9,7 +9,7 @@
     perfil: () => yo().t === "une" ? ["Perfil de la empresa", "Ya lo completó tu equipo.", ""] : ["Perfil de tu empresa", "Ya puntúa los contratos por ti.", ""],
     nombre: () => ["Escribe tu nombre", "Así sabréis quién lleva cada contrato.", `<button type="button" class="lnk" data-prm="nombre">Escribirlo</button>`],
     abre: () => { const m = mejor(); return ["Abre un contrato", "Mira por qué encaja, qué pide y cuándo cierra.", m ? `<a href="#radar/${e(encodeURIComponent(m[0].id))}">Abrir el que más puntos tiene: ${m[1].pt}</a>` : `<button type="button" class="lnk" data-prm="revisa">Ver los que se acercan</button>`]; },
-    solicita: () => ["Solicita el primero que te interese", "Pasa a «Ofertas», el tablero donde llevas las tuyas. No se envía nada al organismo.", `<a href="#radar">Elegir uno</a>`],
+    solicita: () => ["Marca el primero que te interese", "Pulsa «Me interesa» y pasa a «Ofertas», el tablero donde llevas las tuyas. No se envía nada al organismo.", `<a href="#radar">Elegir uno</a>`],
     prepara: () => ["Prepara tu primera oferta", "La IA lee el pliego, te dice si llegas y escribe los borradores.", `<a href="#ofertas">Elegir el contrato</a>`],
     afina: () => ["Afina tu perfil", "Facturación, certificados y experiencia, para saber si te falta algo.", `<a href="/alta/?afinar=1">Responder</a>`],
     invita: () => ["Invita a tu equipo", "Hasta 10 personas, con el enlace que tienes en «Cuenta y equipo».", `<a href="/cuenta/">Ir a Cuenta y equipo</a>`],

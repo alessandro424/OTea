@@ -211,7 +211,7 @@ La página pública de integraciones sale de `web/integraciones.js`. Al activar 
 
 ### Conexiones: Excel, HubSpot, Odoo y otras
 
-Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al solicitar, la oportunidad se crea en el CRM; al cambiar de etapa, se actualiza esa misma.
+Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al pulsar «Me interesa», la oportunidad se crea en el CRM; al cambiar de etapa, se actualiza esa misma.
 
 | Pieza | Qué hace |
 | --- | --- |
@@ -238,7 +238,7 @@ Lo ve todo el equipo; solo lo cambia quien creó la cuenta. Al solicitar, la opo
 2. **Funciones.** Con la sesión de Supabase iniciada (`npx supabase login`), ejecuta `npx supabase functions deploy conexiones --no-verify-jwt --use-api` y lo mismo con `api`. Usan `SITIO`, que ya existe y tiene que ser la dirección de `web/config.json`.
 3. **Comprobación.** `/functions/v1/conexiones` tiene que responder `{"activo":true,"hubspot":false}`.
 4. **Web.** Une la rama a `main`. La pestaña solo aparece si la función y las tablas responden. HubSpot sale como «Próximamente» hasta el apartado siguiente.
-5. **Prueba real.** Conecta un Odoo o un Zapier, solicita una licitación y mira «Últimos envíos». Si lo automático se queda «En espera», mira en SQL Editor `select status_code, error_msg from net._http_response order by id desc limit 5`: tiene que salir 202.
+5. **Prueba real.** Conecta un Odoo o un Zapier, pulsa «Me interesa» en una licitación y mira «Últimos envíos». Si lo automático se queda «En espera», mira en SQL Editor `select status_code, error_msg from net._http_response order by id desc limit 5`: tiene que salir 202.
 
 Para parar todos los envíos automáticos: `alter table public.docs disable trigger envia_etapa`.
 
@@ -262,7 +262,7 @@ Lo hace el dueño de la cuenta, una vez. Las claves no se escriben en el reposit
 
 4. `hs project upload`. En HubSpot, ve a Development › Projects › tu proyecto › la aplicación › **Auth**: ahí están el Client ID y el Client secret. Si HubSpot no admite `oauth` en la lista, quítalo: lo añade solo.
 5. En Supabase, Edge Functions › Secrets, crea `HUBSPOT_CLIENT_ID` y `HUBSPOT_CLIENT_SECRET` y pega cada valor. El botón pasa solo de «Próximamente» a «Conectar».
-6. Prueba primero con una cuenta de prueba de HubSpot: conectar, solicitar, cambiar de etapa y desconectar.
+6. Prueba primero con una cuenta de prueba de HubSpot: conectar, pulsar «Me interesa», cambiar de etapa y desconectar.
 
 Antes de publicarla en el catálogo de HubSpot, la aplicación admite 25 cuentas de clientes y HubSpot avisa de que no está verificada. En cada cliente la tiene que aceptar un superadministrador o alguien con permiso para instalar aplicaciones.
 

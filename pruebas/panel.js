@@ -30,3 +30,7 @@ test("la hoja del panel no cambia lo que pintan las demás", () => {
 test("la versión interna no pasa por la distribución de Adjudio", () => {
   const s = fs.readFileSync(path.join(web, "../app/index.html"), "utf8"); A.doesNotMatch(s, /PANEL|panel\.(js|css)|id="h-cif"/); for (const v of ["hoy", "radar", "seguimiento", "mapa", "vencimientos", "competencia", "criterios", "mcp"]) A.ok(nav(s).includes(`href="#${v}"`), v);
 });
+test("el botón que guarda un contrato dice «Me interesa» en los tres sitios y nada suena a presentar la oferta", salta, () => {
+  const s = app(); for (const b of ['data-estado="Nuevo">Me interesa<', 'data-dec="Nuevo" data-id="${esc(l.id)}">Me interesa<', 'data-vig="${esc(x.id)}">Me interesa<']) A.equal(s.split(b).length, 2, b);
+  for (const [f, t] of [["index.html", s], ...["pipeline.js", "primeros.js", "conexiones.js", "panel.js", "guia.js"].map(f => [f, lee(f)])]) A.doesNotMatch(t, />Solicitar<|«Solicitar»|[Ss]olicítala|Solicita el|que solicit(as|es)|De solicitadas/, f);
+});
