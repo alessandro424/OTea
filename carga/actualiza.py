@@ -8,7 +8,11 @@ import shutil
 for f in('irontec_det.json','calibra.json','ccaa.json'):
     if not os.path.exists(f): shutil.copy(os.path.join(AQ,'..','semilla',f),f)
 J=lambda f:json.load(open(f,encoding='utf-8'))
-def fin(ok,**k): print(json.dumps(dict(ok=ok,**k),ensure_ascii=False)); sys.exit(0 if ok else 1)
+AVISOS=[]
+def fin(ok,**k):
+    # GitHub enseña estas líneas como avisos en la página de la carga; el trabajo «aviso» de datos.yml las cuenta.
+    for a in AVISOS: print('::warning title=Datos de Euskadi::'+a)
+    print(json.dumps(dict(ok=ok,**k),ensure_ascii=False)); sys.exit(0 if ok else 1)
 C='actualiza.lock'
 if os.path.exists(C) and time.time()-os.path.getmtime(C)<7200: fin(False,motivo='Ya hay una actualización en marcha')
 open(C,'w').write(str(os.getpid()))
@@ -28,11 +32,16 @@ sal=req('https://api.licit.es/salud') or {}; sync=(sal.get('ultima_sync') or '')
 if (sync and sync!=E['licit']) or not os.path.exists('mercado.json'): ENV['RADAR_LICIT_NUEVO']='1'
 py=lambda f,*a:[sys.executable,os.path.join(AQ,f),*a]
 def fuente(k,f,sale,seg=900):
-    r,_=corre(py(f),seg); n=sale+'.nuevo'
+    r,s=corre(py(f),seg); n=sale+'.nuevo'
+    if k=='eus':
+        AVISOS.extend(l[6:] for l in s.splitlines() if l.startswith('AVISO '))
+        for l in s.splitlines():
+            if l.startswith('NOTA '): print('::notice title=Datos de Euskadi::'+l[5:],flush=True)
     try:
         a=len(J(sale)) if os.path.exists(sale) else 0; b=len(J(n)) if r==0 else 0
     except Exception: b=0
     if b and b>=a*.4: os.replace(n,sale); E['fuentes'][k]=HOY; return True
+    if k=='eus': AVISOS.append(f"Hoy no se han podido actualizar. La web sigue con los anuncios del {E['fuentes'].get('eus') or 'último día bueno'}.")
     print('Se conservan los datos anteriores de',k,a,b); return False
 def placsp(f): return corre(py('placsp.py',f),2400)[0]==0
 T=[lambda:fuente('ted','ted.py','ted_all.json'),lambda:fuente('eus','eus.py','eus_all.json'),lambda:placsp('643'),lambda:placsp('1044')]

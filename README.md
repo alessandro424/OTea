@@ -275,6 +275,7 @@ node --test "pruebas/*.js"
 python pruebas/test_enviar.py
 python pruebas/test_placsp.py
 python pruebas/test_contactos.py
+python pruebas/test_eus.py          # con --real, descarga además los anuncios de verdad
 ```
 
 Ejemplos de preguntas:
@@ -290,6 +291,11 @@ Límites de las comunidades del mapa: Instituto Geográfico Nacional, CC BY 4.0,
 ## Límites conocidos
 
 - Licit depende de su propia sincronización; la página muestra la fecha de la última.
-- La versión actual de la API de Euskadi se retira el 1 de abril de 2027. Habrá que adaptar `carga/eus.py`.
+- **Euskadi**: la API sin credencial se retira el 1 de abril de 2027. `carga/eus.py` ya sabe usar la nueva, pero falta la credencial:
+  1. Regístrate en [el portal de claves de Open Data Euskadi](https://api.euskadi.eus/opendata-apikey) y pide una clave.
+  2. En GitHub, Settings › Secrets and variables › Actions, crea `EUSKADI_CREDENCIAL` con la clave privada entera (o el token, si te dan uno) y `EUSKADI_CORREO` con el correo del registro. Si el portal indica un valor para `aud`, ponlo en `EUSKADI_AUD`.
+  3. Lanza «Datos diarios» a mano. Si la credencial no vale, la carga sigue con la API actual y el trabajo «Euskadi necesita atención» sale en rojo.
+  - El formato del token está tomado de la guía de Euskalmet, que usa el mismo portal: la de contrataciones no lo detalla. No se ha podido probar sin credencial.
+- **Correos de organismos**: solo se publican los que se reconocen como de una oficina, un cargo o el propio organismo (`institucional`, en `carga/contactos.py`). Ante la duda, no se publican.
 - Las fechas de vencimiento son estimaciones y no incluyen prórrogas.
 - La vigencia de las certificaciones de Irontec hay que confirmarla antes de ofertar.

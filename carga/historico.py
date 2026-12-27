@@ -16,7 +16,7 @@ MARCA=os.path.join(os.environ.get('RADAR_DATOS') or os.path.join(os.path.dirname
 try: antes=json.load(open(MARCA,encoding='utf-8'))
 except FileNotFoundError: antes={}
 FUENTE=json.load(urllib.request.urlopen(urllib.request.Request('https://licit.es/data/parquet/modelo/manifest.json',headers={'user-agent':'curl/8'}),timeout=60))['generado'][:10]
-VER=2 # al cambiar lo que lleva la ficha, se sube para que se rehaga aunque la fuente sea la misma
+VER=3 # al cambiar lo que lleva la ficha, se sube para que se rehaga aunque la fuente sea la misma
 if antes.get('fuente')==FUENTE and antes.get('v')==VER and '--fuerza' not in sys.argv: print('El histórico ya está al día:',FUENTE); raise SystemExit(0)
 SERIE='b' if antes.get('serie')=='a' else 'a'
 for f in os.listdir(SAL):
@@ -124,7 +124,7 @@ with ThreadPoolExecutor(min(6,os.cpu_count() or 2)) as ex:
 # Contacto oficial de cada organismo, para ver a quién vende cada empresa: una sola lista detrás de la última ficha.
 O={}
 for n,tipo,tel,mail,web,ciu in c.execute("select n,any_value(tipo),any_value(tel),any_value(mail),any_value(web),any_value(ciudad) from organo where n in (select distinct org from filas) group by 1").fetchall():
-    x=[tipo,(tel or '')[:24] or None,institucional(mail),web if re.match(r'https?://',web or '') else None,ciu]
+    x=[tipo,(tel or '')[:24] or None,institucional(mail,n),web if re.match(r'https?://',web or '') else None,ciu]
     if any(x[1:]): O[n]=x
 b=gzip.compress(json.dumps(O,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0); sale.write(b); ORG=[nb,pos,len(b)]; di('organismos con contacto',len(O))
 sale.close()

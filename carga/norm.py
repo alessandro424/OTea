@@ -26,7 +26,7 @@ for f in ('643','1044'):
     for x in P:
         if x['estado'] not in('PUB','PRE') or (x['estado']=='PUB' and (x['limite'] or '9')<HOY): continue
         add(id='P'+x['id'],src='PLACSP',t=cl(x['titulo']),o=cl(x['organo']),pad=x['padres'][:3],nif=x['nif'],exp=x['exp'],ccaa=ccaa(x['nuts'],x['lugar']),prov=x['lugar'],tipo=TI.get(x['tipo'],x['tipo']),imp=x['pbl'] or x['valor'],ve=x['valor'],cpv=[c for c in x['cpv']],lim=x['limite'],hora=(x['hora'] or '')[:5],pub=x['pub'],url=x['url'],pcap=x['pcap'],ppt=x['ppt'],dur=x['dur'],proc=PC.get(x['proc'],None),est='Abierta' if x['estado']=='PUB' else 'Anuncio previo',crit=[[c[0],c[1]] for c in x['crit'] if c[0]],solv=[cl(s)[:260] for s in x['solv']][:4],clasif=x['clasif'],lotes=x['lotes'],nl=x['nlotes'],ue=1 if x['ue'] and x['ue']!='NO-EU' else None,act=x['act'][:10])
-for x in json.load(open('eus_all.json',encoding='utf-8')):
+for x in json.load(open('eus_all.json',encoding='utf-8')) if os.path.exists('eus_all.json') else []:
     if (x.get('deadlineDate') or '')<HOY or x['minorContract']: continue
     add(id='E'+str(x['id']),src='Euskadi',t=cl(x['object']),o=cl(x['contractingAuthority']['name']),pad=[cl(x['entity']['name'])],nif=x['contractingAuthority'].get('identificationNumber'),exp=x['code'],ccaa='País Vasco',tipo=x['contractType']['name'],imp=x.get('budgetWithoutVAT'),lim=x['deadlineDate'],pub=x.get('firstPublicationDate') or x.get('lastPublicationDate'),url=x.get('mainEntityOfPage'),proc=x['contractProcedureType']['name'],est='Abierta')
 for x in json.load(open('lic_vivas.json',encoding='utf-8')):

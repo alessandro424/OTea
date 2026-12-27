@@ -14,9 +14,18 @@ def generico(m,nombre=''):
     if not CORREO.match(m): return None
     u,d=m.split('@'); s=re.sub(r'[^a-z]','',u); marca=re.sub(r'[^a-z]','',d.rsplit('.',1)[0])
     return m if GENERICO.search(u) or len(s)>2 and (s in marca or s in llano(nombre).split()) else None
-def institucional(m):
-    # Buzón de un organismo: vale cualquiera menos los de proveedores gratuitos, que suelen ser de una persona.
-    m=str(m or '').strip().lower(); return m if CORREO.match(m) and not LIBRES.search(m.split('@')[1]) else None
+# Buzones de un organismo, además de los de GENERICO: cargos, oficinas y servicios. Los cortos tienen que ser la palabra entera.
+ORGANISMO=re.compile(r'secretari|registr|rexistr|erregistro|idazkari|alcaldi|alkate|ajunt|ayunt|ayto|aytm|udal|concell|concej|regidor|juridic|xuridic|interven|tesorer|recauda|compras|compres|erosketa|admon|notific|gestio|xestio|gerent|director|direccio|urbanis|contabil|comptab|patrimoni|presidenc|personal|recursos|consorci|fundaci|mancomun|comarca|diputaci|cabildo|consell|perfil|tramit|expedient|factura|suministr|subministr|asesor|econom|hacienda|hisenda|cultura|turismo|deporte|esport|educacio|bibliote|museo|universi|informatic|departament|negociado|festejos|auxiliar|habilitaci|agencia|autoridad|vivienda|policia|mantenim|financ|arquitect|ingenier|comunicaci|prensa|coordina|kontrat|comunidad|proveedor|proveidor|plataforma|municip|ventanilla|(^|[^a-z])(alcalde(sa)?|sac|uac|tag|adl|aedl|sec|ayt|sede|camara|junta|mesa|bzn|buzon|dpto)(?![a-z])')
+# Nombres y apellidos corrientes: si el buzón lleva uno, es de una persona aunque también diga su cargo («ana.contratacion@…»).
+PERSONA=set('aitor alba alberto alejandro alfonso alicia alvaro amaia ana andrea andres angel angela angeles antonia antonio arantxa beatriz begona belen blanca carlos carles carmen carolina cesar concepcion consuelo cristina daniel david diego dolores eduardo elena emilio encarna enrique ernesto esther eva felipe fernando francisca francisco gabriel gemma gloria gonzalo guillermo gustavo ignacio inaki inmaculada inma irene isabel ivan jaime javier jesus joan joaquin jon jordi jorge jose josep juan julia julian julio laura leticia lorena lourdes lucia luis luisa manuel manuela marc marcos margarita maria mariano marina mario marta merce mercedes miguel mikel miren miriam monica montserrat natalia nerea nieves nuria olga oscar pablo paco paola patricia paula pedro pepe pere pilar rafael ramon raquel raul ricardo roberto rocio rosa ruben salvador sandra sara sebastian sergio silvia sole sonia susana teresa tomas vanesa vicente victor xavier yolanda '
+ 'alonso alvarez blanco cano castro delgado diaz dominguez fernandez garcia gil gimenez gomez gonzalez gutierrez hernandez herrero iglesias jimenez lopez lozano marin martin martinez medina molina moreno munoz navarro nunez ortega ortiz perez prieto ramirez ramos rodriguez romero rubio ruiz sanchez sanz serrano suarez torres vazquez'.split())
+def institucional(m,nombre=''):
+    # Buzón de un organismo: solo si se ve que es de una oficina, un cargo o del propio organismo. Ante la duda no se publica.
+    m=str(m or '').strip().lower()
+    if not CORREO.match(m) or LIBRES.search(m.split('@')[1]): return None
+    u,d=m.split('@'); s=re.sub(r'[^a-z]','',u); marca=re.sub(r'[^a-z]','',d.rsplit('.',1)[0])
+    if PERSONA&set(re.split(r'[^a-z]+',u)): return None
+    return m if GENERICO.search(u) or ORGANISMO.search(u) or len(s)>3 and (s in marca or s in llano(nombre).split()) or s==marca else None
 def fijo(t):
     n=re.sub(r'\D','',str(t or '')); n=re.sub(r'^(00)?0?34(?=\d{9}$)','',n); return n if re.fullmatch(r'[89]\d{8}',n) else None
 def web(m):
