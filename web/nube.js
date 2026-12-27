@@ -27,5 +27,8 @@
   let hayIA; const iaActiva = () => hayIA ??= (async () => { try { const r = await fetch(C.url + "/functions/v1/asistente", { headers: { apikey: C.clave } }); return r.ok && !!(await r.json()).activo; } catch { return false; } })();
   const ia = async (accion, d) => { const { data, error } = await sb.functions.invoke("asistente", { body: { accion, ...d } }); if (!error) return data;
     let m = ""; try { m = (await error.context.json()).error; } catch { } throw Object.assign(new Error(m || "El asistente no responde. Vuelve a intentarlo."), { corte: !m }); };
-  window.NUBE = { iaActiva, ia, sb, va, sesion, empresa, activa, entra, datos, trozo, criterios, google, pago };
+  // Leer un pliego puede pasar del límite de una petición: el servidor guarda lo leído y aquí se vuelve a pedir hasta que termina.
+  const pliego = async id => { const fin = Date.now() + 6 * 60000; while (true) { let r; try { r = await ia("pliego", { id }); } catch (e) { if (!e.corte) throw e; r = { espera: true }; }
+    if (r.listo) return r.listo; if (Date.now() > fin) throw new Error("Está tardando demasiado. Vuelve a intentarlo en unos minutos."); await new Promise(z => setTimeout(z, r.espera ? 8000 : 800)); } };
+  window.NUBE = { iaActiva, ia, pliego, sb, va, sesion, empresa, activa, entra, datos, trozo, criterios, google, pago };
 })();

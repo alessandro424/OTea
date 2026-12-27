@@ -72,7 +72,7 @@
   // Una tarjeta con datos incompletos no puede dejar en blanco el tablero.
   const tarjeta = (i, s) => { try { return carta(i, { ...s, t: s.t || "Contrato sin título", o: s.o || "" }); } catch (x) { console.error(x); return `<li class="tj"><a href="${A.esc(enlace(i))}">${A.esc(s.t || "Contrato sin título")}</a></li>`; } };
   function carta(i, s) {
-    const e = A.esc, [q, m] = queda(s), T = s.tareas || [], h = T.filter(t => t.h).length, p = primera(T), tarde = p && p.f && p.f < hoy(), v = (F[i] || {}).decision;
+    const e = A.esc, [q, m] = queda(s), T = s.tareas || [], h = T.filter(t => t.h).length, p = primera(T), tarde = p && p.f && p.f < hoy(), v = suya(i);
     return `<li class="tj" draggable="true" data-i="${e(i)}"><a href="${e(enlace(i))}" draggable="false">${e(s.t)}</a><p class="meta">${e(s.o)}</p>
       <p class="tjd"><strong>${s.imp == null ? "Sin importe" : e(A.eur(s.imp))}</strong><span class="${m}">${e(q)}</span></p>
       ${VIVAS.includes(s.estado) && (p || s.accion) ? `<p class="tja${tarde ? " mal" : ""}">${e(p ? p.t : s.accion)}${(p ? p.f : s.fecha) ? `, ${e(corta(p ? p.f : s.fecha))}` : ""}</p>` : ""}
@@ -96,7 +96,7 @@
   const ul = X => `<ul class="li">${X.map(x => `<li>${A.esc(x)}</li>`).join("")}</ul>`, errIA = k => `<p class="mal peq" role="alert">${A.esc(ER[abierta + k] || "")}</p>`, va = k => W[abierta + k];
   function ficha() {
     const i = abierta, s0 = S()[i], e = A.esc; if (!s0 || !s0.estado && !(s0.tareas || []).length) return `<a class="lnk" href="#seguimiento">Volver al pipeline</a><p class="vac">Esta licitación no está en tu pipeline.</p>`;
-    const s = vivo(i), l = lic(i), T = s.tareas || [], R = s.req || [], Q = s.coment || [], [q, m] = queda(s), H = (s.hist || []).slice().reverse(), f = F[i] || {}, u = x => /^https:\/\//.test(x || ""), P = l || s, he = T.filter(t => t.h).length;
+    const s = vivo(i), l = lic(i), T = s.tareas || [], R = s.req || [], Q = s.coment || [], [q, m] = queda(s), H = (s.hist || []).slice().reverse(), f = { ...F[i], decision: suya(i) }, u = x => /^https:\/\//.test(x || ""), P = l || s, he = T.filter(t => t.h).length;
     const cerrada = ["Ganada", "Perdida"].includes(s.estado), docs = [["Anuncio", s.url], ["Pliego administrativo", P.pcap], ["Pliego técnico", P.ppt]].filter((x, j, a) => u(x[1]) && a.findIndex(y => y[1] === x[1]) === j);
     const tar = T.slice().sort((a, b) => (a.h ? 1 : 0) - (b.h ? 1 : 0) || (a.f || "9").localeCompare(b.f || "9")), leido = RES[i], pli = [P.pcap, P.ppt].some(x => /^https?:/.test(x || ""));
     return `<a class="lnk" href="#seguimiento">Volver al pipeline</a>
@@ -130,6 +130,8 @@
      <div><h3>Historial</h3><ul class="his">${H.slice(0, 12).map(h => `<li>${h.a ? `Pasa a <strong>${e(h.a)}</strong>` : "Sale del pipeline"}<span class="sec peq">${e(A.fch(h.f.slice(0, 10)))}${h.q ? ", " + e(h.q) : ""}</span></li>`).join("") || `<li class="sec">Sin cambios todavía</li>`}</ul></div>
      <button class="lnk" data-et="" style="color:var(--mal)">Quitar del pipeline</button></aside></div>`;
   }
+  // Si la IA ya leyó este contrato al hacer la lista corta, se aprovecha esa valoración.
+  const suya = i => (F[i] || {}).decision || (o => o && o.d)(window.PLIEGO.opina(idL(i)));
   const est = (r, s) => { if (r.e) return r.e; const c = cruza(r.t, B, s.lim); return c ? c.cad ? "no" : "si" : ""; };
   const decision = (d, s) => `<p class="ver ${d.v}"><strong>${{ si: "La IA os presentaría", condiciones: "La IA se presentaría con condiciones", no: "La IA no se presentaría" }[d.v]}</strong></p><p>${A.esc(d.motivo)}</p><div class="lin2">${d.favor.length ? `<div><h4>A favor</h4>${ul(d.favor)}</div>` : ""}${d.contra.length ? `<div><h4>En contra</h4>${ul(d.contra)}</div>` : ""}${d.falta.length ? `<div><h4>Qué os falta</h4>${ul(d.falta)}</div>` : ""}${d.dudas.length ? `<div><h4>Qué preguntar al organismo</h4>${ul(d.dudas)}</div>` : ""}</div>${d.pasos.some(p => !(s.tareas || []).some(t => igual(t.t, p.t))) ? `<div class="bot"><button class="b" data-do="pasos">Añadir ${d.pasos.length === 1 ? "la tarea propuesta" : `las ${d.pasos.length} tareas propuestas`}</button></div>` : ""}<p class="sec peq">Hecho con IA el ${A.esc(A.fch(d.fecha))}${d.pliego ? "" : ", sin leer el pliego. Sácale antes los requisitos para afinarlo"}. La decisión es vuestra.</p>`;
 
@@ -159,7 +161,7 @@
     req: () => pide("req", async i => { const s = vivo(i), l = lic(i), con = ia && [(l || s).pcap, (l || s).ppt].some(x => /^https?:/.test(x || "")); const X = con ? requisitos(await resumen(i)) : requisitos(null, { req: l ? A.req(l) : [], solv: l && l.solv }); if (!X.length) throw new Error(con ? "El pliego no detalla requisitos. Añádelos a mano." : "El anuncio no detalla requisitos. Míralos en el pliego y añádelos a mano."); A.guarda(i, { req: (S()[i].req || []).concat(X) }); }),
     decision: () => pide("decision", async i => { const d = await N.ia("decision", { id: idL(i), op: i, requisitos: (S()[i].req || []).map(r => ({ t: r.t, e: est(r, vivo(i)) })) }); await pon(i, { decision: d }); }),
     oferta: () => window.OFERTA.empieza(abierta),
-    pasos: () => { const T = S()[abierta].tareas || [], l = S()[abierta].lim, X = F[abierta].decision.pasos.filter(p => !T.some(t => igual(t.t, p.t))).map(p => { const f = habil(mas(hoy(), p.dias || 3), hoy()); return { k: clave(), t: p.t, q: S()[abierta].responsable || "", f: l && l.slice(0, 10) >= hoy() && l.slice(0, 10) < f ? l.slice(0, 10) : f }; }); guarda(abierta, { tareas: T.concat(X) }); }
+    pasos: () => { const T = S()[abierta].tareas || [], l = S()[abierta].lim, X = suya(abierta).pasos.filter(p => !T.some(t => igual(t.t, p.t))).map(p => { const f = habil(mas(hoy(), p.dias || 3), hoy()); return { k: clave(), t: p.t, q: S()[abierta].responsable || "", f: l && l.slice(0, 10) >= hoy() && l.slice(0, 10) < f ? l.slice(0, 10) : f }; }); guarda(abierta, { tareas: T.concat(X) }); }
   };
   const guardaB = X => { const antes = B; B = X; pinta(true); A.db().doc("config/biblioteca").set({ items: X }).catch(() => { B = antes; pinta(true); const e = $("bd-e"); if (e) e.textContent = "No se ha podido guardar. Vuelve a intentarlo."; }); };
   const FORMA = {
@@ -192,7 +194,7 @@
     // Al cambiar de etapa se anota lo que dice hoy el anuncio: es lo que viaja al CRM (ver Conexiones).
     parche: (a, p, f, i) => { const q = parche(a, p, f, A ? yo() : ""), c = p.estado && p.estado !== (a || {}).estado && hoyDice(i); return c ? { ...q, crm: c } : q; },
     async alDia(i) { const c = hoyDice(i); if (c) A.guarda(i, { crm: c }); await A.espera(i); },
-    monta(api) { A = api; oye(); window.OFERTA.monta({ A: () => A, s: i => S()[i] || {}, lic: i => lic(i) || S()[i] || {}, idL, enlace, resumen, cruza: (t, l) => cruza(t, B, l), ia: () => ia, abierta: () => abierta, pinta }); N.iaActiva().then(x => { ia = x; pinta(); window.OFERTA.pinta(); }); },
+    monta(api) { A = api; oye(); window.OFERTA.monta({ A: () => A, s: i => S()[i] || {}, lic: i => lic(i) || S()[i] || {}, idL, enlace, resumen, cruza: (t, l) => cruza(t, B, l), ia: () => ia, abierta: () => abierta, pinta, tareas: (i, X) => { const T = S()[i].tareas || [], L = X.filter(x => !T.some(t => igual(t.t, x.t))).map(x => ({ k: clave(), t: x.t, f: x.f || "", q: S()[i].responsable || "" })); if (L.length) A.guarda(i, { tareas: T.concat(L) }); return L.length; } }); N.iaActiva().then(x => { ia = x; pinta(); window.OFERTA.pinta(); }); },
     conecta(db) { window.OFERTA.conecta(db); db.doc("config/biblioteca").onSnapshot(s => { B = s.exists && Array.isArray(s.data().items) ? s.data().items : []; pinta(); window.OFERTA.pinta(); }, () => { }); db.collection("fichas").onSnapshot(s => { F = {}; s.docs.forEach(d => { F[d.id] = d.data(); }); pinta(); }, () => { }); },
     abre(i, s) { const v = i && S()[i] && s === "oferta" ? s : "", c = (i || null) !== abierta || v !== sub; abierta = i || null; sub = v; window.OFERTA.abre(sub ? abierta : null); if (c) { aviso = ""; pinta(true); scrollTo(0, 0); const h = !sub && $("pf-h"); if (h) h.focus({ preventScroll: true }); if (abierta && ia && !RES[abierta]) { const j = abierta; N.ia("pliego", { id: idL(j), solo: true }).then(r => { if (r.listo) RES[j] = r.listo; }, () => { }); } } },
     pinta, enlace, excel,

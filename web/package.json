@@ -1,1 +1,1 @@
-{ "name": "web-publica", "private": true, "type": "commonjs", "scripts": { "build": "node construye.js" }, "engines": { "node": ">=20" }, "dependencies": { "@fontsource-variable/hanken-grotesk": "5.3.1", "@supabase/supabase-js": "2.121.0" } }
+{"name":"web-publica","private":true,"type":"commonjs","scripts":{"build":"node construye.js"},"engines":{"node":">=20"},"dependencies":{"@fontsource-variable/hanken-grotesk":"5.3.1","@supabase/supabase-js":"2.121.0","pdfjs-dist":"6.5.438"}}

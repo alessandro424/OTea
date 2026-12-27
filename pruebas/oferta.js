@@ -31,3 +31,23 @@ test("búsqueda libre: aplica palabras, importe, zona, plazo y lo que no se quie
   const f = { palabras: ["limpieza de colegios"], lineas: [], excluye: ["hospital"], zonas: ["Madrid"], min: 50000, max: 300000, dias: 7, orden: "valor" }, r = B.filtra(f, P, M); A.deepEqual(r.X.map(x => x.l.id), [2, 1]); A.equal(r.sinImp, 1);
   A.deepEqual(B.ordena(r.X, "plazo").map(x => x.l.id), [1, 2]); A.deepEqual(B.ordena(r.X, "encaje", { 1: { v: "no" }, 2: { v: "si" } }).map(x => x.l.id), [2, 1]); A.deepEqual(B.filtra({ ...f, palabras: ["vigilancia"] }, P, M).X, []);
 });
+test("oferta: el precio y los datos de quien firma se tapan antes de enviarlos", () => {
+  const d = { ...D, dni: "12345678Z", representante: "Ana Sol" }; A.equal(O.tapa("Limpiezas  Sol, S.L. ofrece 48.500,00 € (48500) firmado por ana sol, 12345678Z", d, 48500), "{{empresa}} ofrece {{precio}} € ({{precio}}) firmado por {{representante}}, {{dni}}");
+  for (const t of ["148.500 €", "48.500.000 €", "485.000", "1,48500"]) A.equal(O.tapa(t, d, 48500), t); A.equal(O.tapa("Son 48500", d, 0), "Son 48500"); A.deepEqual(O.tapaS([S("a", "48 500 €", [["48.500"]])], d, 48500), [S("a", "{{precio}} €", [["{{precio}}"]])]);
+});
+test("oferta: los pasos van en orden, sin caer antes de hoy ni en fin de semana", () => {
+  const X = [{ t: "c", antes: 0 }, { t: "a", antes: 60 }, { t: "b", antes: 3 }]; A.deepEqual(O.pasos(X, "2027-01-20T14:00", "2027-01-04").map(x => [x.t, x.f]), [["a", "2027-01-04"], ["b", "2027-01-15"], ["c", "2027-01-20"]]); A.deepEqual(O.pasos(X, "", "2027-01-04").map(x => x.f), ["", "", ""]);
+});
+test("oferta: comprueba sin IA lo que falta y sabe cuándo el repaso se queda viejo", () => {
+  const o = { docs: [{ k: "a", n: "Memoria", tipo: "redactar", paginas: 1 }, { k: "b", n: "DEUC", tipo: "adjuntar" }, { k: "c", n: "UTE", tipo: "modelo", si: "vais con otra" }, { k: "d", n: "Anexo", tipo: "modelo" }], t_a: { secciones: [S("", "Por 48.500 €")], literal: true } }, M = O.comprueba(o, D, 48500, () => false);
+  A.deepEqual(M.map(m => [m.g, m.doc]), [["excluye", "Memoria"], ["excluye", "DEUC"], ["excluye", "Anexo"]]); const h = O.huella(o); A.equal(O.huella(JSON.parse(JSON.stringify(o))), h); o.t_a.secciones[0].texto += "."; A.notEqual(O.huella(o), h);
+});
+test("oferta: la guía del DEUC lleva los datos y no contesta las declaraciones", () => {
+  A.ok(O.esDeuc({ n: "DEUC" }) && O.esDeuc({ n: "Documento Europeo Único de Contratación" }) && !O.esDeuc({ n: "Memoria" }));
+  const t = abre(O.deuc({ plan: { deuc: { global: "no", donde: "15.1" }, solvencia: [{ t: "Facturar 300.000 €", donde: "12.1", estado: "falta", por: "" }, { t: "Dos contratos", donde: "12.2", estado: "si", por: "Colegios de Écija" }] } }, D, "Limpieza"))["word/document.xml"].toString(); equilibrado(t);
+  A.ok(/Limpiezas Sol, S\.L\./.test(t) && /Colegios de Écija/.test(t) && /vuestro dato/.test(t) && /no la contesta/.test(t) && /15\.1/.test(t)); A.ok(abre(O.deuc({}, {}, ""))["word/document.xml"]);
+});
+test("lista corta: cuenta el resultado sin adornarlo y no deja pasar código", () => {
+  const E = require("../web/encaje.js"), d = (v, x = {}) => ({ v, motivo: "<b>", favor: ["a"], contra: [], falta: [], pliego: true, ...x }); A.equal(E.balance([d("si"), d("condiciones"), d("no")]), "1 es buena opción, 1 depende de resolver algo y 1 no te conviene."); A.equal(E.balance([d("no"), d("no")]), "Tras leer los 2, ninguno te conviene ahora mismo."); A.equal(E.balance([]), "");
+  const h = E.html(d("no", { pliego: false })); A.ok(h.includes("&lt;b&gt;") && /no ha podido leer el pliego/.test(h));
+});
