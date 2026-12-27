@@ -179,6 +179,12 @@ test("el enlace del correo de alta acaba en la página que pide la contraseña",
   A.ok(!lee("acceso/index.html").includes('location.replace("/acceso/"'), "sin bucle"); A.match(lee("acceso/index.html"), /Crea tu contraseña/);
 });
 // «con» marca en Oportunidades que hay una ficha abierta. Un estilo suelto con ese nombre en otra hoja deja la ficha debajo de toda la lista.
+// Las hojas de la aplicación se cargan juntas: una clase suelta en una cambia lo que pinta la otra. Así, el botón de quitar una tarea llegó a medir 640 px.
+test("los estilos de Competidores no cambian los botones del pipeline", () => {
+  const sueltas = f => new Set([...fs.readFileSync(path.join(web, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].flatMap(([, s]) => s.split(",")).map(x => /^\s*\.([\w-]+)(:[\w-]+)?\s*$/.exec(x)?.[1]).filter(Boolean));
+  const P = sueltas("pipeline.css"); A.ok(P.has("qui")); A.deepEqual([...sueltas("rival.css")].filter(x => P.has(x)), []);
+});
+
 test("ninguna hoja de la aplicación pisa los estilos con los que se abre una ficha", () => {
   const app = fs.readFileSync(path.join(web, "../app/index.html"), "utf8"), marcas = new Set([...app.matchAll(/classList\.\w+\("([\w-]+)"/g)].map(m => m[1]).concat("duo", "izq", "det", "cab", "fila"));
   A.ok(marcas.has("con"));
