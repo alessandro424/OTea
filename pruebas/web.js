@@ -186,10 +186,14 @@ test("ninguna hoja de la aplicación pisa los estilos con los que se abre una fi
     const c = /^\s*\.([\w-]+)/.exec(x); A.ok(!c || !marcas.has(c[1]), `${f}: «${x.trim()}» afecta también a Oportunidades`); }
 });
 
-test("la IA de la portada cuenta lo que hace, dice qué no y coincide en toda la web", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+test("la web separa el módulo sin IA del módulo con IA, y el de IA dice qué hace y qué no", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
   A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
   const lee = p => fs.readFileSync(path.join(web, "dist", p, "index.html"), "utf8"), ini = lee(""), doc = lee("productos/documentacion-con-ia"), res = lee("productos/resumen-de-pliegos");
-  A.match(ini, /<h1>[^<]*IA/); A.ok(ini.indexOf('id="ia"') > 0 && ini.indexOf('id="ia"') < ini.indexOf('id="sectores"'), "el módulo de IA va lo primero");
+  // Adjudio se presenta como producto general: la IA no está en el titular, y su módulo va después de la búsqueda.
+  const pos = ["sectores", "modulos", "como", "ia"].map(x => ini.indexOf(`<section id="${x}"`)); A.ok(pos.every((x, k) => x > 0 && (!k || x > pos[k - 1])), "orden de la portada"); const cab = /<div class="hero">[\s\S]*?<\/form>/.exec(ini)[0]; A.doesNotMatch(cab, /\bIA\b/); A.doesNotMatch(/<section id="como"[\s\S]*?<\/section>/.exec(ini)[0], /\bIA\b/);
+  const { P, MODULOS } = require("../web/productos.js"), con = Object.keys(P).filter(k => P[k].ia); A.deepEqual(con, ["documentacion-con-ia", "resumen-de-pliegos", "pregunta-a-tu-asistente"]);
+  for (const [k, v] of Object.entries(P)) { const s = lee("productos/" + k); A.ok(s.includes("</a> · " + MODULOS[v.ia ? 1 : 0][0]), k); if (!v.ia) A.doesNotMatch(JSON.stringify(v), /\bIA\b/, k + " es del módulo sin IA"); }
+  for (const p of ["", "productos", "precio"]) for (const [n] of MODULOS) A.ok(lee(p).replace(/<header>[\s\S]*?<\/header>/, "").includes(n), p + ": " + n);
   // Donde se habla de la IA se dice que puede fallar, quién la hace y que la oferta la presenta la empresa.
   for (const [n, s] of [["portada", ini], ["documentación", doc], ["resumen", res]]) { A.match(s, /DeepSeek, que trata los datos en China/, n); A.match(s, /equivocarse|puede tener errores/, n); }
   for (const s of [ini, doc]) { A.match(s, /la presenta tu empresa en el portal oficial/); A.match(s, /Ejemplo con datos inventados/); A.match(s, /no recibe|No recibe|pero no tu precio/); }
