@@ -12,7 +12,7 @@ async function monta(o = {}) {
   fs.writeFileSync(f, SRC.replace(/^import .*supabase-js.*$/m, "const createClient = () => (globalThis as any).__sb;").replace("constructor(m: string, public status = 400) { super(m); }", "status: number; constructor(m: string, status = 400) { super(m); this.status = status; }"));
   globalThis.Deno = { env: { get: k => ({ DEEPSEEK_API_KEY: e.clave, SITIO: "https://sitio.test", SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "y" })[k] }, serve: h => { serv = h; }, resolveDns: async h => [e.ips?.[h] || "93.184.216.34"] };
   globalThis.fetch = async (u, i = {}) => { u = String(u); e.pet.push([u, i]);
-    if (u.startsWith("https://api.deepseek.com")) { A.equal(i.headers.Authorization, "Bearer " + e.clave); if (u.endsWith("/files")) { A.equal([...i.body.keys()][0], "purpose"); return e.subida ? e.subida() : Response.json({ id: "file-" + e.pet.length }); } const x = e.resp.shift(); return x instanceof Response ? x : Response.json({ choices: [{ message: { content: typeof x === "string" ? x : JSON.stringify(x) } }] }); }
+    if (u.startsWith("https://api.deepseek.com")) { A.equal(i.headers.Authorization, "Bearer " + e.clave); if (u.endsWith("/user/balance")) { e.pet.pop(); return e.saldo ? e.saldo() : Response.json({ is_available: true }); } if (u.endsWith("/files")) { A.equal([...i.body.keys()][0], "purpose"); return e.subida ? e.subida() : Response.json({ id: "file-" + e.pet.length }); } const x = e.resp.shift(); return x instanceof Response ? x : Response.json({ choices: [{ message: { content: typeof x === "string" ? x : JSON.stringify(x) } }] }); }
     const w = e.webs[u]; return w == null ? new Response("no", { status: 404 }) : typeof w === "string" ? new Response(w, { headers: { "content-type": "text/html; charset=utf-8" } }) : w(); };
   console.error = () => { }; await import(pathToFileURL(f)); fs.rmSync(dir, { recursive: true });
   const di = async (cuerpo, t = "bueno") => { const r = await serv(new Request("https://f.test", { method: "POST", headers: { Authorization: "Bearer " + t }, body: JSON.stringify(cuerpo) })); return [r.status, await r.json()]; };
@@ -28,8 +28,8 @@ test("asistente: conoce las mismas actividades que la web", () => {
   A.ok(!/sk-[a-z0-9]{20}/.test(SRC), "sin claves en el código");
 });
 test("asistente: sin clave está apagado, y sin sesión o sin prueba no responde", sabe, async () => {
-  let m = await monta({ clave: "" }); A.deepEqual(await m.lee(), { activo: false }); A.equal((await m.di({ accion: "elige", ids: ["1"] }))[0], 503);
-  m = await monta({ emp: { id: "e1", prueba_hasta: "2020-01-01", estado: "prueba" } }); A.deepEqual(await m.lee(), { activo: true });
+  let m = await monta({ clave: "" }); A.deepEqual(await m.lee(), { activo: false, estado: "sin clave" }); A.equal((await m.di({ accion: "elige", ids: ["1"] }))[0], 503);
+  m = await monta({ emp: { id: "e1", prueba_hasta: "2020-01-01", estado: "prueba" } }); A.deepEqual(await m.lee(), { activo: true, estado: "lista" });
   A.equal((await m.di({ accion: "elige" }, "malo"))[0], 401); A.equal((await m.di({ accion: "pliego", id: "a" }))[0], 403); A.equal(m.e.pet.length, 0);
 });
 test("asistente: lee la web, valida lo que responde la IA y no envía datos de contacto", sabe, async () => {
@@ -73,8 +73,35 @@ test("asistente: responde sobre el pliego y, si los documentos caducaron, usa el
   m = await monta({ D: [L], res: { ...RS }, resp: [new Response("{}", { status: 404 }), { r: "Limpiar" }] }); A.deepEqual((await m.di({ accion: "pregunta", id: "P1", p: "¿Qué piden?" }))[1], { r: "Limpiar", donde: "Según el resumen del pliego" });
   m = await monta({ D: [L] }); A.equal((await m.di({ accion: "pregunta", id: "P1", p: "¿Qué piden?" }))[0], 409); A.equal(m.e.pet.length, 0); A.deepEqual(m.e.usos, {});
 });
-test("asistente: escribe el borrador aunque la licitación ya no esté en los datos", sabe, async () => {
-  const { e, di } = await monta({ docs: { "seguimiento/P9": { t: "Comedor", o: "Ayto" } }, resp: [{ secciones: [{ t: "Metodología", pts: 30, texto: "Uno\n\nDos", aportar: ["Plan"] }, { t: "Vacía" }] }] });
-  const [s, r] = await di({ accion: "borrador", id: "P9", op: "P9" }); A.equal(s, 200); A.deepEqual(r.secciones, [{ t: "Metodología", pts: 30, texto: "Uno\nDos", aportar: ["Plan"] }]); A.ok(/Comedor/.test(mensaje(e).messages[1].content));
-  A.equal((await di({ accion: "borrador", id: "otro" }))[0], 404); A.equal(e.usos["borrador:e1"], 1);
+test("asistente: una clave mal copiada o sin saldo no enciende la aplicación", sabe, async () => {
+  A.deepEqual(await (await monta({ saldo: () => new Response("{}", { status: 401 }) })).lee(), { activo: false, estado: "clave no válida" });
+  A.deepEqual(await (await monta({ saldo: () => Response.json({ is_available: false }) })).lee(), { activo: false, estado: "sin saldo" });
+  A.deepEqual(await (await monta({ saldo: () => { throw new Error("sin red"); } })).lee(), { activo: true, estado: "lista" });
+});
+test("asistente: convierte un texto libre en filtros, sin enviar contactos ni perder importes", sabe, async () => {
+  const { e, di } = await monta({ resp: [{ entendido: "Limpieza de colegios", palabras: ["limpieza de colegios", "x"], lineas: ["limp", "inventada", "propia"], excluye: ["hospitales"], zonas: ["Madrid", "Marte"], min: "900000", max: 50000, dias: -3, orden: "raro" }, { palabras: [], lineas: [] }] });
+  A.deepEqual(await di({ accion: "busca", q: "Limpiamos colegios en Madrid, de 50.000 a 900000 euros o 750000. Llama al 600 123 456 o a ana@limpia.es" }), [200, { entendido: "Limpieza de colegios", palabras: ["limpieza de colegios"], lineas: ["limp"], excluye: ["hospitales"], zonas: ["Madrid"], min: 50000, max: 900000, dias: 0, orden: "encaje" }]);
+  const t = mensaje(e).messages[1].content; A.ok(/900000/.test(t) && /750000/.test(t) && /50\.000/.test(t) && !/600 123|ana@/.test(t)); A.equal((await di({ accion: "busca", q: "zzzzz" }))[0], 400); const n = e.pet.length; A.equal((await di({ accion: "busca", q: " " }))[0], 400); A.equal(e.pet.length, n); A.equal(e.usos["busca:e1"], 2);
+});
+const PR = { reglas: { donde: "Plataforma del Estado", letra: "Arial", tamano: 11, interlineado: 99, avisos: ["No pongas el precio en el sobre 2"] }, documentos: [{ sobre: 1, titulo_sobre: "Administrativa", n: "DEUC", tipo: "otro" }, { sobre: "2", n: "Memoria técnica", tipo: "redactar", que: ["Metodología"], pts: 40, paginas: 30, donde: "Cláusula 14" }, { sobre: "3" }] };
+test("asistente: saca del pliego qué hay que presentar, una sola vez para todos", sabe, async () => {
+  const res = { P1: { data: { objeto: "Limpiar" }, archivos: { pcap: "file-a", ppt: "file-b" } } }, { e, di } = await monta({ D: [L], res, resp: [PR] });
+  const [s, r] = await di({ accion: "presentar", id: "P1" }); A.equal(s, 200); A.equal(r.pliego, true); A.deepEqual(r.documentos.map(d => [d.sobre, d.n, d.tipo, d.pts, d.paginas]), [["1", "DEUC", "adjuntar", 0, 0], ["2", "Memoria técnica", "redactar", 40, 30]]); A.deepEqual([r.reglas.letra, r.reglas.tamano, r.reglas.interlineado], ["Arial", 11, 0]);
+  const n = e.pet.length; A.deepEqual((await di({ accion: "presentar", id: "P1" }))[1], r); A.equal(e.pet.length, n); A.equal(e.usos["presentar:e1"], 1); A.equal(res.P1.data.objeto, "Limpiar");
+  e.resp.push({ r: "Sí" }); await di({ accion: "pregunta", id: "P1", p: "¿Hay visita?" }); const M = e.pet.filter(p => p[0].endsWith("/chat/completions")).map(p => JSON.parse(p[1].body).messages); A.deepEqual(M[0].slice(0, 1).concat(M[0][1].content.slice(0, 2)), M[1].slice(0, 1).concat(M[1][1].content.slice(0, 2)), "el principio es igual y DeepSeek lo cobra como repetido");
+});
+test("asistente: la lista de documentos pide antes el pliego y no guarda para todos lo que no ha leído", sabe, async () => {
+  let m = await monta({ D: [L] }); A.equal((await m.di({ accion: "presentar", id: "P1" }))[0], 409); A.equal(m.e.pet.length, 0);
+  const res = { P1: { data: { objeto: "Limpiar" }, archivos: { pcap: "file-a" } } }; m = await monta({ D: [L], res, resp: [new Response("{}", { status: 404 }), PR] }); A.equal((await m.di({ accion: "presentar", id: "P1" }))[1].pliego, false); A.equal(res.P1.data.presentar, undefined);
+});
+test("asistente: redacta un documento con el perfil, sin nombres, notas ni precio", sabe, async () => {
+  const doc = { n: "Memoria técnica", tipo: "redactar", que: ["Metodología"], pts: 40, paginas: 5 }, { e, di } = await monta({ D: [L], res: { ...RS }, docs: { "config/criterios": { desc: "Limpiamos oficinas", lineas: { limp: 1 } }, "config/firma": { empresa: "SECRETA SL", dni: "SECRETO" }, "seguimiento/P1": { t: "Limpieza", notas: "SECRETO", precio: 777 } }, resp: [{ secciones: [{ t: "Metodología", texto: "Uno\n\nDos {{empresa}}", tabla: [["Mes", "Tarea"], ["1", "Plan"], "x"], aportar: ["Plan"] }, { t: "Vacía" }], literal: true }] });
+  const [s, r] = await di({ accion: "documento", id: "P1", op: "P1", doc }); A.equal(s, 200); A.deepEqual(r.secciones, [{ t: "Metodología", texto: "Uno\nDos {{empresa}}", tabla: [["Mes", "Tarea"], ["1", "Plan"]], aportar: ["Plan"] }]); A.equal(r.pliego, true);
+  const t = JSON.stringify(mensaje(e).messages); A.ok(/Limpiamos oficinas/.test(t) && /1650 palabras/.test(t) && !/SECRET|777/.test(t));
+  e.resp.push({ secciones: [{ t: "Metodología", texto: "Mejor" }, { t: "Otra", texto: "no" }] }); const [, q] = await di({ accion: "documento", id: "P1", op: "P1", doc, apartado: r.secciones[0], indicacion: "Más detalle. Llámame: 600 123 456" }); A.equal(q.secciones.length, 1); A.equal(q.secciones[0].texto, "Mejor"); A.ok(/Más detalle/.test(JSON.stringify(mensaje(e))) && !/600 123/.test(JSON.stringify(mensaje(e)))); A.equal(e.usos["documento:e1"], 2);
+});
+test("asistente: prepara documentos aunque no haya pliego o la licitación ya no esté en los datos", sabe, async () => {
+  const { e, di } = await monta({ docs: { "seguimiento/P9": { t: "Comedor", o: "Ayto" } }, resp: [PR, { secciones: [{ t: "Oferta", texto: "{{precio}}" }], literal: true }] });
+  A.equal((await di({ accion: "presentar", id: "P9", op: "P9" }))[1].pliego, false); const [s, r] = await di({ accion: "documento", id: "P9", op: "P9", doc: { n: "Oferta económica", tipo: "economica" } }); A.equal(s, 200); A.equal(r.literal, false, "sin pliego no puede ser el modelo oficial"); A.ok(/Comedor/.test(mensaje(e).messages[1].content) && !/"actividades"/.test(mensaje(e).messages[1].content));
+  A.equal((await di({ accion: "documento", id: "otro", doc: { n: "x" } }))[0], 404); A.equal((await di({ accion: "documento", id: "P9", op: "P9", doc: {} }))[0], 400);
 });

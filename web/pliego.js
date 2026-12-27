@@ -19,5 +19,5 @@
   async function resume(id) { const fin = Date.now() + 6 * 60000; while (true) { let r; try { r = await N.ia("pliego", { id }); } catch (e) { if (!e.corte) throw e; r = { espera: true }; }
     if (r.listo) return r.listo; if (Date.now() > fin) throw new Error("Está tardando demasiado. Vuelve a intentarlo en unos minutos."); await new Promise(z => setTimeout(z, r.espera ? 8000 : 800)); } }
   async function arranca() { if (act === false) return; act = false; try { act = await N.iaActiva(); if (act) { const e = await N.entra(), { data } = await N.sb.from("docs").select("data").match({ empresa_id: e.id, col: "config", id: "seleccion" }).maybeSingle(); for (const x of (data && data.data.items) || []) sel[x.id] = x; } } catch { } if (ver && act) pinta(...ver); }
-  window.PLIEGO = pinta; pinta.resume = resume;
+  window.PLIEGO = pinta; pinta.resume = resume; pinta.arranca = arranca; pinta.opina = id => sel[id]; pinta.anota = X => { sel = Object.fromEntries(X.map(x => [x.id, x])); if (ver) pinta(...ver); };
 })();

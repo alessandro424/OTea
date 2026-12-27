@@ -7,7 +7,7 @@
     const T = [], C = []; let pos = 0;
     // La fecha interna es fija (1-1-2020): no le importa a nadie y así el mismo contenido da el mismo archivo.
     const parte = (firma, medio, n, b, c, fin = []) => { const v = new DataView(new ArrayBuffer(firma === 0x04034b50 ? 30 : 46)); let i = 0; const p4 = x => { v.setUint32(i, x, true); i += 4; }, p2 = x => { v.setUint16(i, x, true); i += 2; }; p4(firma); medio.forEach(p2); p2(20); p2(0x800); p2(0); p2(0); p2(0x5021); p4(c); p4(b.length); p4(b.length); p2(n.length); p2(0); fin.forEach(([t, x]) => t === 4 ? p4(x) : p2(x)); return new Uint8Array(v.buffer); };
-    for (const [nombre, texto] of F) { const n = X.encode(nombre), b = X.encode(texto), c = crc(b); C.push(parte(0x02014b50, [20], n, b, c, [[2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n); const L = [parte(0x04034b50, [], n, b, c), n, b]; L.forEach(x => { pos += x.length; }); T.push(...L); }
+    for (const [nombre, texto] of F) { const n = X.encode(nombre), b = typeof texto === "string" ? X.encode(texto) : texto, c = crc(b); C.push(parte(0x02014b50, [20], n, b, c, [[2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n); const L = [parte(0x04034b50, [], n, b, c), n, b]; L.forEach(x => { pos += x.length; }); T.push(...L); }
     const tam = C.reduce((s, x) => s + x.length, 0), v = new DataView(new ArrayBuffer(22)); v.setUint32(0, 0x06054b50, true); v.setUint16(8, F.length, true); v.setUint16(10, F.length, true); v.setUint32(12, tam, true); v.setUint32(16, pos, true);
     const S = [...T, ...C, new Uint8Array(v.buffer)], R = new Uint8Array(S.reduce((s, x) => s + x.length, 0)); let i = 0; for (const x of S) { R.set(x, i); i += x.length; } return R;
   }
@@ -46,5 +46,5 @@
   const COLUMNAS = [["Título", 60, "texto"], ["Organismo", 36, "texto"], ["Importe sin IVA", 17, "euros"], ["Fecha límite", 13, "fecha"], ["Comunidad", 20, "texto"], ["Etapa", 19, "texto"], ["Puntuación", 12, "numero"], ["Responsable", 20, "texto"], ["Enlace oficial", 46, "enlace"], ["Identificador", 28, "texto"]];
   // L: [identificador, oportunidad, lo que dice hoy el anuncio o null].
   const pipeline = L => libro("Pipeline", COLUMNAS, L.map(([i, s, h]) => { const c = h || s.crm || {}; return [s.t || "Contrato sin título", s.o, c.imp ?? s.imp, "lim" in c ? c.lim : s.lim, c.ccaa || s.ccaa, s.estado, c.pt, s.responsable, s.url, i]; }));
-  globalThis.EXCEL = { libro, libros, pipeline, COLUMNAS };
+  globalThis.EXCEL = { libro, libros, pipeline, COLUMNAS, zip };
 })();
