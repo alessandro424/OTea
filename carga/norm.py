@@ -1,5 +1,6 @@
 from com import *
 import re,unicodedata,datetime as D,sys
+from organismos import correo,telefono,unidad,recurso,clase,depende
 # Con «amplio» prepara todos los sectores para la web pública; sin él, solo lo tecnológico, para la versión de Irontec.
 AMPLIO='amplio' in sys.argv
 TEC=re.compile(r'^(72|48|642|325|324|3232|3235|3223|3512|302|503|5061|513|516|7131|7135|794|7951|7999|805|804|73)')
@@ -25,10 +26,12 @@ for f in ('643','1044'):
     P=P.values()
     for x in P:
         if x['estado'] not in('PUB','PRE') or (x['estado']=='PUB' and (x['limite'] or '9')<HOY): continue
-        add(id='P'+x['id'],src='PLACSP',t=cl(x['titulo']),o=cl(x['organo']),pad=x['padres'][:3],nif=x['nif'],exp=x['exp'],ccaa=ccaa(x['nuts'],x['lugar']),prov=x['lugar'],tipo=TI.get(x['tipo'],x['tipo']),imp=x['pbl'] or x['valor'],ve=x['valor'],cpv=[c for c in x['cpv']],lim=x['limite'],hora=(x['hora'] or '')[:5],pub=x['pub'],url=x['url'],pcap=x['pcap'],ppt=x['ppt'],dur=x['dur'],proc=PC.get(x['proc'],None),est='Abierta' if x['estado']=='PUB' else 'Anuncio previo',crit=[[c[0],c[1]] for c in x['crit'] if c[0]],solv=[cl(s)[:260] for s in x['solv']][:4],clasif=x['clasif'],lotes=x['lotes'],nl=x['nlotes'],ue=1 if x['ue'] and x['ue']!='NO-EU' else None,act=x['act'][:10])
+        add(id='P'+x['id'],src='PLACSP',t=cl(x['titulo']),o=cl(x['organo']),tel=x.get('tel'),mail=x.get('mail'),docs=x.get('docs'),dep=depende(cl(x['organo']),x['padres']),pad=x['padres'][:3],nif=x['nif'],exp=x['exp'],ccaa=ccaa(x['nuts'],x['lugar']),prov=x['lugar'],tipo=TI.get(x['tipo'],x['tipo']),imp=x['pbl'] or x['valor'],ve=x['valor'],cpv=[c for c in x['cpv']],lim=x['limite'],hora=(x['hora'] or '')[:5],pub=x['pub'],url=x['url'],pcap=x['pcap'],ppt=x['ppt'],dur=x['dur'],proc=PC.get(x['proc'],None),est='Abierta' if x['estado']=='PUB' else 'Anuncio previo',crit=[[c[0],c[1]] for c in x['crit'] if c[0]],solv=[cl(s)[:260] for s in x['solv']][:4],clasif=x['clasif'],lotes=x['lotes'],nl=x['nlotes'],ue=1 if x['ue'] and x['ue']!='NO-EU' else None,act=x['act'][:10])
 for x in json.load(open('eus_all.json',encoding='utf-8')) if os.path.exists('eus_all.json') else []:
     if (x.get('deadlineDate') or '')<HOY or x['minorContract']: continue
-    add(id='E'+str(x['id']),src='Euskadi',t=cl(x['object']),o=cl(x['contractingAuthority']['name']),pad=[cl(x['entity']['name'])],nif=x['contractingAuthority'].get('identificationNumber'),exp=x['code'],ccaa='País Vasco',tipo=x['contractType']['name'],imp=x.get('budgetWithoutVAT'),lim=x['deadlineDate'],pub=x.get('firstPublicationDate') or x.get('lastPublicationDate'),url=x.get('mainEntityOfPage'),proc=x['contractProcedureType']['name'],est='Abierta')
+    # Euskadi dice qué cargo u órgano decide dentro del organismo («Alcalde», «Junta de Gobierno Local»).
+    dec=unidad((x['entity'].get('org') or {}).get('name'),x['contractingAuthority']['name'])
+    add(id='E'+str(x['id']),src='Euskadi',t=cl(x['object']),o=cl(x['contractingAuthority']['name']),dec=dec if clase(dec) else None,pad=[cl(x['entity']['name'])],nif=x['contractingAuthority'].get('identificationNumber'),exp=x['code'],ccaa='País Vasco',tipo=x['contractType']['name'],imp=x.get('budgetWithoutVAT'),lim=x['deadlineDate'],pub=x.get('firstPublicationDate') or x.get('lastPublicationDate'),url=x.get('mainEntityOfPage'),proc=x['contractProcedureType']['name'],est='Abierta')
 for x in json.load(open('lic_vivas.json',encoding='utf-8')):
     add(id='L'+x['id'],lid=x['id'],src='Licit',t=cl(x['titulo']),o=cl(x['organo']),nif=x.get('organo_nif'),exp=x['expediente'],ccaa=ccaa(None,(x.get('lugar_nuts') or '')+' '+(x.get('lugar') or '')),prov=x.get('lugar_subentidad') or x.get('lugar'),tipo=x['tipo_contrato'],imp=x['presupuesto_sin_iva'] or x.get('valor_estimado'),ve=x.get('valor_estimado'),cpv=[x['cpv_principal']] if x['cpv_principal'] else [],lim=x['fecha_limite'],hora=(x.get('hora_limite') or '')[:5],pub=x['fecha_publicacion'][:10],url=x['url_place'],dur=[x['duracion'],x['duracion_unidad']] if x.get('duracion') else None,proc=x.get('procedimiento'),est='Abierta' if x['estado']=='EN PLAZO' else 'Anuncio previo',nl=x.get('num_lotes'))
 one=lambda v:(v.get('spa') or v.get('cat') or v.get('eng') or next(iter(v.values()),None)) if isinstance(v,dict) else v
@@ -64,8 +67,12 @@ for x in json.load(open('ted_all.json',encoding='utf-8')):
     lts=one(x.get('title-lot') or {}) or []; lts=[cl(l) for l in (lts if isinstance(lts,list) else [lts])]
     num=x['publication-number']; doc=fst(x.get('document-url-lot'))
     by=cl(fst(one(x.get('buyer-name') or {}))); city=fst(one(x.get('buyer-city') or {}) or None) 
+    # Los datos de contacto son listas: solo se usan si se sabe que son del comprador que se enseña.
+    nb=one(x.get('organisation-name-buyer') or {}) or []; k0=next((i for i,z in enumerate(nb) if cl(z)==by),None)
+    pri=lambda k:(lambda v:v[k0] if k0 is not None and isinstance(v,list) and len(v)==len(nb) else None)(one(x.get(k) or {}) or None)
+    preg=[(a[:10]+' '+b[:5]).strip() for a,b in zip(x.get('deadline-date-lot') or [],(x.get('deadline-time-lot') or [])+['']*99) if x['publication-date'][:10]<=a[:10]<=lim]
     ex=x.get('internal-identifier-proc'); ex=fst(one(ex)) if ex else None
-    add(id='T'+num,src='TED',t=t,o=by,nif=fst(x.get('buyer-identifier')),exp=ex,ccaa=ccaa(n if n and n!='ES' else None,f'{by} {city}') or ('Estatal' if n in(None,'ES') else None),tipo=CN.get(fst(x.get('contract-nature-main-proc'))),imp=imp,cpv=list(dict.fromkeys(x.get('main-classification-proc',[])+x.get('classification-cpv',[])))[:8],lim=lim,hora=(fst(x.get('deadline-receipt-tender-time-lot')) or '')[:5],pub=x['publication-date'][:10],url=doc if doc and doc.startswith('http') else f'https://ted.europa.eu/es/notice/-/detail/{num}',ted=f'https://ted.europa.eu/es/notice/-/detail/{num}',dur=[float(du['value']),UN.get(du['unit'],du['unit'])] if du and du.get('value') else None,proc=TP.get(x.get('procedure-type')),est='Abierta',crit=crit,solv=[cl(s)[:260] for s in sel][:4],lotes=lts[:20] if len(lts)>1 else None,nl=len(lts),desc=ds[:420] if ds and ds.lower()!=t.lower() else None,ue=None)
+    add(id='T'+num,src='TED',t=t,o=by,tel=telefono(pri('organisation-tel-buyer')),mail=correo(pri('organisation-email-buyer'),by),uni=unidad(pri('organisation-partname-buyer'),by) or unidad(pri('organisation-contact-point-buyer'),by),rec=recurso(fst(one(x.get('organisation-name-revieworg-lot') or x.get('touchpoint-name-revieworg-lot') or {}) or None)),preg=min(preg) if preg else None,nif=fst(x.get('buyer-identifier')),exp=ex,ccaa=ccaa(n if n and n!='ES' else None,f'{by} {city}') or ('Estatal' if n in(None,'ES') else None),tipo=CN.get(fst(x.get('contract-nature-main-proc'))),imp=imp,cpv=list(dict.fromkeys(x.get('main-classification-proc',[])+x.get('classification-cpv',[])))[:8],lim=lim,hora=(fst(x.get('deadline-receipt-tender-time-lot')) or '')[:5],pub=x['publication-date'][:10],url=doc if doc and doc.startswith('http') else f'https://ted.europa.eu/es/notice/-/detail/{num}',ted=f'https://ted.europa.eu/es/notice/-/detail/{num}',dur=[float(du['value']),UN.get(du['unit'],du['unit'])] if du and du.get('value') else None,proc=TP.get(x.get('procedure-type')),est='Abierta',crit=crit,solv=[cl(s)[:260] for s in sel][:4],lotes=lts[:20] if len(lts)>1 else None,nl=len(lts),desc=ds[:420] if ds and ds.lower()!=t.lower() else None,ue=None)
 # dedupe entre fuentes
 def nk(s): s=unicodedata.normalize('NFD',(s or '').lower()); return re.sub(r'[^a-z0-9]','',''.join(c for c in s if not unicodedata.combining(c)))
 RK={'PLACSP':0,'Euskadi':1,'Licit':2,'TED':3}; out.sort(key=lambda x:RK[x['src']]); I={};fin=[];dup=0
@@ -78,5 +85,9 @@ for x in out:
             if a not in h: h[a]=b
     else: fin.append(x); h=x
     for k in ks: I[k]=h
+# ¿Decide una persona con un cargo (1) o un órgano con varios miembros (2)?
+for x in fin:
+    c=clase(x.get('dec') or x['o'])
+    if c: x['cl']=c
 save('cand_amplio.json' if AMPLIO else 'cand.json',fin); import collections as C
 print('normalizadas',len(out),'duplicadas',dup,'únicas',len(fin),C.Counter(x['src'] for x in fin),C.Counter(x['est'] for x in fin)); print(C.Counter(x.get('ccaa') for x in fin)); 
