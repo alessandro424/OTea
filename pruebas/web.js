@@ -185,3 +185,15 @@ test("ninguna hoja de la aplicación pisa los estilos con los que se abre una fi
   for (const f of ["rival.css", "pipeline.css", "alta.css"]) for (const [, s] of fs.readFileSync(path.join(web, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const x of s.split(",")) {
     const c = /^\s*\.([\w-]+)/.exec(x); A.ok(!c || !marcas.has(c[1]), `${f}: «${x.trim()}» afecta también a Oportunidades`); }
 });
+
+test("la IA de la portada cuenta lo que hace, dice qué no y coincide en toda la web", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
+  A.equal(spawnSync(process.execPath, [path.join(web, "construye.js")]).status, 0);
+  const lee = p => fs.readFileSync(path.join(web, "dist", p, "index.html"), "utf8"), ini = lee(""), doc = lee("productos/documentacion-con-ia"), res = lee("productos/resumen-de-pliegos");
+  A.match(ini, /<h1>[^<]*IA/); A.ok(ini.indexOf('id="ia"') > 0 && ini.indexOf('id="ia"') < ini.indexOf('id="sectores"'), "el módulo de IA va lo primero");
+  // Donde se habla de la IA se dice que puede fallar, quién la hace y que la oferta la presenta la empresa.
+  for (const [n, s] of [["portada", ini], ["documentación", doc], ["resumen", res]]) { A.match(s, /DeepSeek, que trata los datos en China/, n); A.match(s, /equivocarse|puede tener errores/, n); }
+  for (const s of [ini, doc]) { A.match(s, /la presenta tu empresa en el portal oficial/); A.match(s, /Ejemplo con datos inventados/); A.match(s, /no recibe|No recibe|pero no tu precio/); }
+  A.ok(lee("legal").includes("DeepSeek")); A.doesNotMatch(lee("precio"), /No\. Te ayudamos a encontrar, elegir y organizar/);
+  // Cada botón del ejemplo enseña su documento, y solo uno está a la vista.
+  const b = [...ini.matchAll(/data-d="(\d)"/g)].map(m => m[1]), h = [...ini.matchAll(/<article data-h="(\d)"( hidden)?/g)]; A.deepEqual(h.map(m => m[1]), b); A.equal(h.filter(m => !m[2]).length, 1);
+});

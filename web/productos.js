@@ -2,12 +2,32 @@
 const CTA = '<div class="bot"><a class="b p" href="/acceso/#registro">{{cta}}</a><span class="peq">{{cta_nota}}</span></div>';
 const f = (n, t, s, ex = "") => `<li><b class="pts${n < 68 ? " med" : ""}">${n}</b><div><strong>${t}</strong><small>${s}</small></div>${ex}</li>`;
 const P = {
+  "documentacion-con-ia": {
+    ti: "Preparar la documentación de una licitación con IA",
+    n: "Documentación con IA", b: "Los borradores de tu oferta, por sobres", h: "La IA te prepara la documentación de la oferta",
+    e: "Ordena por sobres lo que pide cada contrato y escribe los borradores con el formato del organismo. Tú los revisas, los firmas y los presentas.",
+    m: ["Ejemplo de documentos de una oferta", '<ul class="lmk chk"><li class="si"><div><strong>Declaración responsable</strong><small>Sobre 1 · lista para firmar</small></div></li><li class="av"><div><strong>Memoria técnica</strong><small>Sobre 2 · 40 puntos · borrador por revisar</small></div></li><li class="av"><div><strong>Oferta económica</strong><small>Sobre 3 · falta tu precio</small></div></li><li class="no"><div><strong>Póliza del seguro</strong><small>Para adjuntar · la aportas tú</small></div></li></ul>'],
+    q: ["Empieza con un borrador, no con una hoja en blanco", [["Todo lo que hay que entregar", "Una lista por sobres, con los puntos que vale cada documento, el máximo de páginas y en qué parte del pliego se pide."], ["Escrita con lo que sabe de tu empresa", "Usa tu actividad y tus certificados. Lo que no sabe lo deja marcado para que lo completes tú."], ["Avisos antes de presentar", "Te dice si falta un dato, si te pasas de páginas o si tu precio aparece en un sobre donde no debe."]]],
+    p: [["Elige un contrato", "Llévalo a tu tablero y pide que prepare la documentación."], ["Revisa cada borrador", "Cambia lo que quieras o pide a la IA que rehaga un apartado."], ["Descarga en Word", "Un documento o la oferta entera, con una carpeta por sobre."]],
+    f: [["¿Puedo presentar lo que escribe la IA sin revisarlo?", "No. Es un borrador y puede tener errores. Comprueba cada documento con el pliego: lo que firmas te compromete."], ["¿Presentáis la oferta por mí?", "No. La firma y la presenta tu empresa en el portal oficial."], ["¿Qué recibe la IA?", "El anuncio, el pliego, el perfil de tu empresa y la lista de documentos que guardas. No recibe tu precio, tus notas ni los datos de quien firma: se ponen al descargar. Usamos DeepSeek, que trata los datos en China."], ["¿Funciona con todos los contratos?", "Funciona mejor si el pliego está publicado y se puede leer. Si no, prepara la lista con lo que dice el anuncio y te avisa para que lo compruebes."], ["¿Tiene límite?", "Sí. Cada empresa tiene un límite de uso diario y otro mensual."]],
+    g: ["como-rellenar-el-deuc", "como-presentarse-a-una-licitacion"]
+  },
+  "resumen-de-pliegos": {
+    ti: "Resumen de pliegos con inteligencia artificial",
+    n: "Resumen de pliegos con IA", b: "Lo importante, sin leer cien páginas", h: "Resumen de pliegos: entiende uno en unos minutos",
+    e: "La inteligencia artificial lee el pliego y te dice qué hay que hacer, qué piden, cómo puntúan y qué riesgos tiene.",
+    m: ["Ejemplo de resumen de un pliego", '<ul class="lmk res3"><li><div><small>Qué hay que hacer</small><strong>Limpieza diaria de seis colegios durante dos años</strong></div></li><li><div><small>Qué piden</small><strong>Facturar 150.000 € al año y tener la ISO 9001</strong></div></li><li><div><small>Cómo puntúan</small><strong>60 puntos el precio y 40 la memoria</strong></div></li><li><div><small>Atención</small><strong>Hay que quedarse con la plantilla actual</strong></div></li></ul>'],
+    q: ["Decide antes si merece la pena", [["Lo que piden, claro", "Solvencia, certificados y documentos que hay que entregar."], ["Lo que cuesta ver", "Penalizaciones, plantilla que hay que asumir y otras condiciones."], ["Pregunta lo que no veas", "Escribe tu duda y la IA la contesta con lo que dice el pliego."]]],
+    p: [["Abre un contrato", "Con el pliego publicado en internet."], ["Pide el resumen", "Puede tardar un par de minutos."], ["Revisa y decide", "La IA te da los puntos a favor y en contra. Decides tú."]],
+    f: [["¿Sustituye a leer el pliego?", "No. Sirve para decidir rápido y puede tener errores. Antes de ofertar, lee el pliego: es lo que manda."], ["¿Lee todos los pliegos?", "No. Hace falta que el organismo lo haya publicado y que el archivo se pueda leer."], ["¿Qué IA usáis?", "DeepSeek, que trata los datos en China. Para el resumen solo recibe documentos públicos."]],
+    g: ["solvencia-economica-y-tecnica", "como-presentarse-a-una-licitacion"]
+  },
   "buscador-de-contratos": {
     ti: "Licitaciones puntuadas de 0 a 100 para tu empresa",
     n: "Buscador de contratos", b: "Las licitaciones, ordenadas para tu empresa", h: "Las licitaciones que encajan con tu empresa, las primeras",
     e: "Reunimos los anuncios de contratos públicos y damos a cada uno de 0 a 100 puntos según lo que vendes, dónde trabajas y el tamaño que puedes asumir.",
     m: ["Ejemplo de lista ordenada por puntos", `<ul class="lmk">${f(94, "Limpieza de colegios municipales", "Sevilla · 180.000 € · quedan 19 días")}${f(81, "Limpieza de centros de salud", "Málaga · 260.000 € · quedan 12 días")}${f(57, "Limpieza de una estación de autobuses", "Murcia · 95.000 € · fuera de tu zona")}</ul>`],
-    q: ["Deja de revisar portales uno a uno", [["Todo en una lista", "Juntamos la plataforma del Estado, el diario europeo TED y los anuncios de Euskadi, y quitamos los repetidos."], ["Sabes por qué encaja", "Cada contrato explica qué tienes a favor y qué en contra: actividad, importe, zona, competencia y plazo."], ["Buscas con tus palabras", "Filtra por actividad, comunidad, importe, plazo o palabra clave, y llévate la lista a Excel."]]],
+    q: ["Deja de revisar portales uno a uno", [["Todo en una lista", "Juntamos la plataforma del Estado, el diario europeo TED y los anuncios de Euskadi, y quitamos los repetidos."], ["Sabes por qué encaja", "Cada contrato explica qué tienes a favor y qué en contra: actividad, importe, zona, competencia y plazo."], ["Buscas con tus palabras", "Cuéntale a la IA qué contratos quieres, o filtra por actividad, comunidad, importe y plazo. La lista se puede llevar a Excel."]]],
     p: [["Cuéntanos qué haces", "Unas preguntas cortas sobre tu empresa."], ["Mira tu lista cada mañana", "Los contratos nuevos llegan ya puntuados."], ["Solicita los que quieras", "Pasan a tu pipeline con sus fechas."]],
     f: [["¿Puedo cambiar cómo se puntúa?", "Sí. Puedes cambiar importes, comunidades, actividades y cuánto pesa cada factor. Todo se vuelve a ordenar al momento."], ["¿Me avisáis por correo de cada contrato nuevo?", "No. La lista se pone al día cada mañana y la ves al entrar en tu cuenta. Las fechas de lo que elijas sí las puedes llevar a tu calendario."], ["¿Y si un contrato no aparece?", "Puedes puntuar a mano una licitación que hayas visto en otro sitio y guardarla en tu pipeline."]],
     g: ["como-presentarse-a-una-licitacion", "procedimiento-abierto-simplificado"]
@@ -71,16 +91,6 @@ const P = {
     f: [["¿Se paga por usuario?", "No. El precio es por empresa, con hasta 10 personas incluidas."], ["¿Quién puede ver nuestros datos?", "Solo las personas de tu empresa. Cada empresa tiene los suyos separados."]],
     g: ["como-presentarse-a-una-licitacion", "plazos-de-una-licitacion"]
   },
-  "resumen-de-pliegos": {
-    ti: "Resumen de pliegos con inteligencia artificial",
-    n: "Resumen de pliegos", b: "Lo importante, sin leer cien páginas", h: "Resumen de pliegos: entiende uno en unos minutos", pronto: true,
-    e: "La inteligencia artificial leerá el pliego y te dirá qué hay que hacer, qué piden, cómo puntúan y qué riesgos tiene.",
-    m: ["Ejemplo de resumen de un pliego", '<ul class="lmk res3"><li><div><small>Qué hay que hacer</small><strong>Limpieza diaria de seis colegios durante dos años</strong></div></li><li><div><small>Qué piden</small><strong>Facturar 150.000 € al año y tener la ISO 9001</strong></div></li><li><div><small>Cómo puntúan</small><strong>60 puntos el precio y 40 la memoria</strong></div></li><li><div><small>Atención</small><strong>Hay que quedarse con la plantilla actual</strong></div></li></ul>'],
-    q: ["Decide antes si merece la pena", [["Lo que piden, claro", "Solvencia, certificados y documentos que hay que entregar."], ["Lo que cuesta ver", "Penalizaciones, plantilla que hay que asumir y otras condiciones."], ["Directo a tus tareas", "Los requisitos pasarán a la lista del contrato."]]],
-    p: [["Abre un contrato", "Con el pliego publicado en internet."], ["Pide el resumen", "Tardará unos minutos."], ["Revisa y decide", "Con el pliego siempre a mano."]],
-    f: [["¿Cuándo estará disponible?", "Estamos terminando de probarlo. Aún no tiene fecha."], ["¿Sustituye a leer el pliego?", "No. Sirve para decidir rápido. Antes de ofertar, lee el pliego: es lo que manda."]],
-    g: ["solvencia-economica-y-tecnica", "como-presentarse-a-una-licitacion"]
-  },
   "pregunta-a-tu-asistente": {
     ti: "Consultar licitaciones con Claude, ChatGPT y Gemini",
     n: "Pregunta a tu asistente de IA", b: "Con Claude, ChatGPT o Gemini", h: "Pregunta por tus contratos como a un compañero", charla: true,
@@ -113,6 +123,6 @@ function pagina(s, { ico, form, sitio, lista: guias, guia }) {
 <section><div class="an"><div class="cabs"><h2>Sigue con otro producto</h2><a href="/productos/">Ver todos</a></div><ul class="sect">${sig.map(x => `<li><a href="/productos/${x}/">${ico(x)}<strong>${P[x].n}</strong></a></li>`).join("")}</ul></div></section>
 </main>{{pie}}${v.mapa ? '<script src="/config.js"></script><script src="/puntos.js"></script><script src="/motor.js"></script><script src="/perfil.js"></script><script src="/radar.js"></script>' : ""}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
-const indice = ico => `<!-- Software de licitaciones públicas para empresas | Encuentra contratos públicos para tu empresa, mira con quién compites, qué documentos te faltan y qué vence pronto. Gratis en la beta de {{beta_año}}. -->
-{{cabecera}}<main><div class="an ind"><h1>Software de licitaciones para pymes</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo. Todo, menos lo marcado como «Próximamente», entra en la beta gratuita.</p>${lista(ico)}</div></main>{{pie}}`;
+const indice = ico => `<!-- Software de licitaciones públicas con IA para empresas | Encuentra contratos públicos para tu empresa, entiende el pliego y prepara la documentación con ayuda de la IA. Gratis en la beta de {{beta_año}}. -->
+{{cabecera}}<main><div class="an ind"><h1>Software de licitaciones con IA para pymes</h1><p class="ent">Encuentra el contrato, comprueba si cumples y prepara la oferta con tu equipo y con ayuda de la IA. Todo entra en la beta gratuita.</p>${lista(ico)}</div></main>{{pie}}`;
 module.exports = { P, pagina, indice, menu };
