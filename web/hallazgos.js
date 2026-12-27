@@ -75,7 +75,7 @@
 
   // Primeros pasos en la aplicación. «h» es lo que ya ha pasado de verdad; nada se marca a mano.
   function pasos(tipo, h) {
-    const T = { crea: [["perfil", 1], ["abre", h.abierto || h.solicitados], ["solicita", h.solicitados], ["afina", h.afinado], ["invita", h.gente > 1]], une: [["perfil", 1], ["nombre", h.nombre], ["abre", h.abierto], ["tablero", h.tablero]] }[tipo] || [];
+    const T = { crea: [["perfil", 1], ["abre", h.abierto || h.solicitados], ["solicita", h.solicitados], ...(h.ia ? [["prepara", h.preparado]] : []), ["afina", h.afinado], ["invita", h.gente > 1]], une: [["perfil", 1], ["nombre", h.nombre], ["abre", h.abierto], ["tablero", h.tablero]] }[tipo] || [];
     return T.map(([k, x]) => ({ k, hecho: !!x }));
   }
   g.HALLAZGOS = { abiertos, cuenta, puntua, motivos, pega, titulo, ideas, palabras, webDe, busca, pasos, mil, eur, une, plural };

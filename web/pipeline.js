@@ -60,7 +60,7 @@
   if (typeof module !== "undefined") { module.exports = PURO; return; }
 
   /* ---------- pantalla ---------- */
-  let A, B = [], F = {}, abierta = null, sub = "", ia = false, coge = null, aviso = "", arr = null; const W = {}, ER = {}, RES = {}, N = window.NUBE;
+  let A, B = [], F = {}, abierta = null, ia = false, coge = null, aviso = "", arr = null; const W = {}, ER = {}, RES = {}, N = window.NUBE;
   const $ = i => document.getElementById(i), hoy = () => iso(new Date());
   const S = () => A.segui(), yo = () => A.yo(), vivo = i => A.alDia([i, S()[i]])[1];
   const guarda = (i, p) => { A.guarda(i, p); pinta(true); };
@@ -78,6 +78,7 @@
       ${VIVAS.includes(s.estado) && (p || s.accion) ? `<p class="tja${tarde ? " mal" : ""}">${e(p ? p.t : s.accion)}${(p ? p.f : s.fecha) ? `, ${e(corta(p ? p.f : s.fecha))}` : ""}</p>` : ""}
       ${T.length && VIVAS.includes(s.estado) ? `<div class="bar" role="img" aria-label="${h} de ${T.length} tareas hechas"><i style="width:${h / T.length * 100}%"></i></div>` : ""}
       ${v ? `<p style="margin-top:8px"><span class="et ${v.v}">${{ si: "IA: presentarse", condiciones: "IA: con condiciones", no: "IA: no presentarse" }[v.v] || ""}</span></p>` : ""}
+      ${(t => t ? `<p style="margin-top:8px"><span class="et ${/trabajando/.test(t) ? "si" : ""}">${e(t)}</span></p>` : "")(window.GUIA.linea(i))}
       <div class="tjp">${s.responsable ? `<span class="av" title="${e(s.responsable)}">${e(persona(s.responsable))}</span>` : `<span class="av nadie" role="img" aria-label="Sin asignar" title="Sin asignar"></span>`}<select data-mueve="${e(i)}" data-k="mv${e(i)}" aria-label="Etapa de ${e(s.t.slice(0, 60))}">${opE(s.estado)}</select></div></li>`;
   }
   const corta = f => fecha(f).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
@@ -98,13 +99,14 @@
     const i = abierta, s0 = S()[i], e = A.esc; if (!s0 || !s0.estado && !(s0.tareas || []).length) return `<a class="lnk" href="#seguimiento">Volver al pipeline</a><p class="vac">Esta licitación no está en tu pipeline.</p>`;
     const s = vivo(i), l = lic(i), T = s.tareas || [], R = s.req || [], Q = s.coment || [], [q, m] = queda(s), H = (s.hist || []).slice().reverse(), f = { ...F[i], decision: suya(i) }, u = x => /^https:\/\//.test(x || ""), P = l || s, he = T.filter(t => t.h).length;
     const cerrada = ["Ganada", "Perdida"].includes(s.estado), docs = [["Anuncio", s.url], ["Pliego administrativo", P.pcap], ["Pliego técnico", P.ppt]].filter((x, j, a) => u(x[1]) && a.findIndex(y => y[1] === x[1]) === j);
-    const tar = T.slice().sort((a, b) => (a.h ? 1 : 0) - (b.h ? 1 : 0) || (a.f || "9").localeCompare(b.f || "9")), leido = RES[i], pli = [P.pcap, P.ppt].some(x => /^https?:/.test(x || ""));
+    const tar = T.slice().sort((a, b) => (a.h ? 1 : 0) - (b.h ? 1 : 0) || (a.f || "9").localeCompare(b.f || "9")), leido = RES[i], pli = !!s.propio || [P.pcap, P.ppt].some(x => /^https?:/.test(x || ""));
     return `<a class="lnk" href="#seguimiento">Volver al pipeline</a>
     <div class="pf"><div class="pfm">
      <header><h2 tabindex="-1" id="pf-h" data-k="h">${e(s.t)}</h2><p class="sec" style="margin-top:6px">${e(s.o)}${s.ccaa ? " · " + e(s.ccaa) : ""}</p>
       <div class="ets" role="group" aria-label="Etapa">${ETAPAS.map(x => `<button type="button" data-et="${x}" data-k="et${x}" aria-pressed="${s.estado === x}">${x}</button>`).join("")}</div>
       ${m && q === "Plazo terminado" && VIVAS.slice(0, 3).includes(s.estado) ? `<div class="avi" style="margin-top:14px"><span>El plazo terminó el ${e(A.fch(s.lim))}. ¿Presentasteis la oferta?</span><span><button class="lnk" data-et="Presentada">Sí, presentada</button> &nbsp; <button class="lnk" data-et="Descartada">No</button></span></div>` : ""}</header>
 
+     ${s.tipo === "venc" || cerrada ? "" : window.OFERTA.bloque(i)}
      ${cerrada ? `<section class="bl"><h3>Qué habéis aprendido</h3><div class="dos"><label>Motivo principal<select data-c="motivo" data-k="motivo"><option value="">Sin indicar</option>${A.MOTIVOS.map(x => `<option${s.motivo === x ? " selected" : ""}>${x}</option>`).join("")}</select></label><label>Empresa ganadora<input data-c="ganador" data-k="ganador" value="${e(s.ganador || "")}" autocomplete="off"></label><label>Precio ganador, sin IVA<input data-c="pganador" data-k="pganador" type="number" min="0" value="${e(s.pganador || "")}"></label></div></section>` : ""}
 
      <section class="bl"><div class="cabh2"><h3>Tareas</h3><span class="sec peq">${T.length ? `${he} de ${T.length} hechas` : ""}</span></div>${T.length ? `<div class="bar"><i style="width:${he / T.length * 100}%"></i></div>` : `<p class="sec">Al pasar a «En estudio» o «Preparando oferta» se crean las tareas habituales, con fechas repartidas hasta el cierre.</p>`}
@@ -118,7 +120,7 @@
 
      ${ia && s.tipo !== "venc" ? `<section class="bl iab"><div class="cabh2"><h3>¿Os presentáis? Análisis con IA</h3></div>${f.decision ? decision(f.decision, s) : `<p class="sec">Compara el contrato con vuestro perfil, requisitos y documentos, y propone si presentarse, qué falta y qué preguntar.</p>`}<div class="bot"><button class="b${f.decision ? "" : " p"}" data-do="decision"${va("decision") ? " disabled" : ""}>${va("decision") ? "Analizando…" : f.decision ? "Volver a analizar" : "Analizar"}</button></div>${errIA("decision")}</section>
      <section class="bl iab"><h3>Pregunta al pliego</h3>${(f.qs || []).slice(-6).map(x => `<div class="qa"><p><strong>${e(x.p)}</strong></p><p>${e(x.r)}</p>${x.d ? `<p class="sec peq">${e(x.d)}</p>` : ""}</div>`).join("")}${pli ? `<form data-f="pregunta" class="fila2"><input name="t" data-k="nq" placeholder="¿Hay que subrogar personal?" aria-label="Pregunta sobre el pliego" maxlength="400" required><button class="b"${va("pregunta") ? " disabled" : ""}>${va("pregunta") ? "Buscando…" : "Preguntar"}</button></form>` : `<p class="sec">La fuente no da enlace al pliego de este contrato.</p>`}${errIA("pregunta")}</section>` : ""}
-     ${s.tipo === "venc" ? "" : window.OFERTA.bloque(i)}
+     ${s.tipo !== "venc" && cerrada ? window.OFERTA.bloque(i) : ""}
 
      <section class="bl"><h3>Comentarios del equipo</h3>${Q.map(c => `<div class="qa"><p class="sec peq">${e(c.q || "Sin nombre")}, ${e(A.fch(c.f.slice(0, 10)))}</p><p style="white-space:pre-line">${e(c.t)}</p></div>`).join("")}<form data-f="coment" class="fila2"><input name="t" data-k="nc" placeholder="Escribe un comentario" aria-label="Escribe un comentario" maxlength="1500" required><button class="b">Enviar</button></form></section>
     </div>
@@ -145,7 +147,7 @@
   /* pintar sin perder el sitio donde se está escribiendo */
   function pinta(fuerza) {
     if (!A || !A.ok()) return; const cv = A.cv(), P = $("pf"), T = $("tablero"), D = $("biblio"), act = document.activeElement, dentro = [P, T, D].find(x => x.contains(act)), escribe = dentro && /^(INPUT|TEXTAREA)$/.test(act.tagName) && act.type !== "checkbox";
-    const cab = document.querySelectorAll("#v-seguimiento > :not(#pf):not(#of)"); P.hidden = !abierta || !!sub; cab.forEach(x => { if (abierta) x.classList.add("oc-p"); else x.classList.remove("oc-p"); });
+    const cab = document.querySelectorAll("#v-seguimiento > :not(#pf)"); P.hidden = !abierta; cab.forEach(x => { if (abierta) x.classList.add("oc-p"); else x.classList.remove("oc-p"); });
     T.hidden = cv !== "tab"; D.hidden = cv !== "doc"; if (!fuerza && (escribe || coge)) return;
     const k = dentro && act.dataset.k, tb = T.querySelector(".tb"), x = tb ? tb.scrollLeft : 0, ab = [...P.querySelectorAll("details")].map(d => d.open), med = [...P.querySelectorAll("form [name]")].concat([...D.querySelectorAll("form [name]")]).map(z => [z.closest("form").dataset.f, z.name, z.value, abierta]);
     if (abierta) P.innerHTML = ficha(); else if (cv === "tab") { T.innerHTML = tablero(); const n = T.querySelector(".tb"); if (n) n.scrollLeft = x; } else if (cv === "doc") D.innerHTML = documentos();
@@ -158,9 +160,9 @@
   const idL = i => (lic(i) || S()[i] || {}).id || i, cambiaT = (k, p) => guarda(abierta, { tareas: (S()[abierta].tareas || []).map(t => t.k === k ? { ...t, ...p } : t) });
   async function resumen(i) { if (!RES[i]) RES[i] = await window.PLIEGO.resume(idL(i)); return RES[i]; }
   const HACE = {
-    req: () => pide("req", async i => { const s = vivo(i), l = lic(i), con = ia && [(l || s).pcap, (l || s).ppt].some(x => /^https?:/.test(x || "")); const X = con ? requisitos(await resumen(i)) : requisitos(null, { req: l ? A.req(l) : [], solv: l && l.solv }); if (!X.length) throw new Error(con ? "El pliego no detalla requisitos. Añádelos a mano." : "El anuncio no detalla requisitos. Míralos en el pliego y añádelos a mano."); A.guarda(i, { req: (S()[i].req || []).concat(X) }); }),
+    req: () => pide("req", async i => { const s = vivo(i), l = lic(i), con = ia && !!s.propio || ia && [(l || s).pcap, (l || s).ppt].some(x => /^https?:/.test(x || "")); const X = con ? requisitos(await resumen(i)) : requisitos(null, { req: l ? A.req(l) : [], solv: l && l.solv }); if (!X.length) throw new Error(con ? "El pliego no detalla requisitos. Añádelos a mano." : "El anuncio no detalla requisitos. Míralos en el pliego y añádelos a mano."); A.guarda(i, { req: (S()[i].req || []).concat(X) }); }),
     decision: () => pide("decision", async i => { const d = await N.ia("decision", { id: idL(i), op: i, requisitos: (S()[i].req || []).map(r => ({ t: r.t, e: est(r, vivo(i)) })) }); await pon(i, { decision: d }); }),
-    oferta: () => window.OFERTA.empieza(abierta),
+    oferta: () => { const i = abierta, s = S()[i]; A.guarda(i, { ...(s.estado === "Nuevo" ? { estado: "En estudio" } : {}), ia: hoy() }); location.hash = window.GUIA.enl(i); window.OFERTA.cadena(i); },
     pasos: () => { const T = S()[abierta].tareas || [], l = S()[abierta].lim, X = suya(abierta).pasos.filter(p => !T.some(t => igual(t.t, p.t))).map(p => { const f = habil(mas(hoy(), p.dias || 3), hoy()); return { k: clave(), t: p.t, q: S()[abierta].responsable || "", f: l && l.slice(0, 10) >= hoy() && l.slice(0, 10) < f ? l.slice(0, 10) : f }; }); guarda(abierta, { tareas: T.concat(X) }); }
   };
   const guardaB = X => { const antes = B; B = X; pinta(true); A.db().doc("config/biblioteca").set({ items: X }).catch(() => { B = antes; pinta(true); const e = $("bd-e"); if (e) e.textContent = "No se ha podido guardar. Vuelve a intentarlo."; }); };
@@ -194,12 +196,12 @@
     // Al cambiar de etapa se anota lo que dice hoy el anuncio: es lo que viaja al CRM (ver Conexiones).
     parche: (a, p, f, i) => { const q = parche(a, p, f, A ? yo() : ""), c = p.estado && p.estado !== (a || {}).estado && hoyDice(i); return c ? { ...q, crm: c } : q; },
     async alDia(i) { const c = hoyDice(i); if (c) A.guarda(i, { crm: c }); await A.espera(i); },
-    monta(api) { A = api; oye(); window.OFERTA.monta({ A: () => A, s: i => S()[i] || {}, lic: i => lic(i) || S()[i] || {}, idL, enlace, resumen, cruza: (t, l) => cruza(t, B, l), ia: () => ia, abierta: () => abierta, pinta, tareas: (i, X) => { const T = S()[i].tareas || [], L = X.filter(x => !T.some(t => igual(t.t, x.t))).map(x => ({ k: clave(), t: x.t, f: x.f || "", q: S()[i].responsable || "" })); if (L.length) A.guarda(i, { tareas: T.concat(L) }); return L.length; } }); N.iaActiva().then(x => { ia = x; pinta(); window.OFERTA.pinta(); }); },
+    monta(api) { A = api; oye(); window.OFERTA.monta({ A: () => A, leido: i => !!RES[i], s: i => S()[i] || {}, lic: i => lic(i) || S()[i] || {}, idL, enlace, resumen, cruza: (t, l) => cruza(t, B, l), ia: () => ia, abierta: () => abierta, pinta, tareas: (i, X) => { const T = S()[i].tareas || [], L = X.filter(x => !T.some(t => igual(t.t, x.t))).map(x => ({ k: clave(), t: x.t, f: x.f || "", q: S()[i].responsable || "" })); if (L.length) A.guarda(i, { tareas: T.concat(L) }); return L.length; } }); N.iaActiva().then(x => { ia = x; pinta(); window.OFERTA.pinta(); }); },
     conecta(db) { window.OFERTA.conecta(db); db.doc("config/biblioteca").onSnapshot(s => { B = s.exists && Array.isArray(s.data().items) ? s.data().items : []; pinta(); window.OFERTA.pinta(); }, () => { }); db.collection("fichas").onSnapshot(s => { F = {}; s.docs.forEach(d => { F[d.id] = d.data(); }); pinta(); }, () => { }); },
-    abre(i, s) { const v = i && S()[i] && s === "oferta" ? s : "", c = (i || null) !== abierta || v !== sub; abierta = i || null; sub = v; window.OFERTA.abre(sub ? abierta : null); if (c) { aviso = ""; pinta(true); scrollTo(0, 0); const h = !sub && $("pf-h"); if (h) h.focus({ preventScroll: true }); if (abierta && ia && !RES[abierta]) { const j = abierta; N.ia("pliego", { id: idL(j), solo: true }).then(r => { if (r.listo) RES[j] = r.listo; }, () => { }); } } },
+    abre(i, s) { const c = (i || null) !== abierta; abierta = i || null; if (c) { aviso = ""; pinta(true); scrollTo(0, 0); const h = $("pf-h"); if (h) h.focus({ preventScroll: true }); if (abierta && ia && !RES[abierta]) { const j = abierta; N.ia("pliego", { id: idL(j), solo: true }).then(r => { if (r.listo) RES[j] = r.listo; }, () => { }); } } },
     pinta, enlace, excel,
     // Lo que sale en «Te toca»: plazos vencidos sin resolver y documentos a punto de caducar.
-    avisos(mio) { const X = Object.keys(S()).map(i => [i, vivo(i)]).filter(([, s]) => VIVAS.slice(0, 3).includes(s.estado) && s.tipo !== "venc" && s.lim && entre(hoy(), s.lim) < 0 && mio(s)).map(([i, s]) => ({ i, s, d: entre(hoy(), s.lim), t: "El plazo terminó: di si presentasteis la oferta" }));
+    avisos(mio) { const X = Object.keys(S()).map(i => [i, vivo(i)]).filter(([, s]) => VIVAS.slice(0, 3).includes(s.estado) && s.tipo !== "venc" && s.lim && entre(hoy(), s.lim) < 0 && mio(s)).map(([i, s]) => ({ i, s, d: entre(hoy(), s.lim), t: "El plazo terminó: di si presentasteis la oferta" })).concat(window.GUIA.avisos(mio));
       return X.concat(B.filter(b => b.cad && entre(hoy(), b.cad) <= 30).map(b => ({ i: "", s: { t: b.n, responsable: "Documentos" }, d: entre(hoy(), b.cad), t: "Renovar un documento" }))); },
     equipo() { const E = propias().map(x => x[1]); if (!E.length) return ""; const b = balance(E), m = Math.max(1, b.embudo[0][1]);
       return `<div class="lin2" style="margin-top:36px"><div><h3>De solicitadas a ganadas</h3><div class="emb">${b.embudo.map(([n, x]) => `<div><span>${n}</span><i><b style="width:${x / m * 100}%"></b></i><span>${x}</span></div>`).join("")}</div><p class="sec peq">Cuántas han llegado a cada etapa.</p></div><div class="scroll"><h3>Por persona</h3><table><thead><tr><th>Responsable</th><th class="n">En marcha</th><th class="n">Importe</th><th class="n">Tareas vencidas</th><th class="n">Ganadas</th></tr></thead><tbody>${b.gente.map(([n, p]) => `<tr><td>${A.esc(n)}</td><td class="n">${p.vivas}</td><td class="n">${p.imp ? mill(p.imp) : "–"}</td><td class="n${p.tarde ? " mal" : ""}">${p.tarde}</td><td class="n">${p.gan + p.per ? `${p.gan} de ${p.gan + p.per}` : "–"}</td></tr>`).join("")}</tbody></table></div></div>`; }

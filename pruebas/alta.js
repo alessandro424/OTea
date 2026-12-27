@@ -31,6 +31,7 @@ test("los primeros pasos se marcan con lo que ha pasado, según cómo entró cad
   const k = (t, h) => H.pasos(t, h).map(x => (x.hecho ? "+" : "-") + x.k).join(" ");
   A.equal(k("crea", { gente: 1 }), "+perfil -abre -solicita -afina -invita"); A.equal(k("crea", { solicitados: 1, gente: 3, afinado: true }), "+perfil +abre +solicita +afina +invita");
   A.equal(k("une", {}), "+perfil -nombre -abre -tablero"); A.equal(k("une", { nombre: "Lucía", tablero: 1 }), "+perfil +nombre -abre +tablero"); A.deepEqual(H.pasos("otra", {}), []);
+  A.equal(k("crea", { ia: true, gente: 1, solicitados: 1 }), "+perfil +abre +solicita -prepara -afina -invita"); A.equal(k("crea", { ia: true, preparado: 1 }).includes("+prepara"), true);
 });
 
 test("quien entra invitado ve en una frase lo que busca su empresa", () => {
