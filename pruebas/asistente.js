@@ -2,9 +2,9 @@
 const { test } = require("node:test"), A = require("node:assert"), fs = require("fs"), path = require("path"), os = require("node:os"), vm = require("node:vm"), { pathToFileURL } = require("node:url");
 const F = path.join(__dirname, "../supabase/functions/asistente/index.ts"), SRC = fs.readFileSync(F, "utf8"), sabe = { skip: !process.features.typescript };
 async function monta(o = {}) {
-  const e = { usos: {}, res: {}, pet: [], docs: {}, emp: { id: "e1", prueba_hasta: new Date(Date.now() + 1e7).toISOString(), estado: "prueba" }, D: [], resp: [], webs: {}, clave: "sk-prueba", pide: [], ...o };
+  const e = { usos: {}, res: {}, pet: [], docs: {}, emp: { id: "e1", prueba_hasta: new Date(Date.now() + 1e7).toISOString(), estado: "prueba" }, D: [], resp: [], webs: {}, clave: "sk-prueba", pide: [], puestos: [], ...o };
   const q = (t, f = {}) => ({ select: () => q(t, f), eq: (k, v) => q(t, { ...f, [k]: v }), match: m => q(t, { ...f, ...m }), maybeSingle: async () => ({ data: t === "miembros" ? e.emp && { empresas: e.emp } : t === "docs" ? (e.pide.push(f), f.empresa_id === e.emp?.id && e.docs[f.col + "/" + f.id]) && { data: e.docs[f.col + "/" + f.id] } : e.res[f.id] || null }),
-    update: x => ({ eq: async (_, id) => { Object.assign(e.res[id], JSON.parse(JSON.stringify(x))); return {}; } }) });
+    upsert: async d => { e.docs[d.col + "/" + d.id] = JSON.parse(JSON.stringify(d.data)); e.puestos.push(d); return {}; }, update: x => ({ eq: async (_, id) => { Object.assign(e.res[id], JSON.parse(JSON.stringify(x))); return {}; } }) });
   const sb = { auth: { getUser: async t => ({ data: { user: t === "bueno" ? { id: "u1" } : null } }) }, from: t => q(t), storage: { from: () => ({ download: async () => ({ data: new Blob([JSON.stringify(e.D)]) }) }) },
     rpc: async (n, a) => { if (n === "gasta_ia") { const v = e.usos[a.p_quien] || 0; if (v >= a.p_dia) return { data: false }; e.usos[a.p_quien] = v + 1; return { data: true }; }
       const r = e.res[a.p_id] ??= { huella: a.p_huella, archivos: {}, data: null, desde: null }; if (r.huella !== a.p_huella) Object.assign(r, { huella: a.p_huella, archivos: {}, data: null, desde: null }); if (r.data) return { data: { data: r.data } }; if (r.desde) return { data: { ocupado: true } }; r.desde = 1; return { data: { archivos: { ...r.archivos } } }; } };
@@ -136,4 +136,20 @@ test("asistente: repasa la oferta entera y solo señala documentos que existen",
   const { e, di } = await monta({ D: [L], res: { ...RS }, resp: [{ motivos: [{ g: "puntos", t: "Falta el plan de calidad", doc: "Memoria", donde: "18.2" }, { g: "excluye", t: "Precio en el sobre 2", doc: "Otro" }, { g: "x" }] }] });
   const [s, r] = await di({ accion: "repaso", id: "P1", docs: [{ n: "" }, { n: "Memoria", sobre: "2", estado: "listo", t: "Texto largo. " + PERSONAL }, { n: "DEUC", estado: "por hacer" }] }); A.equal(s, 200); A.deepEqual(r.motivos.map(x => [x.g, x.doc]), [["excluye", ""], ["puntos", "Memoria"]]);
   const t = JSON.stringify(mensaje(e)); A.ok(/Sobre 2\. Memoria \(listo\)/.test(t) && /DEUC \(por hacer\)/.test(t) && !/600 123|ana@/.test(t)); A.equal((await di({ accion: "repaso", id: "P1", docs: [{ n: "Memoria", t: "" }] }))[0], 400);
+});
+const PP = "propio-abc12345", MIO = () => ({ [`seguimiento/${PP}`]: { t: "Limpieza del centro cultural", o: "Ayuntamiento", notas: "SECRETO" }, [`fichas/pliego:${PP}`]: { partes: 2 }, [`fichas/pliego:${PP}:0`]: { t: "Cláusula 12. Solvencia de 300.000 euros. ".repeat(20) }, [`fichas/pliego:${PP}:1`]: { t: "Contacto: ana@ayto.es, 600 123 456. FIN DEL PLIEGO" } });
+test("asistente: un pliego subido por la empresa se lee entero y no pasa a los resúmenes de todos", sabe, async () => {
+  const { e, di } = await monta({ docs: MIO(), resp: [R, { reglas: {}, documentos: [{ n: "Memoria", tipo: "redactar" }] }, { secciones: [{ t: "Uno", texto: "Texto" }] }] });
+  A.deepEqual(await di({ accion: "pliego", id: PP, solo: true }), [200, { listo: null }]); const [s, r] = await di({ accion: "pliego", id: PP }); A.equal(s, 200); A.equal(r.listo.objeto, "Limpiar");
+  const t = JSON.stringify(mensaje(e).messages); A.match(t, /FIN DEL PLIEGO/); A.doesNotMatch(t, /ana@ayto|600 123 456|SECRETO/); A.ok(!e.pet.some(p => p[0].endsWith("/files")));
+  const n = e.pet.length; A.equal((await di({ accion: "pliego", id: PP }))[1].listo.objeto, "Limpiar"); A.equal(e.pet.length, n, "no se paga dos veces");
+  const q = (await di({ accion: "presentar", id: PP, op: PP }))[1]; A.equal(q.documentos.length, 1); A.equal(q.pliego, true); A.deepEqual((await di({ accion: "pliego", id: PP, solo: true }))[1].listo.presentar, undefined);
+  const [z, w] = await di({ accion: "documento", id: PP, op: PP, doc: { n: "Memoria", tipo: "redactar" } }); A.equal(z, 200); A.equal(w.secciones[0].t, "Uno"); A.match(JSON.stringify(mensaje(e).messages), /FIN DEL PLIEGO/);
+  A.deepEqual(e.res, {}, "nada en la tabla común"); A.ok(e.puestos.every(d => d.empresa_id === "e1")); A.ok(e.pide.every(f => f.empresa_id === "e1"));
+});
+test("asistente: nadie llega al pliego de otra empresa", sabe, async () => { const { e, di } = await monta({ docs: MIO(), emp: { id: "e1", prueba_hasta: new Date(Date.now() + 1e7).toISOString(), estado: "prueba" } }); e.docs = {}; A.equal((await di({ accion: "pliego", id: PP }))[0], 404); A.equal((await di({ accion: "pliego", id: "propio-../x" }))[0], 404); A.equal(e.pet.length, 0); });
+test("asistente: usa lo que contesta la empresa, sin contactos, y no en la oferta económica", sabe, async () => {
+  const dicho = [{ p: "Dos contratos parecidos", r: "Sí, tres colegios. Llama al 600 123 456 o a eva@x.es" }, { p: "vacía", r: " " }, ...Array(30).fill({ p: "x", r: "relleno" })], { e, di } = await monta({ D: [L], res: { P1: { ...RS.P1 } }, resp: [{ secciones: [{ t: "A", texto: "B" }] }, { literal: true, secciones: [{ t: "", texto: "B" }] }] });
+  A.equal((await di({ accion: "documento", id: "P1", op: "P1", doc: { n: "Memoria", tipo: "redactar" }, dicho }))[0], 200); let t = JSON.stringify(mensaje(e).messages); A.match(t, /tres colegios/); A.doesNotMatch(t, /600 123|eva@x/); A.ok((t.match(/relleno/g) || []).length <= 13);
+  A.equal((await di({ accion: "documento", id: "P1", op: "P1", doc: { n: "Oferta económica", tipo: "economica" }, dicho }))[0], 200); t = JSON.stringify(mensaje(e).messages); A.doesNotMatch(t, /tres colegios/);
 });

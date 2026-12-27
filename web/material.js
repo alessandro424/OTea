@@ -22,20 +22,23 @@
     while (n-- > 0 && v.getUint32(p, true) === 0x02014b50) { const m = v.getUint16(p + 10, true), t = v.getUint32(p + 20, true), l = v.getUint16(p + 28, true), x = v.getUint16(p + 30, true), c = v.getUint16(p + 32, true), o = v.getUint32(p + 42, true), k = new TextDecoder().decode(b.subarray(p + 46, p + 46 + l));
       if (quiere.test(k)) { const i = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), d = b.subarray(i, i + t); F[k] = new TextDecoder().decode(m ? await infla(d) : d); } p += 46 + l + x + c; } return F; }
   const deXml = (x, a) => xml(x.replace(new RegExp(`<${a}:t(?:\\s[^>]*)?>([^<]*)</${a}:t>|</${a}:p>|<${a}:(?:br|cr|tab)\\b[^>]*>|<[^>]*>`, "g"), (m, t) => t != null ? t : m === `</${a}:p>` || m.startsWith(`<${a}:br`) ? "\n" : /:(cr|tab)/.test(m) ? " " : ""));
-  async function dePdf(b, pdf) { const L = await pdf(), T = [], d = await L.getDocument({ data: b, isEvalSupported: false, disableFontFace: true, verbosity: 0 }).promise.catch(x => { throw fallo(/password/i.test(x.name + x.message) ? "El PDF tiene contraseña. Guárdalo sin ella y vuelve a añadirlo." : "No se ha podido abrir el PDF."); });
-    try { let n = 0; for (let i = 1; i <= Math.min(d.numPages, 300) && n < TOPE.letras * 1.2; i++) { const g = await d.getPage(i), c = await g.getTextContent(); const s = c.items.map(x => (x.str || "") + (x.hasEOL ? "\n" : "")).join(""); T.push(s); n += s.length; g.cleanup(); } } finally { d.loadingTask.destroy(); } return T.join("\n\n"); }
+  async function dePdf(b, pdf, tope = TOPE.letras) { const L = await pdf(), T = [], d = await L.getDocument({ data: b, isEvalSupported: false, disableFontFace: true, verbosity: 0 }).promise.catch(x => { throw fallo(/password/i.test(x.name + x.message) ? "El PDF tiene contraseña. Guárdalo sin ella y vuelve a añadirlo." : "No se ha podido abrir el PDF."); });
+    try { let n = 0; for (let i = 1; i <= Math.min(d.numPages, tope > TOPE.letras ? 600 : 300) && n < tope * 1.2; i++) { const g = await d.getPage(i), c = await g.getTextContent(); const s = c.items.map(x => (x.str || "") + (x.hasEOL ? "\n" : "")).join(""); T.push(s); n += s.length; g.cleanup(); } } finally { d.loadingTask.destroy(); } return T.join("\n\n"); }
   // Devuelve { n: nombre, t: texto limpio, q: datos quitados, c: si se ha cortado }.
-  async function lee(f, pdf) {
-    const n = quita(f.name.replace(/[<>\u0000-\u001f]/g, " "))[0].replace(/\s+/g, " ").trim().slice(0, 100) || "Documento"; if (!f.size) throw fallo("El archivo está vacío."); if (f.size > TOPE.mb * 1e6) throw fallo(`Pesa más de ${TOPE.mb} MB. Súbelo por partes o pega el texto.`);
+  // Con «P» lee un pliego: admite más texto y no mira si es un documento personal, porque es público.
+  async function lee(f, pdf, P) {
+    const TL = P ? P.letras : TOPE.letras, TM = P ? P.mb : TOPE.mb;
+    const n = quita(f.name.replace(/[<>\u0000-\u001f]/g, " "))[0].replace(/\s+/g, " ").trim().slice(0, 100) || "Documento"; if (!f.size) throw fallo("El archivo está vacío."); if (f.size > TM * 1e6) throw fallo(P ? `«${n}» pesa más de ${TM} MB.` : `Pesa más de ${TM} MB. Súbelo por partes o pega el texto.`);
     const b = new Uint8Array(await f.arrayBuffer()), h = [...b.subarray(0, 4)].map(x => x.toString(16).padStart(2, "0")).join(""); let t = "";
-    if (h === "25504446") t = await dePdf(b, pdf);
+    if (h === "25504446") t = await dePdf(b, pdf, TL);
     else if (h === "504b0304") { let F; try { F = await abre(b, /^(word\/document\.xml|ppt\/slides\/slide\d+\.xml)$/); } catch (x) { throw x.claro ? x : fallo("No se ha podido abrir el archivo."); } const w = F["word/document.xml"], D = Object.keys(F).filter(k => k.startsWith("ppt/")).sort((x, y) => x.match(/\d+/) - y.match(/\d+/)); if (!w && !D.length) throw fallo("Ese tipo de archivo no lo leemos. Usa PDF, Word, PowerPoint o texto."); t = w ? deXml(w, "w") : D.map(k => deXml(F[k], "a")).join("\n\n"); }
     else if (h === "d0cf11e0") throw fallo("Es un formato antiguo de Office. Guárdalo como PDF, .docx o .pptx.");
     else { try { t = new TextDecoder("utf-8", { fatal: true }).decode(b); } catch { t = new TextDecoder("windows-1252").decode(b); } if ((t.slice(0, 4000).match(/[\u0000-\u0008\u000e-\u001f\ufffd]/g) || []).length > 3) throw fallo("Ese tipo de archivo no lo leemos. Usa PDF, Word, PowerPoint o texto."); }
-    t = ordena(t); if (t.length < 60) throw fallo("No hemos encontrado texto. Si es un documento escaneado, pega lo importante en el recuadro de arriba."); if (personal(f.name, t)) throw fallo("Parece un documento personal, como un currículo o una nómina. No lo hemos añadido.");
-    const [x, q] = quita(t), y = ordena(x); return { n, t: y.slice(0, TOPE.letras), q, c: y.length > TOPE.letras };
+    t = ordena(t); if (t.length < (P ? 500 : 60)) throw fallo(P ? `No hemos encontrado texto en «${n}». Si es un documento escaneado, no podemos leerlo.` : "No hemos encontrado texto. Si es un documento escaneado, pega lo importante en el recuadro de arriba."); if (!P && personal(f.name, t)) throw fallo("Parece un documento personal, como un currículo o una nómina. No lo hemos añadido.");
+    const [x, q] = quita(t), y = ordena(x); return { n, t: y.slice(0, TL), q, c: y.length > TL };
   }
-  const PURO = { TOPE, quita, ordena, personal, abre, deXml, lee, sinContacto: s => quita(s)[0] };
+  const PLIEGO = { mb: 25, letras: 480000 };
+  const PURO = { TOPE, PLIEGO, quita, ordena, personal, abre, deXml, lee, sinContacto: s => quita(s)[0] };
   if (typeof module !== "undefined") { module.exports = PURO; return; }
 
   /* ---------- pantalla ---------- */
@@ -59,5 +62,5 @@
     ok(await sb.from("docs").upsert({ empresa_id: emp, ...INDICE, data: { lista: M.map(({ k, n, f, q, c }) => ({ k, n, f, q, c })) } }));
     for (const x of antes) if (!M.some(y => y.k === x.k)) ok(await sb.from("docs").delete().match(fila(emp, x.k)));
   }
-  window.MATERIAL = { ...PURO, clave, panel, trae, guarda };
+  window.MATERIAL = { ...PURO, clave, panel, trae, guarda, pliego: f => lee(f, pdf, PLIEGO) };
 })();

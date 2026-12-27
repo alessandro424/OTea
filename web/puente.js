@@ -7,9 +7,9 @@
   // Todo lo que pinta el pipeline cuenta con un título y con listas de verdad.
   const sano = s => { s = { ...s, t: s.t || "Contrato sin título", o: s.o || "" }; for (const k of ["tareas", "req", "coment", "hist"]) if (k in s && !Array.isArray(s[k])) s[k] = []; return s; };
   let enc = 0, ver = 0;
-  // Los documentos de cada oferta y el material de la empresa pesan mucho: se piden solo al abrirlos.
+  // Los documentos de cada oferta, el material de la empresa y los pliegos subidos pesan mucho: se piden solo al abrirlos.
   // Hasta la primera respuesta se insiste cada pocos segundos: una petición colgada no puede dejar el pipeline sin abrir.
-  const pide = () => Promise.race([sb.from("docs").select("col,id,data").eq("empresa_id", emp.id).not("id", "like", "oferta:%").not("id", "like", "material:%").limit(5000), new Promise(r => setTimeout(r, 12000, { error: { message: "sin respuesta" } }))]).catch(error => ({ error }));
+  const pide = () => Promise.race([sb.from("docs").select("col,id,data").eq("empresa_id", emp.id).not("id", "like", "oferta:%").not("id", "like", "material:%").not("id", "like", "pliego:%").limit(5000), new Promise(r => setTimeout(r, 12000, { error: { message: "sin respuesta" } }))]).catch(error => ({ error }));
   async function trae() { if (!emp || enc) return; const v = ver; const { data, error } = await pide();
     if (error) { if (!listo) { setTimeout(trae, 4000); fallo = true; oye.forEach(o => o.err && o.err(malo(error))); } return; } if (enc || v !== ver) return;
     for (const k in C) delete C[k]; data.forEach(d => (C[d.col] ??= {})[d.id] = d.col === "seguimiento" ? sano(window.PIPE.migra(d.data)) : d.data); const p = !listo; listo = true; oye.forEach(o => avisa(o, p)); }
