@@ -9,8 +9,8 @@ test("la web pública se construye limpia", { skip: !fs.existsSync(path.join(web
     A.ok(!/irontec|ironsys|ivgrowth|\{\{(nombre|logo|precio)/i.test(s), p);
   }
   const mapa = fs.readFileSync(path.join(web, "dist/sitemap.xml"), "utf8"), urls = [...mapa.matchAll(/<loc>https?:\/\/[^/]+\/(.*?)<\/loc>/g)].map(m => m[1]);
-  A.ok(urls.length > 10); const trazos = fs.readFileSync(path.join(web, "dist/iconos.svg"), "utf8"); for (const s of Object.keys(require("../web/portada.js").SECTORES)) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const prods = Object.keys(require("../web/productos.js").P); A.equal(urls.filter(u => /^productos\/.+/.test(u)).length, prods.length); for (const s of prods) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const { T } = require("../web/territorios.js"), coms = Object.values(T).map(t => `licitaciones/${t.s}/`); A.equal(coms.length, 17); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12 + 17); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
-  const ini = fs.readFileSync(path.join(web, "dist/index.html"), "utf8"); for (const u of urls.filter(u => /^licitaciones\/.+/.test(u))) A.ok(ini.split(`href="/${u}"`).length >= (coms.includes(u) ? 2 : 4), "la portada y sus menús enlazan " + u);
+  A.ok(urls.length > 10); const trazos = fs.readFileSync(path.join(web, "dist/iconos.svg"), "utf8"); for (const s of Object.keys(require("../web/portada.js").SECTORES)) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const prods = Object.keys(require("../web/productos.js").P); A.equal(urls.filter(u => /^productos\/.+/.test(u)).length, prods.length); for (const s of prods) A.ok(trazos.includes(`id="${s}"`), "falta el icono de " + s); const { T } = require("../web/territorios.js"), coms = Object.values(T).map(t => `licitaciones/${t.s}/`); A.equal(coms.length, 19); A.equal(urls.filter(u => /^licitaciones\/.+/.test(u)).length, 12 + 19 + 1); A.ok(urls.includes("precio/") && urls.includes("licitaciones/"));
+  const ini = fs.readFileSync(path.join(web, "dist/index.html"), "utf8"); for (const u of urls.filter(u => /^licitaciones\/.+/.test(u) && u !== "licitaciones/comunidades/")) A.ok(ini.split(`href="/${u}"`).length >= (coms.includes(u) ? 2 : 4), "la portada y sus menús enlazan " + u);
   const tits = new Set(), descs = new Set();
   for (const u of urls) {
     const s = fs.readFileSync(path.join(web, "dist", u, "index.html"), "utf8");
@@ -88,7 +88,16 @@ test("cada comunidad tiene sus cifras y sus ejemplos enlazan al anuncio oficial"
   const { zonas } = require("../web/portada.js"), l = (i, x) => ({ id: "a" + i, t: "servicio de limpieza de colegios públicos", o: "AYUNTAMIENTO DE PRUEBA " + i, ccaa: "Galicia", imp: 100000 + i, cpv: ["90911200"], lim: "2027-01-20", pub: "2026-12-20", url: "https://ejemplo.es/" + i, ...x });
   const r = zonas([l(1), l(2, { lim: "2026-12-28" }), l(3, { lim: "2026-12-01" }), l(4, { url: "javascript:alert(1)" }), l(5, { ccaa: "Madrid" })], "2026-12-24", ["Galicia", "La Rioja"]);
   A.equal(r.n, 4); A.equal(r.z.Galicia.n, 3); A.equal(r.z.Galicia.semana, 1); A.equal(r.z.Galicia.orgs, 3); A.deepEqual(r.z.Galicia.sec, { "limpieza-y-medio-ambiente": [3, 100002] });
-  A.deepEqual(r.z.Galicia.ej.map(x => x.u), ["https://ejemplo.es/1"]); A.equal(r.z["La Rioja"].n, 0); A.equal(r.z["La Rioja"].med, null);
+  A.deepEqual(r.z.Galicia.ej.map(x => x.u), ["https://ejemplo.es/2", "https://ejemplo.es/1"]); A.equal(r.z["La Rioja"].n, 0); A.equal(r.z["La Rioja"].med, null);
+  // Con 40 contratos o más hay tres listas: no repiten contrato, ni organismo dentro de cada una, y dejan fuera las ventas de bienes.
+  const c = ["90911200", "45000000", "79700000", "50700000"], L = Array.from({ length: 60 }, (_, i) => l(i, { t: `servicio número ${i} para el edificio municipal`, cpv: [c[i % 4]], imp: i % 3 ? 90000 + i : 9000 + i, lim: i % 2 ? "2026-12-30" : "2027-01-20", prov: i % 5 ? "A Coruña" : "Lugo" }));
+  const g = zonas([...L, l(99, { t: "enajenación de una parcela municipal en el polígono", pub: "2026-12-24" })], "2026-12-24", ["Galicia"]).z.Galicia, u = [...g.ej, ...g.pronto, ...g.peq].map(x => x.u);
+  A.ok(g.ej.length && g.pronto.length && g.peq.length); A.equal(new Set(u).size, u.length); A.ok(!u.includes("https://ejemplo.es/99")); A.ok(g.peq.every(x => x.i < 60000)); A.deepEqual(g.prov, [["A Coruña", 48], ["Lugo", 12]]);
+});
+
+test("cada comunidad tiene su parte propia, con enlace a la fuente oficial", () => {
+  const { T } = require("../web/territorios.js"), { P, REVISADO } = require("../web/propio.js"); A.deepEqual(Object.keys(P).sort(), Object.keys(T).sort()); A.match(REVISADO, /^\d{4}-\d\d-\d\d$/);
+  for (const z in P) { A.ok(P[z].length >= 3, z); A.match(P[z][0][0], /^Dónde se publica/, z); for (const x of P[z]) { A.equal(x.length, 4, z); A.ok(x.every(Boolean), z); A.match(x[3], /^https:\/\/[^\s"<>]+$/, z); } }
 });
 
 test("la beta dice lo mismo en toda la web y no promete acceso antes de abrirse", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
@@ -143,12 +152,12 @@ test("el pie es útil en todas las páginas y no inventa datos de contacto", { s
     const s = lee(u.endsWith(".html") ? u : u + "index.html"), pies = s.match(/<footer>[\s\S]*?<\/footer>/g) || []; A.equal(pies.length, 1, u + ": un pie"); const p = pies[0];
     A.deepEqual([...p.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => m[1]), ["Producto", "Licitaciones por sector", "Aprende a licitar", "Adjudio", "Licitaciones por comunidad"], u);
     A.equal(p.split('href="/acceso/#registro"').length - 1, 1, u + ": una sola llamada a la beta en el pie"); A.equal((p.match(/<h2/g) || []).length, 1, u);
-    A.equal((p.match(/href="\/licitaciones\/[^"]+"/g) || []).length, 12 + 17, u); for (const h of ["/legal/", "/precio/", "/acceso/"]) A.ok(p.includes(`href="${h}"`), u + " → " + h);
+    A.equal((p.match(/href="\/licitaciones\/[^"]+"/g) || []).length, 12 + 19, u); for (const h of ["/legal/", "/precio/", "/acceso/"]) A.ok(p.includes(`href="${h}"`), u + " → " + h);
     // Contacto y titular solo salen cuando están en config.json. Sin redes ni teléfono inventados.
     A.equal(/mailto:/.test(p), !!legal.correo.trim(), u); A.ok(!/tel:|https?:\/\//.test(p), u);
     if (/^licitaciones\/.+/.test(u)) prop.add(/<h2[^>]*>(.*?)<\/h2>/.exec(p)[1]);
   }
-  A.equal(prop.size, 12 + 17, "cada sector y cada comunidad tiene su propia llamada en el pie");
+  A.equal(prop.size, 12 + 19 + 1, "cada sector y cada comunidad tiene su propia llamada en el pie");
 });
 
 test("cada página de aterrizaje tiene su caso, su botón y los encabezados en orden", { skip: !fs.existsSync(path.join(web, "node_modules")) }, () => {
