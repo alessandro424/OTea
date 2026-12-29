@@ -95,6 +95,13 @@ test("cada comunidad tiene sus cifras y sus ejemplos enlazan al anuncio oficial"
   A.ok(g.ej.length && g.pronto.length && g.peq.length); A.equal(new Set(u).size, u.length); A.ok(!u.includes("https://ejemplo.es/99")); A.ok(g.peq.every(x => x.i < 60000)); A.deepEqual(g.prov, [["A Coruña", 48], ["Lugo", 12]]);
 });
 
+test("las listas de sectores se unen bien, también delante de «ingeniería»", () => {
+  const { y } = require("../web/territorios.js");
+  A.equal(y(["obras y mantenimiento", "suministros", "ingeniería y consultoría"]), "obras y mantenimiento, suministros, e ingeniería y consultoría");
+  A.equal(y(["obras y mantenimiento", "suministros"]), "obras y mantenimiento, y suministros"); A.equal(y(["salud", "suministros", "tecnología"]), "salud, suministros y tecnología");
+  A.equal(y(["salud", "higiene"]), "salud e higiene"); A.equal(y(["agua", "hielo"]), "agua y hielo"); A.equal(y(["salud"]), "salud"); A.equal(y([]), "");
+});
+
 test("cada comunidad tiene su parte propia, con enlace a la fuente oficial", () => {
   const { T } = require("../web/territorios.js"), { P, REVISADO } = require("../web/propio.js"); A.deepEqual(Object.keys(P).sort(), Object.keys(T).sort()); A.match(REVISADO, /^\d{4}-\d\d-\d\d$/);
   for (const z in P) { A.ok(P[z].length >= 3, z); A.match(P[z][0][0], /^Dónde se publica/, z); for (const x of P[z]) { A.equal(x.length, 4, z); A.ok(x.every(Boolean), z); A.match(x[3], /^https:\/\/[^\s"<>]+$/, z); } }

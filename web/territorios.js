@@ -24,7 +24,8 @@ const T = {
 };
 // Comunidades cercanas, para enlazarlas entre sí.
 const CERCA = {"Andalucía": ["Extremadura","Castilla-La Mancha","Murcia"], "Aragón": ["Cataluña","Navarra","La Rioja","Castilla y León","Castilla-La Mancha","Comunitat Valenciana"], "Asturias": ["Galicia","Castilla y León","Cantabria"], "Illes Balears": ["Cataluña","Comunitat Valenciana"], "Canarias": ["Madrid","Andalucía"], "Cantabria": ["Asturias","Castilla y León","País Vasco"], "Castilla-La Mancha": ["Madrid","Castilla y León","Aragón","Comunitat Valenciana","Murcia","Andalucía","Extremadura"], "Castilla y León": ["Galicia","Asturias","Cantabria","País Vasco","La Rioja","Aragón","Castilla-La Mancha","Madrid","Extremadura"], "Cataluña": ["Aragón","Comunitat Valenciana","Illes Balears"], "Comunitat Valenciana": ["Cataluña","Aragón","Castilla-La Mancha","Murcia"], "Extremadura": ["Castilla y León","Castilla-La Mancha","Andalucía"], "Galicia": ["Asturias","Castilla y León"], "La Rioja": ["País Vasco","Navarra","Aragón","Castilla y León"], "Madrid": ["Castilla y León","Castilla-La Mancha"], "Murcia": ["Comunitat Valenciana","Castilla-La Mancha","Andalucía"], "Navarra": ["País Vasco","La Rioja","Aragón"], "País Vasco": ["Cantabria","Castilla y León","La Rioja","Navarra"], "Ceuta": ["Melilla","Andalucía"], "Melilla": ["Ceuta","Andalucía"]};
-const y = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + " y " + L.at(-1);
+// Une una lista: «e» delante de i- o hi- (no de hie-), y coma antes de la conjunción si algún nombre ya lleva una «y».
+const y = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + (L.some(x => / [ye] /.test(x)) ? "," : "") + (/^h?[ií](?!e)/i.test(L.at(-1)) ? " e " : " y ") + L.at(-1);
 
 const corto = f => new Date(f + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 function pagina(z, { Z, SECTORES, V, form, sec }) {
@@ -64,4 +65,4 @@ function indice({ Z, V }) {
 <dl class="ls">${Object.entries(T).map(([z, t]) => { const [, txt, n, u] = PROPIO.P[z][0]; return `<div><dt>${t.n}</dt><dd>${txt} <a href="${u}" rel="noopener">${n}</a></dd></div>`; }).join("")}</dl>
 <p class="sec peq ap">Portales revisados el ${dia(PROPIO.REVISADO)}.</p></main>{{pie:Todas las comunidades, en una sola lista|En la beta eliges dónde trabajas y ves primero los contratos de tu zona que encajan con tu empresa. Es gratuita y sin tarjeta.}}`;
 }
-module.exports = { T, pagina, indice };
+module.exports = { T, pagina, indice, y };
